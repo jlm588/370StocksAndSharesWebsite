@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvestEd - Learn, Simulate, Invest</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="flex-nav">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <img src="InvestEd-Photoroom.png" alt="InvestEd Logo">
+            </a>
+
+            <!-- Navigation menu -->
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="quiz.html">Quiz</a></li>
+                <li><a href="simulation.html">Simulation</a></li>
+                <li><a href="achievement.html">Achievements</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Slider Sections -->
+    <main>
+        <!-- Section 1: Financial Literacy Quiz -->
+        <section class="zigzag">
+            <div class="text">
+                <h2>Test Your Financial Knowledge</h2>
+                <p>Take our interactive quiz to see how much you know about financial literacy and stock investing. Learn the basics while challenging yourself!</p>
+                <a href="quiz.html" class="btn">Take the Quiz</a>
+            </div>
+            <div class="image">
+                <img src="Quiz.jpg" alt="Financial Quiz">
+            </div>
+        </section>
+
+        <!-- Section 2: Market Simulation Tool -->
+        <section class="zigzag">
+            <div class="text">
+                <h2>Simulate the Stock Market</h2>
+                <p>Practice trading stocks in a risk-free environment. Use our market simulation tool to test strategies and learn how the market reacts in real-time scenarios.</p>
+                <a href="simulation.html" class="btn">Try the Simulator</a>
+            </div>
+            <div class="image">
+                <img src="Bull.jpg" alt="Market Simulation">
+            </div>
+        </section>
+
+        <!-- Section 3: Investment Tips / Portfolio Planning -->
+        <section class="zigzag">
+            <div class="text">
+                <h2>Smart Investment Planning</h2>
+                <p>Discover tips, strategies, and tools to plan your portfolio wisely. Our resources guide you to make informed decisions and grow your wealth responsibly.</p>
+                <a href="#" class="btn">Explore Tips</a>
+            </div>
+            <div class="image">
+                <img src="Market.jpg" alt="Investment Planning">
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 InvestEd. All rights reserved.</p>
+    </footer>
+
+    <!-- section slide  -->
+    <script>
+    const sections = document.querySelectorAll('.zigzag');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if(entry.isIntersecting){
+                entry.target.classList.add('visible');
+            } else {
+                entry.target.classList.remove('visible');
+            }
+        });
+    }, {
+        threshold: 0.5
+    });
+
+    sections.forEach(section => {
+        observer.observe(section);
+    });
+    </script>
+</body>
+</html>
