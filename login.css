@@ -91,7 +91,6 @@ body::before {
     font-weight: 400;
 }
 
-/* Form Fields */
 .form-field {
     position: relative;
     margin-bottom: 32px;
@@ -108,7 +107,7 @@ body::before {
     font-weight: 400;
     outline: none;
     transition: all 0.3s ease;
-    font-family: inherit;
+    font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .form-field input:focus {
@@ -155,7 +154,6 @@ body::before {
 }
 
 
-/* Form Actions */
 .form-actions {
     display: flex;
     justify-content: space-between;
@@ -168,7 +166,6 @@ body::before {
 
 
 
-/* Sign In Button */
 .signin-button {
     width: 100%;
     background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
@@ -231,8 +228,6 @@ body::before {
     transition: opacity 0.2s ease;
 }
 
-
-/* Error States */
 .error-message {
     color: #e53e3e;
     font-size: 12px;
@@ -262,7 +257,6 @@ body::before {
 }
 
 
-/* Mobile Responsive */
 @media (max-width: 480px) {
     body {
         padding: 16px;
