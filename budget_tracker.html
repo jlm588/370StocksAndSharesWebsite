@@ -33,14 +33,11 @@
     </div>
 </nav>
 
-  <!-- Import Button -->
   <div class="import-container">
     <button id="import-button">Import CSV</button>
   </div>
 
-  <!-- Dashboard Grid -->
   <div class="dashboard-grid">
-    <!-- Accounts -->
     <section class="dashboard-section accounts-section">
       <h2>My Accounts</h2>
       <div class="accounts-container">
@@ -57,7 +54,6 @@
       </div>
     </section>
 
-    <!-- Upcoming Expenses -->
     <section class="dashboard-section expenses-section">
       <h2>Upcoming Expenses</h2>
       <div class="expenses-container">
@@ -83,13 +79,13 @@
     </section>
 
 
-  <!-- Import Modal -->
   <div id="importModal" class="modal">
     <div class="modal-content">
       <h2>Import Transactions</h2>
       <p>Select a CSV file to import your bank transactions.</p>
       <div class="modal-actions">
         <input type="file" id="csvFile" accept=".csv">
+        
         <button id="upload-button">Upload</button>
         <button class="close">&times;</button>
         <!-- does not have functionality at this time-->
@@ -97,8 +93,33 @@
     </div>
   </div>
 
-  <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="PapaParse_min.js""></script>
   <script src="scripts.js"></script>
+  <script>
+  document.getElementById("upload-button").addEventListener("click", function () {
+    const fileInput = document.getElementById("csvFile");
+    const file = fileInput.files[0];
+
+    if (!file) {
+      alert("Please select a CSV file first!");
+      return;
+    }
+
+    Papa.parse(file, {
+      header: true, // treat first row as column names
+      dynamicTyping: true,
+      complete: function (results) {
+        console.log("Parsed CSV results:", results);
+        const output = document.createElement("pre");
+        output.textContent = JSON.stringify(results.data, null, 2);
+        document.body.appendChild(output);
+
+        // Close the modal after processing
+        document.getElementById("importModal").style.display = "none";
+      }
+    });
+  });
+  </script>
 </body>
 </html>
