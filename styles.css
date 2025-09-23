@@ -439,6 +439,10 @@ body.budget-page {
   gap: 20px;
   padding: 20px;
 }
+.budget-dashboard div {
+    font-size: xx-large;
+    color: black;
+}
 
 /* Top balances row */
 .balances-grid {
@@ -448,13 +452,15 @@ body.budget-page {
 }
 
 .balance-box {
-  background: white;
+  background: mediumaquamarine;
+  border-radius: 15px;
   border: 1px solid #ccc;
   padding: 10px;
 }
 
 .balance-box h3 {
   margin-bottom: 8px;
+  font-size: xx-large;
 }
 
 .balance-box .input-box {
@@ -464,10 +470,9 @@ body.budget-page {
 }
 
 .balance-box.closing .input-box {
-  background: #ffe97a; /* yellow box */
+  background: #a4c6ff;
 }
 
-/* Income & expenses tables */
 .tables-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -479,18 +484,28 @@ body.budget-page {
 }
 
 .table-header {
+    font-family:Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   font-weight: bold;
   padding: 10px;
 }
-
-.income-table .table-header {
-  background: #c7bfff; /* purple */
+.income-table {
+  background: #8fd49b;
+    border-radius: 15px;
 }
+.income-table .table-header {
+        font-family:Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
 
+}
+.expenses-table {
+  background: #8fd49b;
+    border-radius: 15px;
+}
 .expenses-table .table-header {
-  background: #8fd49b; /* green */
+        font-family:Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+  background: #8fd49b;
+  border-radius: 15px;
 }
 
 .table-row {
@@ -507,7 +522,7 @@ body.budget-page {
 }
 
 .expenses-table .input-box {
-  background: #9ee6a4; /* green version */
+  background: #a4c6ff;
 }
 
 /* Summary */
@@ -519,15 +534,16 @@ body.budget-page {
 
 .summary-box {
   border: 1px solid #ccc;
-  background: #ffb366; /* orange */
+  background: #ffb366;
   padding: 10px;
 }
 
 .summary-box h4 {
+font-size: xx-large;
   margin-bottom: 8px;
 }
 
 .summary-box .input-box {
-  background: white;
+  background: a4c6ff;
   height: 50px;
 }
