@@ -536,6 +536,7 @@ body.budget-page {
   border: 1px solid #ccc;
   background: #ffb366;
   padding: 10px;
+    border-radius: 15px;
 }
 
 .summary-box h4 {
