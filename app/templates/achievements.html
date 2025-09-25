@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>InvestEd - Learn, Simulate, Invest</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Honk:MORF,SHLN@35,46.4&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
@@ -13,26 +13,27 @@
 
 <nav class="flex-nav">
     <div class="nav-container">
-        <a href="index.html" class="logo">
-            <img src="InvestEd-Photoroom.png" alt="InvestEd Logo">
+        <a href="{{ url_for('home') }}" class="logo">
+            <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
         </a>
 
         <!-- Navigation menu -->
         <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="quiz.html">Quiz</a></li>
-            <li><a href="simulation.html">Simulation</a></li>
-            <li><a href="achievement.html">Achievements</a></li>
-            <li><a href="budget_tracker.html">Budget</a></li>
-            <li><a href="login.html">Login</a></li>
-            <li><a href="#">Contact</a></li>
-        </ul>
+             <li><a href="{{ url_for('home') }}">Home</a></li>
+             <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
+             <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
+             <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
+             <li><a href="{{ url_for('budget') }}">Budget</a></li>
+             <li><a href="{{ url_for('login') }}">Login</a></li>
+             <li><a href="#">Contact</a></li>
+         </ul>
     </div>
 </nav>
+
 <body>
-    <h2>Ayo its the portfolio page</h2>
+    <h2>Welcome To the sexy achievement tracker</h2>
     <p>
-         Portfolio planning and investment tips will be added soon!
+Here is the place holder, pls fill me in uwu
     </p>
         <!-- Placeholder section text-->
         <section class="#">
@@ -49,4 +50,5 @@
 <footer>
     <p> 2025 InvestEd. All rights reserved.</p>
 </footer>
+
 </html>
