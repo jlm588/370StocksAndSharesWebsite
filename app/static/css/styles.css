@@ -6,11 +6,11 @@
 }
 
 body {
-    background-color: black;
-    color:#22d3ee;    
-    line-height: 1.6;
-    overflow: auto;
+    background: linear-gradient(135deg, #60a5fa, #f87171, #fbbf24);
+    background-size: 200% 200%;
+    animation: gradientShift 10s ease infinite;
 }
+
 
 body, p, button, a {
     font-family: 'Sour Gummy','Inter', sans-serif;
@@ -43,7 +43,6 @@ nav.flex-nav {
     top: 0;
     z-index: 100;
     box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.08);
-    padding: 10px 0;
 }
 
 nav.flex-nav .nav-container {
@@ -56,7 +55,7 @@ nav.flex-nav .nav-container {
 }
 
 nav.flex-nav .logo img {
-    height: 130px;
+    height: 100px;
     width: auto;
     display: block;
 }
@@ -69,12 +68,16 @@ nav.flex-nav .nav-links {
 nav.flex-nav .nav-links li a {
     color: #f3f4f6;
     text-decoration: none;
-    padding: 12px 22px;
-    display: block;
+    padding: 6px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 110px;
+    height: 50px;
     transition: all 0.3s ease;
     border-radius: 12px;
     font-weight: 600;
-    font-size: 22px;
+    font-size: 16px;
     background: rgba(0, 0, 0, 0.25);
     box-shadow: 4px 4px 8px rgba(0,0,0,0.3);
     backdrop-filter: blur(4px);
@@ -317,7 +320,7 @@ footer p {
 }
 
 /* Gradient background for budget tracker page */
-body.budget-page {
+body.budget {
     background: linear-gradient(135deg, #60a5fa, #f87171, #fbbf24);
     background-size: 200% 200%;
     animation: gradientShift 10s ease infinite;
@@ -432,20 +435,20 @@ body.budget-page {
         grid-template-columns: 1fr;
     }
 }
-/* General layout */
+
 .budget-dashboard {
   display: flex;
   flex-direction: column;
   gap: 20px;
   padding: 20px;
 }
+
 .budget-dashboard div {
     font-size: xx-large;
-    color: black;
-}
+ }
 
-/* Top balances row */
-.balances-grid {
+
+ .balances-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 15px;
@@ -484,7 +487,7 @@ body.budget-page {
 }
 
 .table-header {
-    font-family:Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+  font-family:'Honk',Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   font-weight: bold;
@@ -495,7 +498,7 @@ body.budget-page {
     border-radius: 15px;
 }
 .income-table .table-header {
-        font-family:Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+        font-family:'Honk',Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
 
 }
 .expenses-table {
@@ -503,7 +506,7 @@ body.budget-page {
     border-radius: 15px;
 }
 .expenses-table .table-header {
-        font-family:Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+  font-family:'Honk',Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
   background: #8fd49b;
   border-radius: 15px;
 }
