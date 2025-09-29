@@ -1,8 +1,9 @@
 from polygon import RESTClient
 from plotly import graph_objects as go
 import pandas as pd
+import config
 
-client = RESTClient("8040VV40Wx3WLptxkKZlai_DJ2wpezu0")
+client = RESTClient(config.API_KEY)
 
 aggs = []
 for a in client.list_aggs(
@@ -14,14 +15,12 @@ for a in client.list_aggs(
     limit=50000,
 ):
     aggs.append(a)
+    # Agg example
+    # Agg(open=180.26, high=180.8484, low=180.08, close=180.217, volume=92993, vwap=180.4168, timestamp=1706827200000, transactions=1056, otc=None)
+
 
 # print(aggs)
 
-
-rawData=[]
-for item in aggs:
-    if item == 'results':
-        rawData = aggs[item]
 
 openList  = [bar.open for bar in aggs]
 lowList   = [bar.low for bar in aggs]
@@ -42,12 +41,13 @@ timeList  = [bar.timestamp for bar in aggs]
 #   otc=None
 # )
 
+# Convert Unix epoch to YYYY-MM-DD
 times = []
 for time in timeList:
     times.append(pd.Timestamp(time, tz='GMT', unit='ms'))
 
-# print(times)
-
+# Create plotly candlestick graph
 fig = go.Figure()
 fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
-fig.show()
+fig.show(renderer='browser')
+
