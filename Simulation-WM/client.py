@@ -50,4 +50,3 @@ for time in timeList:
 fig = go.Figure()
 fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
 fig.show(renderer='browser')
-
