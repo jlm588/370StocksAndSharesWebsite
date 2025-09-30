@@ -1,3 +1,5 @@
+import sys
+sys.path.insert(0, "../libs")
 from polygon import RESTClient
 from plotly import graph_objects as go
 import pandas as pd
@@ -51,7 +53,7 @@ fig = go.Figure()
 fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
 fig.show(renderer='browser')
 
-def plot_data(symbol, start, end)
+def plot_data(symbol, start, end):
     """ Return plotly fig showing stock data from date range start to end"""
     aggs = []
     for a in client.list_aggs(
