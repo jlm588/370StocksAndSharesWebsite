@@ -50,3 +50,31 @@ for time in timeList:
 fig = go.Figure()
 fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
 fig.show(renderer='browser')
+
+def plot_data(symbol, start, end)
+    """ Return plotly fig showing stock data from date range start to end"""
+    aggs = []
+    for a in client.list_aggs(
+        symbol,
+        1,
+        "minute",
+        start,
+        end,
+        limit=5000,
+    ):
+        aggs.append(a)
+    
+    openList  = [bar.open for bar in aggs]
+    lowList   = [bar.low for bar in aggs]
+    closeList = [bar.close for bar in aggs]
+    highList  = [bar.high for bar in aggs]
+    timeList  = [bar.timestamp for bar in aggs]
+
+    times = []
+    for time in timeList:
+        times.append(pd.Timestamp(time, tz='GMT', units='ms'))
+
+    fig = go.Figure()
+    fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
+    return fig
+    
