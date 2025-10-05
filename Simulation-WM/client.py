@@ -1,3 +1,5 @@
+import sys
+sys.path.insert(0, "../libs")
 from polygon import RESTClient
 from plotly import graph_objects as go
 import pandas as pd
@@ -49,11 +51,30 @@ fig = go.Figure()
 fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
 fig.show(renderer='browser')
 
-## TODO : make interactive version of prog, using symbol name, and date range, to generate graph, 
+def plot_data(symbol, start, end):
+    """ Return plotly fig showing stock data from date range start to end"""
+    aggs = []
+    for a in client.list_aggs(
+        symbol,
+        1,
+        "minute",
+        start,
+        end,
+        limit=5000,
+    ):
+        aggs.append(a)
+    
+    openList  = [bar.open for bar in aggs]
+    lowList   = [bar.low for bar in aggs]
+    closeList = [bar.close for bar in aggs]
+    highList  = [bar.high for bar in aggs]
+    timeList  = [bar.timestamp for bar in aggs]
 
-## PLAN : re-write client as a function that takes 3 inputs, symbol name, start time, and end time. 
+    times = []
+    for time in timeList:
+        times.append(pd.Timestamp(time, tz='GMT', units='ms'))
 
-## TODO : also make watchlist feature, with caching to not have to call API every time you want information.
-
-## PLAN : 
-
+    fig = go.Figure()
+    fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
+    return fig
+    
