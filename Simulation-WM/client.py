@@ -7,20 +7,18 @@ client = RESTClient(config.API_KEY)
 
 aggs = []
 for a in client.list_aggs(
-    "AAPL",
+    "GME",
     1,
     "minute",
     "2024-01-01",
-    "2024-02-03",
+    "2024-01-08",
     limit=50000,
 ):
     aggs.append(a)
     # Agg example
     # Agg(open=180.26, high=180.8484, low=180.08, close=180.217, volume=92993, vwap=180.4168, timestamp=1706827200000, transactions=1056, otc=None)
 
-
 # print(aggs)
-
 
 openList  = [bar.open for bar in aggs]
 lowList   = [bar.low for bar in aggs]
@@ -50,3 +48,12 @@ for time in timeList:
 fig = go.Figure()
 fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
 fig.show(renderer='browser')
+
+## TODO : make interactive version of prog, using symbol name, and date range, to generate graph, 
+
+## PLAN : re-write client as a function that takes 3 inputs, symbol name, start time, and end time. 
+
+## TODO : also make watchlist feature, with caching to not have to call API every time you want information.
+
+## PLAN : 
+
