@@ -72,7 +72,7 @@ def plot_data(symbol, start, end):
 
     times = []
     for time in timeList:
-        times.append(pd.Timestamp(time, tz='GMT', units='ms'))
+        times.append(pd.Timestamp(time, tz='GMT', unit='ms'))
 
     fig = go.Figure()
     fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
