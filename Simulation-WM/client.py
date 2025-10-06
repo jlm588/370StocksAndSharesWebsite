@@ -4,6 +4,10 @@ from polygon import RESTClient
 from plotly import graph_objects as go
 import pandas as pd
 import config
+from datetime import date, timedelta
+
+
+
 
 """main() runs an example of using the RESTClient. 
 It most importantly needs a symbol and date range, 
@@ -56,7 +60,9 @@ def main():
     fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
     fig.show(renderer='browser')
 
-def plot_data(symbol, start, end):
+
+"""This function returns a plotly fig showing stock data from date range start to end"""
+def graph_plot_data(symbol, start, end):
     """ Return plotly fig showing stock data from date range start to end"""
     client = RESTClient(config.API_KEY)
     aggs = []
@@ -84,3 +90,22 @@ def plot_data(symbol, start, end):
     fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
     return fig
     
+"""This function returns the current price of a given symbol"""
+def get_price(symbol):
+    client = RESTClient(config.API_KEY)
+    aggs = []
+    # data format is yyyy-mm-dd
+    yesterday = date.today() - timedelta(days=1)
+    for a in client.list_aggs(
+        symbol,
+        1,
+        "day",
+        yesterday,
+        yesterday,
+        limit=1,
+    ):
+        aggs.append(a)
+    if len(aggs) > 0:
+        return aggs[0].close
+    else:
+        return 0          
