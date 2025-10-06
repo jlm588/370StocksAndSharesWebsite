@@ -1,10 +1,10 @@
 from client import plot_data
 
 while True:
-    symbol = input("Enter stock symbol or 'q' to quit: ")
-    symbol = symbol.strip()
-    if symbol.lower=='q':
-        running=false
+    symbol = input("Enter stock symbol or 'q' to quit: ").strip()
+
+    if symbol=='q':
+        break
     else:
         start = input("enter start date: (yyyy-mm-dd)")
         start = start.strip()

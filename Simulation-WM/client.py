@@ -5,7 +5,10 @@ from plotly import graph_objects as go
 import pandas as pd
 import config
 
-
+"""main() runs an example of using the RESTClient. 
+It most importantly needs a symbol and date range, 
+to generate historical data.
+"""
 def main():
     client = RESTClient(config.API_KEY)
 
@@ -30,25 +33,25 @@ def main():
     highList  = [bar.high for bar in aggs]
     timeList  = [bar.timestamp for bar in aggs]
 
-# Agg Attributes 
-# Agg(
-#   open=191.52,
-#   high=191.52,
-#   low=190,
-#   close=190.2,
-#   volume=18933,
-#   vwap=190.257,
-#   timestamp=1704186000000,
-#   transactions=612,
-#   otc=None
-# )
+    # Agg Attributes 
+    # Agg(
+    #   open=191.52,
+    #   high=191.52,
+    #   low=190,
+    #   close=190.2,
+    #   volume=18933,
+    #   vwap=190.257,
+    #   timestamp=1704186000000,
+    #   transactions=612,
+    #   otc=None
+    # )
 
-# Convert Unix epoch to YYYY-MM-DD
+    # Convert Unix epoch to YYYY-MM-DD
     times = []
     for time in timeList:
         times.append(pd.Timestamp(time, tz='GMT', unit='ms'))
 
-# Create plotly candlestick graph
+    # Create plotly candlestick graph
     fig = go.Figure()
     fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
     fig.show(renderer='browser')
