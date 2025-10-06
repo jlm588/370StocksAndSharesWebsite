@@ -510,12 +510,32 @@ body.budget {
   background: #8fd49b;
   border-radius: 15px;
 }
+.income-table .table-row div,
+.expenses-table .table-row div {
+    font-family: 'Sour Gummy', sans-serif;
+}
 
 .table-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding: 10px;
-  gap: 5px;
+  padding: 12px;
+  gap: 10px;
+
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+
+  margin: 8px 0;
+  align-items: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.table-row:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+}
+
+.table-row div {
+    font-size: medium;
 }
 
 .input-box {
@@ -543,7 +563,7 @@ body.budget {
 }
 
 .summary-box h4 {
-font-size: xx-large;
+font-size: medium;
   margin-bottom: 8px;
 }
 

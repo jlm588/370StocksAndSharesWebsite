@@ -65,3 +65,100 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 });
+
+// Handle CSV upload
+document.addEventListener("DOMContentLoaded", () => {
+  const uploadButton = document.getElementById("upload-button");
+
+  if (uploadButton) {
+    uploadButton.addEventListener("click", function () {
+      const fileInput = document.getElementById("csvFile");
+      const file = fileInput.files[0];
+
+      if (!file) {
+        alert("Please select a CSV file first!");
+        return;
+      }
+
+      Papa.parse(file, {
+        header: true, // treat first row as column names
+        dynamicTyping: true,
+        skipEmptyLines: true,
+        complete: function (results) {
+          console.log("Parsed CSV results:", results);
+
+          let existingTransactions =
+            JSON.parse(localStorage.getItem("transactions")) || [];
+
+          existingTransactions = existingTransactions.concat(results.data);
+
+          localStorage.setItem(
+            "transactions",
+            JSON.stringify(existingTransactions)
+          );
+
+          document.getElementById("importModal").style.display = "none";
+        },
+      });
+    });
+  }
+});
+
+document.addEventListener("DOMContentLoaded", function() {
+    // Retrieve transactions from localStorage
+    const transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+    // References to tables
+    const incomeTable = document.querySelector(".income-table");
+    const expensesTable = document.querySelector(".expenses-table");
+
+// loop through each transaction and add to appropriate table
+    transactions.forEach(tx => {
+//check if income, expense or undefined
+        const targetTable = tx.Type?.toLowerCase() === "income" ? incomeTable : expensesTable;
+
+        const row = document.createElement("div");
+        row.classList.add("table-row");
+
+        const nameDiv = document.createElement("div");
+        nameDiv.textContent = tx.Name || tx.Description || "";
+        const dateDiv = document.createElement("div");
+        dateDiv.textContent = tx.Date || "";
+        const amountDiv = document.createElement("div");
+        
+        if (tx.Amount !== undefined) {
+            amountDiv.textContent = "$" + tx.Amount;
+        } else {
+            amountDiv.textContent = "";
+        }
+
+
+        row.appendChild(nameDiv);
+        row.appendChild(dateDiv);
+        row.appendChild(amountDiv);
+
+        targetTable.appendChild(row);
+        
+        /* ex:
+        Income Table:
+        [Salary] [2023-10-15] [$2500]
+        [Freelance] [2023-10-20] [$500]
+
+        Expenses Table:
+        [Groceries] [2023-10-16] [$150]
+        [Rent] [2023-10-01] [$1200]*/
+    });
+});
+
+document.getElementById("clear-transactions").addEventListener("click", () => {
+    // Remove transactions from localStorage
+    localStorage.removeItem("transactions");
+
+    // Remove all table rows from income and expenses tables
+    const incomeTable = document.querySelector(".income-table");
+    const expensesTable = document.querySelector(".expenses-table");
+
+    incomeTable.querySelectorAll(".table-row").forEach(row => row.remove());
+    expensesTable.querySelectorAll(".table-row").forEach(row => row.remove());
+});
+

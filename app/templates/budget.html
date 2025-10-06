@@ -70,7 +70,6 @@
       </div>
     </section>
 
-    <!-- Month-to-Month Chart -->
     <section class="dashboard-section comparison-section">
       <h2>Month-to-Month Comparison</h2>
       <div class="chart-container">
@@ -93,35 +92,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="{{ url_for('static', filename='js/PapaParse_min.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-  <script>
-  document.getElementById("upload-button").addEventListener("click", function () {
-    const fileInput = document.getElementById("csvFile");
-    const file = fileInput.files[0];
-
-    if (!file) {
-      alert("Please select a CSV file first!");
-      return;
-    }
-
-    Papa.parse(file, {
-      header: true, // treat first row as column names
-      dynamicTyping: true,
-      complete: function (results) {
-        console.log("Parsed CSV results:", results);
-        const output = document.createElement("pre");
-        output.textContent = JSON.stringify(results.data, null, 2);
-        document.body.appendChild(output);
-
-        // Close the modal after processing
-        document.getElementById("importModal").style.display = "none";
-        // this is functional, but we need to figure out how to store the data
-        // and display it in the accounts/expenses sections
-      }
-    });
-  });
-  </script>
+  <script src="{{ url_for('static', filename='js/PapaParse_min.js') }}"></script>  
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>
