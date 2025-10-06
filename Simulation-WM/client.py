@@ -5,28 +5,30 @@ from plotly import graph_objects as go
 import pandas as pd
 import config
 
-client = RESTClient(config.API_KEY)
 
-aggs = []
-for a in client.list_aggs(
-    "GME",
-    1,
-    "minute",
-    "2024-01-01",
-    "2024-01-08",
-    limit=50000,
-):
-    aggs.append(a)
-    # Agg example
-    # Agg(open=180.26, high=180.8484, low=180.08, close=180.217, volume=92993, vwap=180.4168, timestamp=1706827200000, transactions=1056, otc=None)
+def main():
+    client = RESTClient(config.API_KEY)
 
-# print(aggs)
+    aggs = []
+    for a in client.list_aggs(
+        "GME",
+        1,
+        "minute",
+        "2024-01-01",
+        "2024-01-08",
+        limit=50000,
+    ):
+        aggs.append(a)
+        # Agg example
+        # Agg(open=180.26, high=180.8484, low=180.08, close=180.217, volume=92993, vwap=180.4168, timestamp=1706827200000, transactions=1056, otc=None)
 
-openList  = [bar.open for bar in aggs]
-lowList   = [bar.low for bar in aggs]
-closeList = [bar.close for bar in aggs]
-highList  = [bar.high for bar in aggs]
-timeList  = [bar.timestamp for bar in aggs]
+    # print(aggs)
+
+    openList  = [bar.open for bar in aggs]
+    lowList   = [bar.low for bar in aggs]
+    closeList = [bar.close for bar in aggs]
+    highList  = [bar.high for bar in aggs]
+    timeList  = [bar.timestamp for bar in aggs]
 
 # Agg Attributes 
 # Agg(
@@ -42,22 +44,23 @@ timeList  = [bar.timestamp for bar in aggs]
 # )
 
 # Convert Unix epoch to YYYY-MM-DD
-times = []
-for time in timeList:
-    times.append(pd.Timestamp(time, tz='GMT', unit='ms'))
+    times = []
+    for time in timeList:
+        times.append(pd.Timestamp(time, tz='GMT', unit='ms'))
 
 # Create plotly candlestick graph
-fig = go.Figure()
-fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
-fig.show(renderer='browser')
+    fig = go.Figure()
+    fig.add_trace(go.Candlestick(x=times,open=openList,high=highList,low=lowList,close=closeList, name='Apple Market Data'))
+    fig.show(renderer='browser')
 
 def plot_data(symbol, start, end):
     """ Return plotly fig showing stock data from date range start to end"""
+    client = RESTClient(config.API_KEY)
     aggs = []
     for a in client.list_aggs(
         symbol,
         1,
-        "minute",
+        "day",
         start,
         end,
         limit=5000,
