@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>InvestEd - Learn, Simulate, Invest</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Honk:MORF,SHLN@35,46.4&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Honk&family=Jost:ital,wght@0,100..900;1,100..900&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -57,9 +57,6 @@
         <div>Amount</div>
       </div>
       <div class="table-row">
-        <div class="input-box"></div>
-        <div class="input-box"></div>
-        <div class="input-box"></div>
       </div>
       <div class="table-row"></div>
       <div class="table-row"></div>
@@ -72,9 +69,6 @@
         <div>Amount</div>
       </div>
       <div class="table-row">
-        <div class="input-box"></div>
-        <div class="input-box"></div>
-        <div class="input-box"></div>
       </div>
       <div class="table-row"></div>
       <div class="table-row"></div>
@@ -83,40 +77,56 @@
 
   <section class="summary-grid">
     <div class="summary-box">
-      <h4>Highlights from the month</h4>
+      <h4>Goals</h4>
       <div class="input-box"></div>
     </div>
     <div class="summary-box">
-      <h4>Tips?</h4>
-      <div class="input-box"></div>
+      <h4>Tips</h4>
+      <div class="input-box white-box" id="financial-tip"></div>
     </div>
   </section>
   <div class="transaction-actions">
     <button id="clear-transactions">Clear Transactions</button>
 </div>
+<div class="summary-box">
+  <h4>Tips</h4>
+  <div class="input-box white-box">
+    <span id="tipCategory" style="padding:2px 6px;border-radius:4px;color:white;"></span>
+    <p id="tipDisplay"></p>
+  </div>
+  <button id="newTipBtn">New Tip</button>
+  <button id="copyTipBtn">Copy Tip</button>
+  <div id="loadingIndicator" style="display:none;">Loading...</div>
+  <div id="apiError" style="display:none;color:red;"></div>
+</div>
     </main>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     <script src="{{ url_for('static', filename='js/spending_limits.js') }}"></script>
-    <script>
-document.addEventListener("DOMContentLoaded", function() {
-    // Retrieve transactions from localStorage
-    const transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+<script src="{{ url_for('static', filename='js/tips.js') }}"></script>
 
-    // References to tables
+<script>
+document.addEventListener("DOMContentLoaded", function() {
     const incomeTable = document.querySelector(".income-table");
     const expensesTable = document.querySelector(".expenses-table");
 
-// loop through each transaction and add to appropriate table
+    incomeTable.querySelectorAll(".table-row").forEach(row => {
+        if (!row.querySelector(".input-box")) row.remove();
+    });
+    expensesTable.querySelectorAll(".table-row").forEach(row => {
+        if (!row.querySelector(".input-box")) row.remove();
+    });
+
+    const transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
     transactions.forEach(tx => {
-//check if income, expense or undefined
-        const targetTable = tx.Type?.toLowerCase() === "income" ? incomeTable : expensesTable;
+        const targetTable = (tx.Type || "").toLowerCase() === "income" ? incomeTable : expensesTable;
 
         const row = document.createElement("div");
         row.classList.add("table-row");
 
         const nameDiv = document.createElement("div");
-        nameDiv.textContent = tx.Name || tx.Description || "";
+        nameDiv.textContent = tx.Name || tx.Description || "Unnamed";
         const dateDiv = document.createElement("div");
         dateDiv.textContent = tx.Date || "";
         const amountDiv = document.createElement("div");
@@ -127,31 +137,10 @@ document.addEventListener("DOMContentLoaded", function() {
         row.appendChild(amountDiv);
 
         targetTable.appendChild(row);
-        
-        /* ex:
-        Income Table:
-        [Salary] [2023-10-15] [$2500]
-        [Freelance] [2023-10-20] [$500]
-
-        Expenses Table:
-        [Groceries] [2023-10-16] [$150]
-        [Rent] [2023-10-01] [$1200]*/
     });
 });
 </script>
-<script>
-document.getElementById("clear-transactions").addEventListener("click", () => {
-    // Remove transactions from localStorage
-    localStorage.removeItem("transactions");
 
-    // Remove all table rows from income and expenses tables
-    const incomeTable = document.querySelector(".income-table");
-    const expensesTable = document.querySelector(".expenses-table");
-
-    incomeTable.querySelectorAll(".table-row").forEach(row => row.remove());
-    expensesTable.querySelectorAll(".table-row").forEach(row => row.remove());
-});
-</script>
 </body>
 </html>
 

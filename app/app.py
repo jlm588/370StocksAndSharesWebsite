@@ -1,5 +1,57 @@
-from flask import Flask, render_template
+import os
+import random
+from flask import Flask, render_template, Blueprint, jsonify
+import google.generativeai as genai
+
 app = Flask(__name__)
+
+api = Blueprint('api', __name__)
+
+@api.route('/financial_tip')
+def financial_tip():
+    gemini_api_key = os.getenv("GEMINI_API_KEY")
+    if not gemini_api_key:
+        return jsonify({
+            "error": "Gemini API key not found",
+            "tip": "Track your expenses weekly to spot unnecessary spending.",
+            "category": "Financial Basics"
+        }), 500
+
+    genai.configure(api_key="AIzaSyD9ndDh5YsoiX39rJrz6sae3QoRQPBtneg")
+    prompt = "Give me a financial literacy tip for Canadians. Keep it to under 2 sentences."
+
+    try:
+        model = genai.GenerativeModel("gemini-2.5-flash-lite")
+        response = model.generate_content(prompt)
+        tip = response.text.strip() if response and response.text else None
+
+        if not tip:
+            raise ValueError("No content returned from Gemini.")
+
+        categories = [
+            "Budgeting", "Saving", "Investing", "Debt Management",
+            "Retirement Planning", "Credit Management", "Tax Planning",
+            "Financial Goals", "Emergency Funds"
+        ]
+        category = random.choice(categories)
+
+        return jsonify({"tip": tip, "category": category})
+
+    except Exception as e:
+        fallback_tips = [
+            "Save 10% of every dollar you earn to build financial discipline.",
+            "Avoid impulse purchases by waiting 24 hours before buying non-essentials.",
+            "Create a monthly budget and review it regularly to stay on track.",
+            "Start investing early—time in the market matters more than timing the market.",
+            "Pay off credit cards in full each month to avoid interest."
+        ]
+        return jsonify({
+            "tip": random.choice(fallback_tips),
+            "category": "Financial Basics",
+            "note": f"Fallback tip used because Gemini API failed: {str(e)}"
+        }), 500
+
+app.register_blueprint(api, url_prefix='/api')
 
 @app.route('/')
 @app.route('/home')

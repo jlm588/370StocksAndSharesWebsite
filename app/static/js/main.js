@@ -1,20 +1,27 @@
-const modal = document.getElementById("importModal");
-const btn = document.getElementById("import-button");
-const close = document.querySelector(".close");
+document.addEventListener("DOMContentLoaded", function() {
+  const modal = document.getElementById("importModal");
+  const btn = document.getElementById("import-button");
+  const close = modal.querySelector(".close");
 
-btn.onclick = function() {
-  modal.style.display = "block";
-}
-
-close.onclick = function() {
-  modal.style.display = "none";
-}
-
-window.onclick = function(event) {
-  if (event.target === modal) {
-    modal.style.display = "none";
+  if (btn) {
+    btn.onclick = function() {
+      modal.style.display = "block";
+    };
   }
-}
+
+  if (close) {
+    close.onclick = function() {
+      modal.style.display = "none";
+    };
+  }
+
+  window.onclick = function(event) {
+    if (event.target === modal) {
+      modal.style.display = "none";
+    }
+  };
+});
+
 
 document.addEventListener('DOMContentLoaded', () => {
     const ctx = document.getElementById('monthComparisonChart').getContext('2d');
@@ -81,25 +88,30 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       Papa.parse(file, {
-        header: true, // treat first row as column names
-        dynamicTyping: true,
-        skipEmptyLines: true,
-        complete: function (results) {
-          console.log("Parsed CSV results:", results);
+    header: true,
+    dynamicTyping: true,
+    skipEmptyLines: true,
+    complete: function (results) {
+        console.log("Parsed CSV results:", results);
 
-          let existingTransactions =
+        let existingTransactions =
             JSON.parse(localStorage.getItem("transactions")) || [];
 
-          existingTransactions = existingTransactions.concat(results.data);
+        // Standardize each transaction
+        const cleaned = results.data.map(tx => ({
+            Name: tx.Name || tx.Description || "Unnamed",
+            Date: tx.Date || "",
+            Amount: tx.Amount !== undefined ? Number(tx.Amount) : 0,
+            Type: tx.Type ? tx.Type.toLowerCase() : "expense" // default to expense
+        }));
 
-          localStorage.setItem(
-            "transactions",
-            JSON.stringify(existingTransactions)
-          );
+        existingTransactions = existingTransactions.concat(cleaned);
 
-          document.getElementById("importModal").style.display = "none";
-        },
-      });
+        localStorage.setItem("transactions", JSON.stringify(existingTransactions));
+
+        document.getElementById("importModal").style.display = "none";
+    },
+});
     });
   }
 });
@@ -150,15 +162,57 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 });
 
-document.getElementById("clear-transactions").addEventListener("click", () => {
-    // Remove transactions from localStorage
+// Attach clear transactions handler only if the button exists on the page
+const clearTransactionsButton = document.getElementById("clear-transactions");
+if (clearTransactionsButton) {
+  clearTransactionsButton.addEventListener("click", () => {
     localStorage.removeItem("transactions");
-
-    // Remove all table rows from income and expenses tables
     const incomeTable = document.querySelector(".income-table");
     const expensesTable = document.querySelector(".expenses-table");
+    if (incomeTable) incomeTable.querySelectorAll(".table-row").forEach(row => row.remove());
+    if (expensesTable) expensesTable.querySelectorAll(".table-row").forEach(row => row.remove());
+  });
+}
 
-    incomeTable.querySelectorAll(".table-row").forEach(row => row.remove());
-    expensesTable.querySelectorAll(".table-row").forEach(row => row.remove());
+
+document.addEventListener("DOMContentLoaded", function() {
+  const addGoalBtn = document.getElementById("add-goal-button");
+  const goalModal = document.getElementById("goalModal");
+  const closeGoalModal = document.getElementById("closeGoalModal");
+  const saveGoalButton = document.getElementById("saveGoalButton");
+  const goalsContainer = document.querySelector(".goals-container");
+  const goalNameInput = document.getElementById("goalNameInput");
+  const goalAmountInput = document.getElementById("goalAmountInput");
+
+  // Open modal
+  addGoalBtn.addEventListener("click", () => {
+    goalModal.style.display = "block";
+    goalNameInput.value = "";
+    goalAmountInput.value = "";
+  });
+
+  // Close modal
+  closeGoalModal.addEventListener("click", () => {
+    goalModal.style.display = "none";
+  });
+
+  // Save goal
+  saveGoalButton.addEventListener("click", () => {
+    const name = goalNameInput.value.trim();
+    const amount = goalAmountInput.value.trim();
+    if (name && amount) {
+      const goalDiv = document.createElement("div");
+      goalDiv.className = "goal-item";
+      goalDiv.innerHTML = `<h3>${name}</h3><p>Target: $${amount}</p><p>Progress: $0 (0%)</p>`;
+      goalsContainer.appendChild(goalDiv);
+      goalModal.style.display = "none";
+    }
+  });
+
+  // Close modal when clicking outside
+  window.addEventListener("click", (event) => {
+    if (event.target === goalModal) {
+      goalModal.style.display = "none";
+    }
+  });
 });
-

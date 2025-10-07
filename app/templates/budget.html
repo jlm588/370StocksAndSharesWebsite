@@ -70,6 +70,34 @@
       </div>
     </section>
 
+    <section class="dashboard-section goals-section">
+      <h2>Financial Goals</h2>
+      <div class="goals-container">
+        <div class="goal-item">
+          <h3>Emergency Fund</h3>
+          <p>Target: $3,000</p>
+          <p>Progress: $1,500 (50%)</p>
+        </div>
+        <div class="goal-item">
+          <h3>Vacation Fund</h3>
+          <p>Target: $2,000</p>
+          <p>Progress: $800 (40%)</p>
+        </div>
+      </div>
+      <button id="add-goal-button">Add New Goal</button>
+
+    <div id="goalModal" class="modal">
+      <div class="modal-content">
+        <span class="close" id="closeGoalModal">&times;</span>
+        <h2>Add New Goal</h2>
+        <input type="text" id="goalNameInput" placeholder="Goal Name" class="input-box" />
+        <input type="number" id="goalAmountInput" placeholder="Goal Amount" class="input-box" />
+        <button id="saveGoalButton" class="add-goal-button">Save Goal</button>
+      </div>
+    </div>
+    </section>
+
+
     <section class="dashboard-section comparison-section">
       <h2>Month-to-Month Comparison</h2>
       <div class="chart-container">

@@ -12,8 +12,14 @@ body {
 }
 
 
-body, p, button, a {
+body, button, a {
     font-family: 'Sour Gummy','Inter', sans-serif;
+}
+
+p {
+    font-family: 'Jost', sans-serif;
+    font-style: Normal;
+    font-weight: 600;
 }
 
 html, body {
@@ -31,9 +37,16 @@ html, body {
 .sour-gummy.uniquifier {
     font-family: "Sour Gummy", sans-serif;
     font-optical-sizing: auto;
-    font-weight: weight;
-    font-style: normal;
+    font-weight: 500;
+    font-style: Medium;
     font-variation-settings: "wdth" 100;
+}
+
+.jost.uniquifier {
+  font-family: "Jost", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-style: medium;
 }
 
 /* Navbar */
@@ -110,14 +123,12 @@ nav.flex-nav .nav-links li a:hover {
     }
 }
 
-/* Main slider */
 main {
     height: 100vh;
     overflow-y: scroll;
     scroll-snap-type: y mandatory;
 }
 
-/* Zigzag Section */
 section.zigzag {
     display: flex;
     flex-wrap: wrap;
@@ -215,7 +226,6 @@ section.zigzag:nth-child(even) {
     }
 }
 
-/* Footer */
 footer {
     background-color: #2c3e50;
     color: white;
@@ -227,7 +237,6 @@ footer p {
     opacity: 0.8;
 }
 
-/* Import button container and button */
 .import-container {
     display: flex;
     justify-content: flex-end;
@@ -250,7 +259,6 @@ footer p {
     transform: translateY(-2px);
 }
 
-/* Modal styling */
 .modal {
     display: none;
     position: fixed;
@@ -319,7 +327,6 @@ footer p {
     transform: translateY(-1px);
 }
 
-/* Gradient background for budget tracker page */
 body.budget {
     background: linear-gradient(135deg, #60a5fa, #f87171, #fbbf24);
     background-size: 200% 200%;
@@ -331,7 +338,6 @@ body.budget {
     100% { background-position: 0% 50%; }
 }
 
-/* Dashboard grid */
 .dashboard-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -342,7 +348,6 @@ body.budget {
     flex-grow: 1;
 }
 
-/* Dashboard sections (shared for Accounts, Expenses, Comparison) */
 .dashboard-section {
     background: linear-gradient(135deg, #fbbe247e, #f8717176, #60a5fa);
     padding: 20px;
@@ -351,6 +356,51 @@ body.budget {
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
+}
+
+.dashboard-section.goals-section {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #f8717176, #60a5fa, #fbbe247e);
+}
+.goals-container {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.goal-item {
+    background-color: white;
+    color: black;
+    padding: 15px 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    font-weight: 600;
+    font-size: 1.2rem;
+    text-align: center;
+    min-width: 200px;
+    justify-content: space-between;
+}
+.goal-item:hover {
+    background-color: #fbbf24;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+}
+.add-goal-button {
+  margin-top: 16px;
+  background-color: #22d3ee;
+  color: black;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.3s;
+}
+.add-goal-button:hover {
+  background-color: #06b6d4;
 }
 .dashboard-section h2 {
     text-align: center;
@@ -376,7 +426,6 @@ body.budget {
     gap: 10px;
 }
 
-/* Expenses container & cards */
 .expenses-container {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -468,7 +517,7 @@ body.budget {
 
 .balance-box .input-box {
   height: 40px;
-  background: #a4c6ff; /* blue box */
+  background: #a4c6ff;
   box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
 }
 
@@ -484,6 +533,7 @@ body.budget {
 
 .table {
   border: 1px solid #ccc;
+  padding: 10px;
 }
 
 .table-header {
@@ -536,19 +586,15 @@ body.budget {
 
 .table-row div {
     font-size: medium;
+    font-weight: 500;
 }
 
 .input-box {
   background: #a4c6ff;
-  height: 35px;
   box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
 }
 
-.expenses-table .input-box {
-  background: #a4c6ff;
-}
 
-/* Summary */
 .summary-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -559,15 +605,74 @@ body.budget {
   border: 1px solid #ccc;
   background: #ffb366;
   padding: 10px;
-    border-radius: 15px;
+  border-radius: 15px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.summary-box h4 {
-font-size: medium;
-  margin-bottom: 8px;
+.summary-box {
+    font-size: bold;
+    font-weight: 600;
+    margin-bottom: 8px;
 }
 
 .summary-box .input-box {
-  background: a4c6ff;
-  height: 50px;
+    background: white;
+    white-space: normal;
+    word-wrap: break-word;
+    font-family: "Jost", sans-serif;
+    font-style: italic;
+    overflow-wrap: break-word;
+    max-width: 100%;
+}
+
+.input-box {
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 1rem;
+}
+
+#financial-tip {
+    white-space: normal;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    max-width: 100%;
+    font-family: "Jost", sans-serif;
+}
+
+.table-row div {
+    font-size: 1rem;
+    font-weight: 500;
+    min-height: 30px;
+    padding: 4px 8px;
+}
+
+.table-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 8px;
+    gap: 10px;
+    background: #f0f4f8;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    margin: 6px 0;
+}
+
+#add-goal-button {
+  margin-top: 16px;
+  background-color: #22d3ee;
+  color: black;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.3s;
+}
+#add-goal-button:hover {
+  background-color: #06b6d4;
 }
