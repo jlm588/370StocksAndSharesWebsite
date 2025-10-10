@@ -108,4 +108,4 @@ def get_price(symbol):
     if len(aggs) > 0:
         return aggs[0].close
     else:
-        return 0          
+        return 0 
