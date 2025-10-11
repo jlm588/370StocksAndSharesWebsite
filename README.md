@@ -33,6 +33,14 @@ from the root folder of the project, run the following command:
 uv run --env-file .env flask run
 ```
 
+or for windows (untested)
+
+```
+uv run --env-file .env_windows flask run
+```
+
+
+
 ## Database 
 
 The Sqlite database is stored in `app/instance/db.sqlite`, and is subject to change 
