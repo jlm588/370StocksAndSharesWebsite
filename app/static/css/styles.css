@@ -2,11 +2,11 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Honk', Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Poppins', Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body {
-    background: linear-gradient(135deg, #60a5fa, #f87171, #fbbf24);
+    background: #1d2141;
     background-size: 200% 200%;
     animation: gradientShift 10s ease infinite;
 }
@@ -48,6 +48,115 @@ html, body {
   font-weight: 600;
   font-style: medium;
 }
+
+.poppins-thin {
+  font-family: "Poppins", sans-serif;
+  font-weight: 100;
+  font-style: normal;
+}
+
+.poppins-extralight {
+  font-family: "Poppins", sans-serif;
+  font-weight: 200;
+  font-style: normal;
+}
+
+.poppins-light {
+  font-family: "Poppins", sans-serif;
+  font-weight: 300;
+  font-style: normal;
+}
+
+.poppins-regular {
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.poppins-medium {
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+  font-style: normal;
+}
+
+.poppins-semibold {
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-style: normal;
+}
+
+.poppins-bold {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-style: normal;
+}
+
+.poppins-extrabold {
+  font-family: "Poppins", sans-serif;
+  font-weight: 800;
+  font-style: normal;
+}
+
+.poppins-black {
+  font-family: "Poppins", sans-serif;
+  font-weight: 900;
+  font-style: normal;
+}
+
+.poppins-thin-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 100;
+  font-style: italic;
+}
+
+.poppins-extralight-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 200;
+  font-style: italic;
+}
+
+.poppins-light-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 300;
+  font-style: italic;
+}
+
+.poppins-regular-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.poppins-medium-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+  font-style: italic;
+}
+
+.poppins-semibold-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-style: italic;
+}
+
+.poppins-bold-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.poppins-extrabold-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 800;
+  font-style: italic;
+}
+
+.poppins-black-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 900;
+  font-style: italic;
+}
+
 
 /* Navbar */
 nav.flex-nav {
@@ -137,7 +246,8 @@ section.zigzag {
     height: 100vh;
     scroll-snap-align: start;
     padding: 80px 20px;
-    background: linear-gradient(135deg, #60a5fa, #f87171, #fbbf24);
+    background: #40497f;
+
     background-size: 200% 200%;
     border-radius: 12px;
     overflow: hidden;
@@ -328,7 +438,8 @@ footer p {
 }
 
 body.budget {
-    background: linear-gradient(135deg, #60a5fa, #f87171, #fbbf24);
+    background: linear-gradient(135deg, #f8717176, #60a5fa, #fbbe247e);
+
     background-size: 200% 200%;
     animation: gradientShift 10s ease infinite;
 }
@@ -341,6 +452,7 @@ body.budget {
 .dashboard-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: auto auto auto;
     gap: 20px;
     padding: 20px;
     max-width: 1200px;
@@ -349,7 +461,7 @@ body.budget {
 }
 
 .dashboard-section {
-    background: linear-gradient(135deg, #fbbe247e, #f8717176, #60a5fa);
+    background: linear-gradient(135deg, #f8717176, #60a5fa, #fbbe247e);
     padding: 20px;
     border-radius: 12px;
     box-shadow: 0 2px 16px rgba(0,0,0,0.1);
@@ -358,9 +470,33 @@ body.budget {
     justify-content: flex-start;
 }
 
+/* Top row: Accounts and Expenses */
+.dashboard-section.accounts-section {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.dashboard-section.expenses-section {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+/* Middle row: Financial Goals (spans full width) */
 .dashboard-section.goals-section {
     grid-column: 1 / -1;
+    grid-row: 2;
     background: linear-gradient(135deg, #f8717176, #60a5fa, #fbbe247e);
+}
+
+/* Bottom row: Comparison and Budget */
+.dashboard-section.comparison-section {
+    grid-column: 1;
+    grid-row: 3;
+}
+
+.dashboard-section.budget-visualizer-section {
+    grid-column: 2;
+    grid-row: 3;
 }
 .goals-container {
     display: flex;
@@ -371,11 +507,9 @@ body.budget {
 }
 
 .goal-item {
-    background-color: white;
-    color: black;
+    background-color: transparent;
     padding: 15px 25px;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+
     font-weight: 600;
     font-size: 1.2rem;
     text-align: center;
@@ -383,7 +517,8 @@ body.budget {
     justify-content: space-between;
 }
 .goal-item:hover {
-    background-color: #fbbf24;
+    background-color: transparent;
+    border-radius: 10px;
     transform: translateY(-2px);
     box-shadow: 0 6px 15px rgba(0,0,0,0.25);
 }
@@ -416,11 +551,8 @@ body.budget {
     gap: 20px;
 }
 .account-box {
-    background-color: white;
-    color: black;
+    background-color: transparent;
     padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -504,10 +636,10 @@ body.budget {
 }
 
 .balance-box {
-  background: mediumaquamarine;
-  border-radius: 15px;
-  border: 1px solid #ccc;
-  padding: 10px;
+
+    background: linear-gradient(135deg, #f8717176, #60a5fa, #fbbe247e);
+    border-radius: 15px;
+    padding: 10px;
 }
 
 .balance-box h3 {
@@ -537,7 +669,7 @@ body.budget {
 }
 
 .table-header {
-  font-family:'Honk',Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+  font-family:"Poppins",Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   font-weight: bold;
@@ -548,7 +680,7 @@ body.budget {
     border-radius: 15px;
 }
 .income-table .table-header {
-        font-family:'Honk',Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+        font-family:'Poppins',Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
 
 }
 .expenses-table {
@@ -556,7 +688,7 @@ body.budget {
     border-radius: 15px;
 }
 .expenses-table .table-header {
-  font-family:'Honk',Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+  font-family:'Poppins',Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
   background: #8fd49b;
   border-radius: 15px;
 }
@@ -620,7 +752,7 @@ body.budget {
     background: white;
     white-space: normal;
     word-wrap: break-word;
-    font-family: "Jost", sans-serif;
+    font-family: "poppins", sans-serif;
     font-style: italic;
     overflow-wrap: break-word;
     max-width: 100%;
@@ -676,3 +808,4 @@ body.budget {
 #add-goal-button:hover {
   background-color: #06b6d4;
 }
+
