@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InvestEd - Budget Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Honk:MORF,SHLN@35,46.4&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+
+
+    <body class="budget-page">
+
+  <!-- Navbar -->
+  <nav class="flex-nav">
+    <div class="nav-container">
+        <a href="{{ url_for('home') }}" class="logo">
+            <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
+        </a>
+
+        <!-- Navigation menu -->
+         <ul class="nav-links">
+             <li><a href="{{ url_for('home') }}">Home</a></li>
+             <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
+             <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
+             <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
+             <li><a href="{{ url_for('budget') }}">Budget</a></li>
+             <li><a href="{{ url_for('login') }}">Login</a></li>
+             <li><a href="#">Contact</a></li>
+         </ul>
+    </div>
+</nav>
+
+  <!-- Import Button -->
+  <div class="import-container">
+    <button id="import-button">Import CSV</button>
+  </div>
+
+  <!-- Dashboard Grid -->
+  <div class="dashboard-grid">
+    <!-- Accounts -->
+    <section class="dashboard-section accounts-section">
+      <h2>My Accounts</h2>
+      <div class="accounts-container">
+        <div class="account-box">
+          <h3>Checking Account</h3>
+          <p>Balance: $5,000</p>
+          <p>Last Updated: 2025-09-15</p>
+        </div>
+        <div class="account-box">
+          <h3>Savings Account</h3>
+          <p>Balance: $10,000</p>
+          <p>Last Updated: 2024-09-15</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Upcoming Expenses -->
+    <section class="dashboard-section expenses-section">
+      <h2>Upcoming Expenses</h2>
+      <div class="expenses-container">
+        <div class="expense-card">
+          <p>Electricity Bill</p>
+          <p>Amount: $120</p>
+          <p>Due: 2025-09-20</p>
+        </div>
+        <div class="expense-card">
+          <p>Rent</p>
+          <p>Amount: $1,500</p>
+          <p>Due: 2025-09-30</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Month-to-Month Chart -->
+    <section class="dashboard-section comparison-section">
+      <h2>Month-to-Month Comparison</h2>
+      <div class="chart-container">
+        <canvas id="monthComparisonChart"></canvas>
+      </div>
+    </section>
+
+
+  <!-- Import Modal -->
+  <div id="importModal" class="modal">
+    <div class="modal-content">
+      <h2>Import Transactions</h2>
+      <p>Select a CSV file to import your bank transactions.</p>
+      <div class="modal-actions">
+        <input type="file" id="csvFile" accept=".csv">
+        <button id="upload-button">Upload</button>
+        <button class="close">&times;</button>
+        <!-- does not have functionality at this time-->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
