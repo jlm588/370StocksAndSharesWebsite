@@ -2,6 +2,10 @@ import os
 import random
 from flask import Flask, render_template, Blueprint, jsonify
 import google.generativeai as genai
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 app = Flask(__name__)
 
@@ -9,7 +13,8 @@ api = Blueprint('api', __name__)
 
 @api.route('/financial_tip')
 def financial_tip():
-    gemini_api_key = os.getenv("GEMINI_API_KEY")
+    gemini_api_key = os.getenv("GEMINI_API_KEY") or "AIzaSyAPwQkYqvhggwdy6GJkaGsSjaHEBpmDTgg"
+    
     if not gemini_api_key:
         return jsonify({
             "error": "Gemini API key not found",
@@ -17,8 +22,8 @@ def financial_tip():
             "category": "Financial Basics"
         }), 500
 
-    genai.configure(api_key="AIzaSyD9ndDh5YsoiX39rJrz6sae3QoRQPBtneg")
-    prompt = "Give me a financial literacy tip for Canadians. Keep it to under 2 sentences."
+    genai.configure(api_key=gemini_api_key)
+    prompt = "Give me a financial literacy tip for Canadians. Keep it to under 2 sentences in the style of a fortune cookie."
 
     try:
         model = genai.GenerativeModel("gemini-2.5-flash-lite")
@@ -83,4 +88,4 @@ def transaction_history():
     return render_template('transaction_history.html')
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=5001)

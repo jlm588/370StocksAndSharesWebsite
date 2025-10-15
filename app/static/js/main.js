@@ -1,33 +1,41 @@
 document.addEventListener("DOMContentLoaded", function() {
   const modal = document.getElementById("importModal");
   const btn = document.getElementById("import-button");
-  const close = modal.querySelector(".close");
+  
+  // Only run this code if the modal exists on this page
+  if (modal) {
+    const close = modal.querySelector(".close");
 
-  if (btn) {
-    btn.onclick = function() {
-      modal.style.display = "block";
-    };
-  }
-
-  if (close) {
-    close.onclick = function() {
-      modal.style.display = "none";
-    };
-  }
-
-  window.onclick = function(event) {
-    if (event.target === modal) {
-      modal.style.display = "none";
+    if (btn) {
+      btn.onclick = function() {
+        modal.style.display = "block";
+      };
     }
-  };
+
+    if (close) {
+      close.onclick = function() {
+        modal.style.display = "none";
+      };
+    }
+
+    window.onclick = function(event) {
+      if (event.target === modal) {
+        modal.style.display = "none";
+      }
+    };
+  }
 });
 
 
 document.addEventListener('DOMContentLoaded', () => {
-    const ctx = document.getElementById('monthComparisonChart').getContext('2d');
+    const chartElement = document.getElementById('monthComparisonChart');
+    
+    // Only run this code if the chart element exists on this page
+    if (chartElement) {
+        const ctx = chartElement.getContext('2d');
 
-    // Placeholder data for Month-to-Month comparison. Need to pull from backend.
-    const monthComparisonChart = new Chart(ctx, {
+        // Placeholder data for Month-to-Month comparison. Need to pull from backend.
+        const monthComparisonChart = new Chart(ctx, {
         type: 'bar',
         data: {
             labels: ['August', 'September', 'October', 'November', 'December'],
@@ -71,6 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     });
+    }
 });
 
 // Handle CSV upload
@@ -184,35 +193,38 @@ document.addEventListener("DOMContentLoaded", function() {
   const goalNameInput = document.getElementById("goalNameInput");
   const goalAmountInput = document.getElementById("goalAmountInput");
 
-  // Open modal
-  addGoalBtn.addEventListener("click", () => {
-    goalModal.style.display = "block";
-    goalNameInput.value = "";
-    goalAmountInput.value = "";
-  });
+  // Only run this code if the goal-related elements exist on this page
+  if (addGoalBtn && goalModal && closeGoalModal && saveGoalButton && goalsContainer && goalNameInput && goalAmountInput) {
+    // Open modal
+    addGoalBtn.addEventListener("click", () => {
+      goalModal.style.display = "block";
+      goalNameInput.value = "";
+      goalAmountInput.value = "";
+    });
 
-  // Close modal
-  closeGoalModal.addEventListener("click", () => {
-    goalModal.style.display = "none";
-  });
-
-  // Save goal
-  saveGoalButton.addEventListener("click", () => {
-    const name = goalNameInput.value.trim();
-    const amount = goalAmountInput.value.trim();
-    if (name && amount) {
-      const goalDiv = document.createElement("div");
-      goalDiv.className = "goal-item";
-      goalDiv.innerHTML = `<h3>${name}</h3><p>Target: $${amount}</p><p>Progress: $0 (0%)</p>`;
-      goalsContainer.appendChild(goalDiv);
+    // Close modal
+    closeGoalModal.addEventListener("click", () => {
       goalModal.style.display = "none";
-    }
-  });
+    });
 
-  // Close modal when clicking outside
-  window.addEventListener("click", (event) => {
-    if (event.target === goalModal) {
-      goalModal.style.display = "none";
-    }
-  });
+    // Save goal
+    saveGoalButton.addEventListener("click", () => {
+      const name = goalNameInput.value.trim();
+      const amount = goalAmountInput.value.trim();
+      if (name && amount) {
+        const goalDiv = document.createElement("div");
+        goalDiv.className = "goal-item";
+        goalDiv.innerHTML = `<h3>${name}</h3><p>Target: $${amount}</p><p>Progress: $0 (0%)</p>`;
+        goalsContainer.appendChild(goalDiv);
+        goalModal.style.display = "none";
+      }
+    });
+
+    // Close modal when clicking outside
+    window.addEventListener("click", (event) => {
+      if (event.target === goalModal) {
+        goalModal.style.display = "none";
+      }
+    });
+  }
 });
