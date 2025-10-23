@@ -2,18 +2,24 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Honk', Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Poppins', Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body {
-    background-color: black;
-    color:#22d3ee;    
-    line-height: 1.6;
-    overflow: auto;
+    background: #343d6d;
+    background-size: 200% 200%;
+    animation: gradientShift 10s ease infinite;
 }
 
-body, p, button, a {
+
+body, button, a {
     font-family: 'Sour Gummy','Inter', sans-serif;
+}
+
+p {
+    font-family: 'Jost', sans-serif;
+    font-style: Normal;
+    font-weight: 600;
 }
 
 html, body {
@@ -31,19 +37,134 @@ html, body {
 .sour-gummy.uniquifier {
     font-family: "Sour Gummy", sans-serif;
     font-optical-sizing: auto;
-    font-weight: weight;
-    font-style: normal;
+    font-weight: 500;
+    font-style: Medium;
     font-variation-settings: "wdth" 100;
 }
 
+.jost.uniquifier {
+  font-family: "Jost", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-style: medium;
+}
+
+.poppins-thin {
+  font-family: "Poppins", sans-serif;
+  font-weight: 100;
+  font-style: normal;
+}
+
+.poppins-extralight {
+  font-family: "Poppins", sans-serif;
+  font-weight: 200;
+  font-style: normal;
+}
+
+.poppins-light {
+  font-family: "Poppins", sans-serif;
+  font-weight: 300;
+  font-style: normal;
+}
+
+.poppins-regular {
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.poppins-medium {
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+  font-style: normal;
+}
+
+.poppins-semibold {
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-style: normal;
+}
+
+.poppins-bold {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-style: normal;
+}
+
+.poppins-extrabold {
+  font-family: "Poppins", sans-serif;
+  font-weight: 800;
+  font-style: normal;
+}
+
+.poppins-black {
+  font-family: "Poppins", sans-serif;
+  font-weight: 900;
+  font-style: normal;
+}
+
+.poppins-thin-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 100;
+  font-style: italic;
+}
+
+.poppins-extralight-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 200;
+  font-style: italic;
+}
+
+.poppins-light-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 300;
+  font-style: italic;
+}
+
+.poppins-regular-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.poppins-medium-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+  font-style: italic;
+}
+
+.poppins-semibold-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-style: italic;
+}
+
+.poppins-bold-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.poppins-extrabold-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 800;
+  font-style: italic;
+}
+
+.poppins-black-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 900;
+  font-style: italic;
+}
+
+
 /* Navbar */
 nav.flex-nav {
-    background-color: #60a5fa;
+    background-color: #1d2141;
     position: sticky;
     top: 0;
     z-index: 100;
     box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.08);
-    padding: 10px 0;
 }
 
 nav.flex-nav .nav-container {
@@ -56,7 +177,7 @@ nav.flex-nav .nav-container {
 }
 
 nav.flex-nav .logo img {
-    height: 130px;
+    height: 100px;
     width: auto;
     display: block;
 }
@@ -69,12 +190,16 @@ nav.flex-nav .nav-links {
 nav.flex-nav .nav-links li a {
     color: #f3f4f6;
     text-decoration: none;
-    padding: 12px 22px;
-    display: block;
+    padding: 6px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 110px;
+    height: 50px;
     transition: all 0.3s ease;
     border-radius: 12px;
     font-weight: 600;
-    font-size: 22px;
+    font-size: 16px;
     background: rgba(0, 0, 0, 0.25);
     box-shadow: 4px 4px 8px rgba(0,0,0,0.3);
     backdrop-filter: blur(4px);
@@ -107,14 +232,12 @@ nav.flex-nav .nav-links li a:hover {
     }
 }
 
-/* Main slider */
 main {
     height: 100vh;
     overflow-y: scroll;
     scroll-snap-type: y mandatory;
 }
 
-/* Zigzag Section */
 section.zigzag {
     display: flex;
     flex-wrap: wrap;
@@ -123,7 +246,8 @@ section.zigzag {
     height: 100vh;
     scroll-snap-align: start;
     padding: 80px 20px;
-    background: linear-gradient(135deg, #60a5fa, #f87171, #fbbf24);
+    background: linear-gradient(135deg, #1d2141 0%, #2d3460 100%);
+
     background-size: 200% 200%;
     border-radius: 12px;
     overflow: hidden;
@@ -134,6 +258,7 @@ section.zigzag {
                 box-shadow 0.3s ease, transform 0.3s ease, 
                 background-position 2s ease;
 }
+
 section.zigzag:hover {
     transform: translateY(-5px);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
@@ -149,6 +274,7 @@ section.zigzag .image {
     padding: 40px;
 }
 section.zigzag .text h2 {
+    font-family: "Honk";
     margin-bottom: 20px;
     color: #2c3e50;
     font-size: 3rem;
@@ -161,14 +287,22 @@ section.zigzag .text h2::after {
     bottom: -10px;
     width: 50px;
     height: 4px;
-    background: #ffcc00;
+    background: #fbbf24;
     border-radius: 2px;
 }
 section.zigzag .text p {
     line-height: 1.2;
-    color: black;
+    color: #fbbf24;
+    font-weight: 600;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    /*background-color: #10b981; */
+    border-radius: 10px;
     font-size: 2rem;
+    padding: 20px;
     margin-bottom: 25px;
+    font-family:"Poppins",Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+    text-shadow: 22px 15px 10px rgba(0, 0, 0, 0.7);
+
 }
 section.zigzag .text .btn {
     display: inline-block;
@@ -188,8 +322,8 @@ section.zigzag .text .btn:hover {
 section.zigzag .image img {
     width: 100%;
     height: auto;
-    border-radius: 8px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    border-radius: 25px;
+
     transition: transform 0.3s ease;
 }
 section.zigzag .image img:hover {
@@ -212,7 +346,6 @@ section.zigzag:nth-child(even) {
     }
 }
 
-/* Footer */
 footer {
     background-color: #2c3e50;
     color: white;
@@ -224,7 +357,6 @@ footer p {
     opacity: 0.8;
 }
 
-/* Import button container and button */
 .import-container {
     display: flex;
     justify-content: flex-end;
@@ -232,7 +364,7 @@ footer p {
     margin: 20px 0;
 }
 #import-button {
-    background-color: #22d3ee;
+    background-color: #ffaa00;
     color: black;
     border: none;
     padding: 12px 20px;
@@ -247,7 +379,6 @@ footer p {
     transform: translateY(-2px);
 }
 
-/* Modal styling */
 .modal {
     display: none;
     position: fixed;
@@ -261,7 +392,7 @@ footer p {
 }
 .modal-content {
     background-color: black;
-    color: #22d3ee;
+    color: #fbbf24;
     margin: 10% auto;
     padding: 20px;
     border-radius: 16px;
@@ -316,9 +447,9 @@ footer p {
     transform: translateY(-1px);
 }
 
-/* Gradient background for budget tracker page */
-body.budget-page {
-    background: linear-gradient(135deg, #60a5fa, #f87171, #fbbf24);
+body.budget {
+    background: linear-gradient(135deg, #f8717176, #60a5fa, #fbbe247e);
+
     background-size: 200% 200%;
     animation: gradientShift 10s ease infinite;
 }
@@ -328,10 +459,10 @@ body.budget-page {
     100% { background-position: 0% 50%; }
 }
 
-/* Dashboard grid */
 .dashboard-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: auto auto auto;
     gap: 20px;
     padding: 20px;
     max-width: 1200px;
@@ -339,21 +470,89 @@ body.budget-page {
     flex-grow: 1;
 }
 
-/* Dashboard sections (shared for Accounts, Expenses, Comparison) */
 .dashboard-section {
-    background: linear-gradient(135deg, #fbbe247e, #f8717176, #60a5fa);
     padding: 20px;
     border-radius: 12px;
-    box-shadow: 0 2px 16px rgba(0,0,0,0.1);
+    background: rgba(0, 0, 0, 0.25);
+    box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(4px); 
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
+}
+
+/* Top row: Accounts and Expenses */
+.dashboard-section.accounts-section {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.dashboard-section.expenses-section {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+/* Middle row: Financial Goals (spans full width) */
+.dashboard-section.goals-section {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+/* Bottom row: Comparison and Budget */
+.dashboard-section.comparison-section {
+    grid-column: 1;
+    grid-row: 3;
+}
+
+.dashboard-section.budget-visualizer-section {
+    grid-column: 2;
+    grid-row: 3;
+}
+.goals-container {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.goal-item {
+    background-color: transparent;
+    padding: 15px 25px;
+    color: white;
+
+    font-weight: 600;
+    font-size: 1.2rem;
+    text-align: center;
+    min-width: 200px;
+    justify-content: space-between;
+}
+.goal-item:hover {
+    background-color: transparent;
+    border-radius: 10px;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+}
+.add-goal-button {
+  margin-top: 16px;
+  background-color: #22d3ee;
+  color: black;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.3s;
+}
+.add-goal-button:hover {
+  background-color: #06b6d4;
 }
 .dashboard-section h2 {
     text-align: center;
     margin-bottom: 15px;
     font-size: 22px;
-    color: #22d3ee;
+    color: #ffaa00;
 }
 
 /* Accounts container & boxes */
@@ -363,24 +562,22 @@ body.budget-page {
     gap: 20px;
 }
 .account-box {
-    background-color: white;
-    color: black;
+    background-color: transparent;
     padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
     display: flex;
     flex-direction: column;
     gap: 10px;
+    color: #10B981;
+        border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
 }
 
-/* Expenses container & cards */
 .expenses-container {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 20px;
 }
 .expense-card {
-    background-color: white;
     color: black;
     padding: 20px;
     border-radius: 12px;
@@ -388,13 +585,18 @@ body.budget-page {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    color: rgb(207, 62, 62);
 }
 
 /* Month-to-Month Comparison */
 .comparison-container {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-rows: repeat( minmax(500px, 1fr));
     gap: 20px;
+
+}
+    .comparison-section {
+    grid-column: 1 / -1;
 }
 .month-card {
     background-color: #111;
@@ -403,20 +605,21 @@ body.budget-page {
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.6);
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 10px;
 }
 
 /* Chart container */
 .chart-container {
-    position: relative;
+    position: center;
     height: 250px;
-    width: 100%;
+    width: 500px;
 }
 .chartjs-render-monitor,
 .chart-container canvas {
-    color: black !important;
+    color: white;
 }
+
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
@@ -424,8 +627,281 @@ body.budget-page {
         grid-template-columns: 1fr;
     }
     .accounts-container,
-    .expenses-container,
-    .comparison-container {
+    .expenses-container {
         grid-template-columns: 1fr;
     }
 }
+
+.budget-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+}
+
+.budget-dashboard div {
+    font-size: xx-large;
+ }
+
+
+ .balances-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.balance-box {
+
+    opacity: .7;
+    border-radius: 15px;
+    padding: 10px;
+    border-color: white;
+}
+
+.balance-box h3 {
+  margin-bottom: 8px;
+  font-size: large;
+  color: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.balance-box .input-box {
+  height: 40px;
+  background: #a4c6ff;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+}
+
+.balance-box.closing .input-box {
+  background: #a4c6ff;
+}
+
+.tables-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.table {
+  border: 1px solid #ccc;
+  padding: 10px;
+}
+
+.table-header {
+  font-family:"Poppins",Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  font-weight: bold;
+  padding: 10px;
+}
+.income-table {
+  background: #8fd49b;
+    border-radius: 15px;
+}
+.income-table .table-header {
+        font-family:'Poppins',Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+
+}
+.expenses-table {
+  background: #8fd49b;
+    border-radius: 15px;
+}
+.expenses-table .table-header {
+  font-family:'Poppins',Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+  background: #8fd49b;
+  border-radius: 15px;
+}
+.income-table .table-row div,
+.expenses-table .table-row div {
+    font-family: 'Sour Gummy', sans-serif;
+}
+
+.table-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 12px;
+  gap: 10px;
+
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+
+  margin: 8px 0;
+  align-items: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.table-row:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+}
+
+.table-row div {
+    font-size: medium;
+    font-weight: 500;
+}
+
+.input-box {
+  background: #a4c6ff;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+}
+
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.summary-box {
+  border: 1px solid #ccc;
+  background: #ffb366;
+  padding: 10px;
+  border-radius: 15px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.summary-box {
+    font-size: bold;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.summary-box .input-box {
+    background: white;
+    white-space: normal;
+    word-wrap: break-word;
+    font-family: "poppins", sans-serif;
+    font-style: italic;
+    overflow-wrap: break-word;
+    max-width: 100%;
+}
+
+.input-box {
+  padding: 8px;
+  border: none;
+  border-radius: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 1rem;
+}
+
+#financial-tip {
+    white-space: normal;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    max-width: 100%;
+    font-family: "Jost", sans-serif;
+}
+
+.table-row div {
+    font-size: 1rem;
+    font-weight: 500;
+    min-height: 30px;
+    padding: 4px 8px;
+}
+
+.table-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 8px;
+    gap: 10px;
+    background: #f0f4f8;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    margin: 6px 0;
+}
+
+#add-goal-button {
+  margin-top: 16px;
+  background-color: #22d3ee;
+  color: black;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.3s;
+}
+#add-goal-button:hover {
+  background-color: #06b6d4;
+}
+
+/* Tips Section Styles */
+.summary-box h4 {
+    color: #2c3e50;
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+}
+
+.white-box {
+    background: white !important;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#tipCategory {
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 6px 12px !important;
+    border-radius: 6px !important;
+    color: white !important;
+    display: inline-block;
+    width: fit-content;
+}
+
+#tipDisplay {
+    color: #2c3e50;
+    font-size: 1rem;
+    line-height: 1.5;
+    margin: 0;
+    font-family: 'Jost', sans-serif;
+    font-weight: 500;
+}
+
+#newTipBtn, #copyTipBtn {
+    background-color: #22d3ee;
+    color: black;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1rem;
+    margin: 5px;
+    transition: background-color 0.3s, transform 0.2s;
+}
+
+#newTipBtn:hover, #copyTipBtn:hover {
+    background-color: #06b6d4;
+    transform: translateY(-2px);
+}
+
+#loadingIndicator {
+    color: #22d3ee;
+    font-weight: 600;
+    text-align: center;
+    margin: 10px 0;
+}
+
+#apiError {
+    color: #e74c3c;
+    font-weight: 600;
+    text-align: center;
+    margin: 10px 0;
+    padding: 10px;
+    background-color: rgba(231, 76, 60, 0.1);
+    border-radius: 8px;
+    border: 1px solid #e74c3c;
+}
+
