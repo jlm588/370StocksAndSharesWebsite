@@ -11,28 +11,33 @@ document.addEventListener("DOMContentLoaded", function() {
     // Function to display a tip
     function displayTip(tip) {
         if (tip) {
-            tipCategory.textContent = tip.category;
-            tipCategory.style.backgroundColor = getCategoryColor(tip.category);
+            const cat = getCategoryInfo(tip.category);
+            // Show word and emoji together
+            tipCategory.textContent = `${cat.word} ${cat.emoji}`;
+            tipCategory.style.backgroundColor = cat.color;
             tipDisplay.textContent = tip.tip;
-            currentTip = tip;
+            // store both original category and enriched info
+            currentTip = Object.assign({}, tip, { displayCategory: cat });
         }
     }
 
-    // Function to get color based on category
-    function getCategoryColor(category) {
-        const colors = {
-            "Budgeting": "#4CAF50",
-            "Saving": "#2196F3",
-            "Investing": "#FF9800",
-            "Emergency Funds": "#F44336",
-            "Debt Management": "#9C27B0",
-            "Retirement Planning": "#00BCD4",
-            "Credit Management": "#795548",
-            "Tax Planning": "#607D8B",
-            "Financial Goals": "#E91E63",
-            "Financial Basics": "#FF5722"
+    // Function to get info (word, emoji, color) based on category
+    function getCategoryInfo(category) {
+        const info = {
+            "Budgeting": { word: "Budgeting", emoji: "🧾", color: "#4CAF50" },
+            "Saving": { word: "Saving", emoji: "💰", color: "#2196F3" },
+            "Investing": { word: "Investing", emoji: "📈", color: "#FF9800" },
+            "Emergency Funds": { word: "Emergency Funds", emoji: "🚨", color: "#F44336" },
+            "Debt Management": { word: "Debt Management", emoji: "🪙", color: "#9C27B0" },
+            "Retirement Planning": { word: "Retirement Planning", emoji: "🏖️", color: "#00BCD4" },
+            "Credit Management": { word: "Credit Management", emoji: "💳", color: "#795548" },
+            "Tax Planning": { word: "Tax Planning", emoji: "🧾", color: "#607D8B" },
+            "Financial Goals": { word: "Financial Goals", emoji: "🎯", color: "#E91E63" },
+            "Financial Basics": { word: "Financial Basics", emoji: "📚", color: "#FF5722" }
         };
-        return colors[category] || "#607D8B";
+
+        // Default info if category not found
+        return info[category] || { word: category || "Financial Basics", emoji: "📚", color: "#607D8B" };
     }
 
     // Function to fetch tip from Flask API
@@ -102,7 +107,8 @@ document.addEventListener("DOMContentLoaded", function() {
     if (copyTipBtn) {
         copyTipBtn.addEventListener("click", function() {
             if (currentTip && tipDisplay.textContent) {
-                const tipText = `${currentTip.category}: ${currentTip.tip}`;
+                const disp = currentTip.displayCategory || { word: currentTip.category, emoji: '' };
+                const tipText = `${disp.word} ${disp.emoji}: ${currentTip.tip}`;
                 
                 // Use modern clipboard API if available
                 if (navigator.clipboard && window.isSecureContext) {

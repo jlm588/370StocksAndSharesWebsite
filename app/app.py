@@ -23,7 +23,20 @@ def financial_tip():
         }), 500
 
     genai.configure(api_key=gemini_api_key)
-    prompt = "Give me a financial literacy tip for Canadians. Keep it to under 2 sentences in the style of a fortune cookie."
+
+    # Choose a random financial category
+    categories = [
+        "Budgeting", "Saving", "Investing", "Debt Management",
+        "Retirement Planning", "Credit Management", "Tax Planning",
+        "Financial Goals", "Emergency Funds"
+    ]
+    category = random.choice(categories)
+    
+    # Include the category in the prompt
+    prompt = (
+        f"Give me a short financial literacy tip for Canadians about {category}. "
+        f"Keep it under 2 sentences and in the style of a fortune cookie."
+    )
 
     try:
         model = genai.GenerativeModel("gemini-2.5-flash-lite")
@@ -32,13 +45,6 @@ def financial_tip():
 
         if not tip:
             raise ValueError("No content returned from Gemini.")
-
-        categories = [
-            "Budgeting", "Saving", "Investing", "Debt Management",
-            "Retirement Planning", "Credit Management", "Tax Planning",
-            "Financial Goals", "Emergency Funds"
-        ]
-        category = random.choice(categories)
 
         return jsonify({"tip": tip, "category": category})
 

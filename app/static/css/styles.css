@@ -6,7 +6,7 @@
 }
 
 body {
-    background: #2a3158;
+    background: #343d6d;
     background-size: 200% 200%;
     animation: gradientShift 10s ease infinite;
 }
@@ -322,7 +322,7 @@ section.zigzag .text .btn:hover {
 section.zigzag .image img {
     width: 100%;
     height: auto;
-    border-radius: 15px;
+    border-radius: 25px;
 
     transition: transform 0.3s ease;
 }
@@ -585,7 +585,7 @@ body.budget {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    color: rgb(157, 31, 31);
+    color: rgb(207, 62, 62);
 }
 
 /* Month-to-Month Comparison */
@@ -617,8 +617,9 @@ body.budget {
 }
 .chartjs-render-monitor,
 .chart-container canvas {
-    color: black;
+    color: white;
 }
+
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
@@ -654,11 +655,12 @@ body.budget {
     opacity: .7;
     border-radius: 15px;
     padding: 10px;
+    border-color: white;
 }
 
 .balance-box h3 {
   margin-bottom: 8px;
-  font-size: x-large;
+  font-size: large;
   color: white;
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.15);

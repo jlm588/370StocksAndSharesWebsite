@@ -59,22 +59,22 @@ document.addEventListener('DOMContentLoaded', () => {
             plugins: {
                 legend: { 
                     position: 'top',
-                    labels: { color: 'black' }
+                    labels: { color: 'white' }
                 },
                 title: { 
                     display: true, 
                     text: 'Month-to-Month Income vs Expenses', 
                     font: { size: 18, weight: 'bold' },
-                    color: 'black'
+                    color: 'white'
                 }
             },
             scales: { 
                 y: { 
                     beginAtZero: true,
-                    ticks: { color: 'black' }
+                    ticks: { color: 'white' }
                 }, 
                 x: { 
-                    ticks: { color: 'black' } 
+                    ticks: { color: 'white' } 
                 }
             }
         }
