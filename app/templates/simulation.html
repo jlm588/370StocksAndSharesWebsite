@@ -1,6 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
+  <title>Polygon Stock Chart</title>
+  <script src="https://cdn.canvasjs.com/canvasjs.stock.min.js"></script>
+</head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>InvestEd - Learn, Simulate, Invest</title>
@@ -33,109 +36,89 @@
     </nav>
 
 <body>
-    <h2>Welcome To the Matrix (jk this is the simulation) </h2>
-    <p>
-        Default code has been
-        loaded into the Editor.
-    </p>
-    <!-- Placeholder section text-->
-     <h2> This is where we will put the graph title </h2>
+  <div id="chartContainer" style="height: 600px; width: 100%;"></div>
 
-<script type="text/javascript" src="https://canvasjs.com/assets/script/jquery-1.11.1.min.js"></script>
-<script type="text/javascript" src="https://cdn.canvasjs.com/canvasjs.stock.min.js"></script>
-<script type="text/javascript">
-window.onload = function () {
-  var dataPoints1 = [], dataPoints2 = [], dataPoints3 = [];
-  var stockChart = new CanvasJS.StockChart("chartContainer",{
-    exportEnabled: true,
-    theme: "light2",
-    title:{
-      text:"StockChart with Tooltip & Crosshair Syncing"
-    },
-    charts: [{
-      toolTip: {
-        shared: true
-      },
-      axisX: {
-        lineThickness: 5,
-        tickLength: 0,
-        labelFormatter: function(e) {
-          return "";
-        },
-        crosshair: {
-          enabled: true,
-          snapToDataPoint: true,
-          labelFormatter: function(e) {
-            return ""
+  <script type="text/javascript">
+  window.onload = function () {
+    var dataPoints1 = [], dataPoints2 = [], dataPoints3 = [];
+
+    var stockChart = new CanvasJS.StockChart("chartContainer", {
+      exportEnabled: true,
+      theme: "light2",
+      title:{ text:"StockChart with Polygon.io Data" },
+      charts: [{
+        toolTip: { shared: true },
+        axisX: {
+          lineThickness: 5,
+          tickLength: 0,
+          labelFormatter: function() { return ""; },
+          crosshair: {
+            enabled: true,
+            snapToDataPoint: true,
+            labelFormatter: function() { return ""; }
           }
-        }
-      },
-      axisY2: {
-        title: "Litecoin Price",
-        prefix: "€"
-      },
-      legend: {
-        verticalAlign: "top",
-        horizontalAlign: "left"
-      },
-      data: [{
-        name: "Price (in EUR)",
-        yValueFormatString: "€#,###.##",
-        axisYType: "secondary",
-        type: "candlestick",
-        risingColor: "green",
-        fallingColor: "red",
-        dataPoints : dataPoints1
-      }]
-    },{
-      height: 100,
-      toolTip: {
-        shared: true
-      },
-      axisX: {
-        crosshair: {
-          enabled: true,
-          snapToDataPoint: true
-        }
-      },
-      axisY2: {
-        prefix: "€",
-        title: "LTC/EUR"
-      },
-      legend: {
-        horizontalAlign: "left"
-      },
-      data: [{
-        yValueFormatString: "€#,###.##",
-        axisYType: "secondary",
-        name: "LTC/EUR",
-        dataPoints : dataPoints2
-      }]
-    }],
-    navigator: {
-      data: [{
-        color: "grey",
-        dataPoints: dataPoints3
+        },
+        axisY2: {
+          title: "Stock Price",
+          prefix: "$"
+        },
+        legend: {
+          verticalAlign: "top",
+          horizontalAlign: "left"
+        },
+        data: [{
+          name: "Price",
+          yValueFormatString: "$#,###.##",
+          axisYType: "secondary",
+          type: "candlestick",
+          risingColor: "green",
+          fallingColor: "red",
+          dataPoints: dataPoints1
+        }]
+      },{
+        height: 100,
+        toolTip: { shared: true },
+        axisX: { crosshair: { enabled: true, snapToDataPoint: true } },
+        axisY2: { prefix: "$", title: "Volume" },
+        legend: { horizontalAlign: "left" },
+        data: [{
+          yValueFormatString: "$#,###.##",
+          axisYType: "secondary",
+          name: "Volume",
+          type: "column",
+          dataPoints: dataPoints2
+        }]
       }],
-      slider: {
-        minimum: new Date(2018, 5, 1),
-        maximum: new Date(2018, 7, 1)
+      navigator: {
+        data: [{ color: "grey", dataPoints: dataPoints3 }],
+        slider: {}
       }
-    }
-  });
-  $.getJSON("https://canvasjs.com/data/docs/ltceur2018.json", function(data) {
-    for(var i = 0; i < data.length; i++){
-      dataPoints1.push({x: new Date(data[i].date), y: [Number(data[i].open), Number(data[i].high), Number(data[i].low), Number(data[i].close)], color: data[i].open < data[i].close ? "green" : "red"});;
-      dataPoints2.push({x: new Date(data[i].date), y: Number(data[i].volume_eur), color: data[i].open < data[i].close ? "green" : "red"});
-      dataPoints3.push({x: new Date(data[i].date), y: Number(data[i].close)});
-    }
-    stockChart.render();
-  });
-}
-</script>
-</head>
-<body>
-<div id="chartContainer" style="height: 400px; width: 100%;"></div>
+    });
+
+    // Replace with your API endpoint from Python backend
+    fetch("/data")
+      .then(response => response.json())
+      .then(data => {
+        data.forEach(point => {
+          let date = new Date(point.t);
+          dataPoints1.push({
+            x: date,
+            y: [point.o, point.h, point.l, point.c],
+            color: point.o < point.c ? "green" : "red"
+          });
+          dataPoints2.push({
+            x: date,
+            y: point.v,
+            color: point.o < point.c ? "green" : "red"
+          });
+          dataPoints3.push({ x: date, y: point.c });
+        });
+
+        stockChart.render();
+      })
+      .catch(err => console.error("Fetch error:", err));
+  };
+  </script>
 </body>
 </html>
         **/

@@ -29,7 +29,7 @@
         <p>Sign in to your InvestEd account</p>
       </div>
 
-      <form class="login-form" id="loginForm" action="/login" method="POST" novalidate> <!-- "login" is pointing to Flask login route, POST is a request -->
+      <form class="login-form" id="loginForm" novalidate action="/login" method="post">
         <div class="form-field">
           <input type="email" id="email" name="email" required autocomplete="email">
           <label for="email">Email Address</label>
