@@ -5,16 +5,8 @@
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 .card {
-    /**
-     * Lay out the children of this container with
-     * flexbox, which is horizontal by default.
-     */
+
     display: flex;
-  
-    /**
-     * Rotate the main axis so that the children
-     * are laid out vertically.
-     */
     flex-direction: column;
   
     border: 1px solid #CAD0D2;
