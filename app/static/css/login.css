@@ -6,12 +6,13 @@
 }
 
 body {
-    background: linear-gradient(135deg,#f87171 0%, #ffcc00 100% );
+    background: #343d6d;
+    background-size: 200% 200%;
+    animation: gradientShift 10s ease infinite;
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
     line-height: 1.6;
     position: relative;
 }
@@ -33,14 +34,15 @@ body::before {
 }
 
 .login-card {
-    background: rgba(255, 255, 255, 0.95);
+    background: #1d2141c0;
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border-radius: 20px;
     padding: 48px 40px;
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: .5px solid wheat;
     position: relative;
+    color: wheat;
     overflow: hidden;
 }
 
@@ -50,7 +52,6 @@ body::before {
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, #f87171, #ffcc00);
     background-size: 200% 100%;
     animation: gradientSlide 3s ease infinite;
 }
@@ -78,7 +79,7 @@ body::before {
 }
 
 .login-header h1 {
-    color: #2d3748;
+    color: wheat;
     font-size: 2rem;
     font-weight: 700;
     margin-bottom: 8px;
@@ -86,7 +87,7 @@ body::before {
 }
 
 .login-header p {
-    color: #718096;
+    color: wheat;
     font-size: 15px;
     font-weight: 400;
 }
@@ -100,9 +101,9 @@ body::before {
     width: 100%;
     background: transparent;
     border: none;
-    border-bottom: 2px solid #e2e8f0;
+    border-bottom: 2px solid wheat;
     padding: 12px 0;
-    color: #2d3748;
+    color: wheat;
     font-size: 16px;
     font-weight: 400;
     outline: none;
@@ -118,7 +119,7 @@ body::before {
     position: absolute;
     left: 0;
     top: 12px;
-    color: #a0aec0;
+    color: wheat;
     font-size: 16px;
     font-weight: 400;
     pointer-events: none;
@@ -141,7 +142,7 @@ body::before {
     left: 0;
     width: 0;
     height: 2px;
-    background: linear-gradient(90deg, #f87171, #ffcc00);
+    background: linear-gradient(to bottom, #fbbf24, #420296);
     transition: width 0.3s ease;
 }
 
@@ -168,10 +169,11 @@ body::before {
 
 .signin-button {
     width: 100%;
-    background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+    background: linear-gradient(to bottom, #fbbf24, #4202969c);
     color: #ffffff;
-    border: none;
+    border:solid;
     border-radius: 12px;
+    border-color: #5004baa7;
     padding: 16px 24px;
     cursor: pointer;
     font-family: inherit;
@@ -280,4 +282,86 @@ body::before {
     .social-auth {
         flex-direction: column;
     }
+
+    .logo img {
+        height: auto;
+        padding-right: 500px;
+    }
+}
+/* === Split Layout === */
+.split-container {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  align-items: stretch;
+  justify-content: space-between;
+}
+
+/* Left side */
+.left-panel {
+  flex: 1;
+  margin-left: 20%;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+
+
+.left-panel .branding {
+  max-width: 500px;
+  margin-left: -500px;
+}
+
+.branding h2 {
+  font-family:"Poppins",Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 3rem;
+  color:#fbbf24;
+  line-height: 3rem;
+  margin-bottom: 4rem;
+
+}
+
+
+.branding p {
+  font-size: 1rem;
+  line-height: 2rem;
+  color: wheat;
+}
+
+/* Right side */
+.right-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f8f7e8f6;
+  clip-path: polygon(30px 0%, 100% 0%, 100% 100%, 30px 100%, 0% 50%);
+
+}
+.Signup {
+    font-family:"Poppins",Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+    color: wheat;
+}
+/* Responsive */
+@media (max-width: 900px) {
+  .split-container {
+    flex-direction: column;
+  }
+  .left-panel {
+    flex: none;
+    padding: 100px 20px;
+  }
+  .left-panel {
+    text-align: center;
+  }
+}
+.branding-image {
+  margin-top: 30px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+
 }

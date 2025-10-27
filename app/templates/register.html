@@ -1,33 +1,74 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up</title>
-    <style>
-        h1 { color: green; }
-        .error { color: red; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Your InvestEd Account</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Honk:MORF,SHLN@35,46.4&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 </head>
+
 <body>
-    <nav>
-        <ul>
-            <li><a href="/login">Login</a></li>
-            <li><a href="/register">Create account</a></li>
-        </ul>
-    </nav>
-    <h1>Create an account</h1>
+  <div class="split-container">
 
-    {% if error %}
-        <p class="error">{{ error }}</p>
-    {% endif %}
+    <!-- Left side: Marketing content -->
+    <div class="left-panel">
+        <div class="branding">
+          <h2>For the Financially Curious.</h2>
+          <p>
+            Next-level literacy. Smarter budgets.  
+            A market simulator with training wheels off.  
+            <strong>Get into it.</strong>
+          </p>
 
-    <form action="/register" method="post">
-        <label for="username">Username:</label>
-        <input type="text" name="username" required />
-        <label for="password">Password:</label>
-        <input type="password" name="password" required />
-        <button type="submit">Sign Up</button>
-    </form>
+          <!-- Add your image here -->
+                <img src="{{ url_for('static', filename='assets/Adobe Express - file (1).png') }}" alt="InvestEd visual illustration" class="branding-image">
+        </div>
+
+    </div>
+
+    <!-- Right side: Signup card -->
+    <div class="right-panel">
+      <div class="login-container">
+        <div class="login-card">
+          <div class="login-header">
+            <div class="logo">
+
+            </div>
+            <h1 class="Signup">Sign up</h1>
+          </div>
+
+          <form class="login-form" id="registerForm" novalidate action="/register" method="post">
+            <div class="form-field">
+              <input type="text" id="username" name="username" placeholder=" " required autocomplete="username">
+              <label for="username">Username</label>
+            </div>
+
+            <div class="form-field">
+              <input type="email" id="email" name="email" placeholder=" " required autocomplete="email">
+              <label for="email">Email Address</label>
+            </div>
+
+            <div class="form-field">
+              <input type="password" id="password" name="password" placeholder=" " required autocomplete="new-password">
+              <label for="password">Password</label>
+            </div>
+
+            <button type="submit" class="signin-button">Create Account</button>
+          </form>
+
+          <div class="signup-prompt">
+            <span>Already have an account? </span>
+            <a href="/login" class="signup-link">Sign in here</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </body>
+
 </html>
