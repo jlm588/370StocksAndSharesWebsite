@@ -1,5 +1,107 @@
-from flask import Flask, render_template
+import os
+import random
+from flask import Flask, render_template, Blueprint, jsonify
+import google.generativeai as genai
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
+import sys
+import os
+
+# Add the parent directory to the Python path
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+from flask import Flask, render_template, request, url_for, redirect
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+
+
+
+# Initialize Flask app
 app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///db.sqlite"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SECRET_KEY"] = "supersecretkey"
+
+# Initialize database and login manager
+db = SQLAlchemy(app)
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = "login"
+
+# User model
+class Users(UserMixin, db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(250), unique=True, nullable=False)
+    password = db.Column(db.String(250), nullable=False)
+
+# Create database
+with app.app_context():
+    db.create_all()
+
+# Load user for Flask-Login
+@login_manager.user_loader
+def load_user(user_id):
+    return Users.query.get(int(user_id))
+
+
+api = Blueprint('api', __name__)
+
+@api.route('/financial_tip')
+def financial_tip():
+    gemini_api_key = os.getenv("GEMINI_API_KEY") or "AIzaSyAPwQkYqvhggwdy6GJkaGsSjaHEBpmDTgg"
+    
+    if not gemini_api_key:
+        return jsonify({
+            "error": "Gemini API key not found",
+            "tip": "Track your expenses weekly to spot unnecessary spending.",
+            "category": "Financial Basics"
+        }), 500
+
+    genai.configure(api_key=gemini_api_key)
+
+    # Choose a random financial category
+    categories = [
+        "Budgeting", "Saving", "Investing", "Debt Management",
+        "Retirement Planning", "Credit Management", "Tax Planning",
+        "Financial Goals", "Emergency Funds"
+    ]
+    category = random.choice(categories)
+    
+    # Include the category in the prompt
+    prompt = (
+        f"Give me a short financial literacy tip for Canadians about {category}. "
+        f"Keep it under 2 sentences and in the style of a fortune cookie."
+    )
+
+    try:
+        model = genai.GenerativeModel("gemini-2.5-flash-lite")
+        response = model.generate_content(prompt)
+        tip = response.text.strip() if response and response.text else None
+
+        if not tip:
+            raise ValueError("No content returned from Gemini.")
+
+        return jsonify({"tip": tip, "category": category})
+
+    except Exception as e:
+        fallback_tips = [
+            "Save 10% of every dollar you earn to build financial discipline.",
+            "Avoid impulse purchases by waiting 24 hours before buying non-essentials.",
+            "Create a monthly budget and review it regularly to stay on track.",
+            "Start investing early—time in the market matters more than timing the market.",
+            "Pay off credit cards in full each month to avoid interest."
+        ]
+        return jsonify({
+            "tip": random.choice(fallback_tips),
+            "category": "Financial Basics",
+            "note": f"Fallback tip used because Gemini API failed: {str(e)}"
+        }), 500
+
+app.register_blueprint(api, url_prefix='/api')
 
 @app.route('/')
 @app.route('/home')
@@ -18,13 +120,50 @@ def quiz():
 def achievements():
     return render_template('achievements.html')
 
-@app.route('/login')
+# Login route
+@app.route("/login", methods=["GET", "POST"])
 def login():
-    return render_template('login.html')
+    if request.method == "POST":
+        username = request.form.get("email")
+        password = request.form.get("password")
+
+        user = Users.query.filter_by(username=username).first()
+
+        if user and check_password_hash(user.password, password):
+            login_user(user)
+            return redirect(url_for("home"))
+        else:
+            return render_template("login.html", error="Invalid username or password")
+
+    return render_template("login.html")
+
+# Register route
+@app.route('/register', methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form.get("username")
+        password = request.form.get("password")
+
+        if Users.query.filter_by(username=username).first():
+            return render_template("sign_up.html", error="Username already taken!")
+
+        hashed_password = generate_password_hash(password, method="pbkdf2:sha256")
+
+        new_user = Users(username=username, password=hashed_password)
+        db.session.add(new_user)
+        db.session.commit()
+
+        return redirect(url_for("login"))
+    
+    return render_template("register.html")
 
 @app.route('/simulation')
 def simulation():
     return render_template('simulation.html')
 
+@app.route('/transaction_history')
+def transaction_history():
+    return render_template('transaction_history.html')
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=5001)
