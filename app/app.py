@@ -1,11 +1,12 @@
 import os
 import random
 from flask import Flask, render_template, Blueprint, jsonify
+from flask_cors import CORS
 import google.generativeai as genai
 from dotenv import load_dotenv
 
 # Load environment variables from .env file
-load_dotenv()
+# load_dotenv()  # Commented out due to parsing error
 
 import sys
 import os
@@ -25,6 +26,9 @@ app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///db.sqlite"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SECRET_KEY"] = "supersecretkey"
+
+# Enable CORS for all routes
+CORS(app)
 
 # Initialize database and login manager
 db = SQLAlchemy(app)
@@ -59,7 +63,7 @@ def financial_tip():
             "error": "Gemini API key not found",
             "tip": "Track your expenses weekly to spot unnecessary spending.",
             "category": "Financial Basics"
-        }), 500
+        })
 
     genai.configure(api_key=gemini_api_key)
 
@@ -99,7 +103,7 @@ def financial_tip():
             "tip": random.choice(fallback_tips),
             "category": "Financial Basics",
             "note": f"Fallback tip used because Gemini API failed: {str(e)}"
-        }), 500
+        })
 
 app.register_blueprint(api, url_prefix='/api')
 
