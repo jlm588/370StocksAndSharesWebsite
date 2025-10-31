@@ -120,6 +120,10 @@ def budget():
 def quiz():
     return render_template('quiz.html')
 
+@app.route('/questions')
+def questions():
+    return render_template('questions.html')
+
 @app.route('/achievements')
 def achievements():
     return render_template('achievements.html')
