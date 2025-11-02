@@ -905,3 +905,20 @@ body.budget {
     border: 1px solid #e74c3c;
 }
 
+.portfolio-logo  {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 300px;           /* adjust height of the box */
+    margin: 40px auto;
+    background-color: #f8f8f8;
+    border-radius: 12px;
+    width: 60%;              /* adjust width */
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.portfolio-logo img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
