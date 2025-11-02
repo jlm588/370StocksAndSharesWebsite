@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvestEd - Learn, Simulate, Invest</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Honk&display=swap" rel="stylesheet">
+</head>
+
+<nav class="flex-nav">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="logo">
+                <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
+            </a>
+
+            <!-- Navigation menu -->
+            <ul class="nav-links">
+                <li><a href="{{ url_for('home') }}">Home</a></li>
+                <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
+                <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
+                <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
+                <li><a href="{{ url_for('budget') }}">Budget</a></li>
+                <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
+                <li><a href="{{ url_for('login') }}">Login</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+<body>
+
+        
+        <section class="quiz-question">
+            <div class="title card--fixedWidth">
+                <div class="card__description">
+                <div class="card__descriptionText">Placeholder Title</div>
+                </div>
+            </div>
+
+            <div class="card card--fixedWidth">
+                <div class="card__description">
+                <div class="card__descriptionText">Placeholder Question</div>
+                </div>
+            </div>
+
+            <div class="answers">
+                <div class="answer card--fixedWidth" onclick="selectAnswer(this)">
+                    <div class="card__description">
+                    <div class="card__descriptionText">Answer 1</div>
+                    </div>
+                </div>
+
+                <div class="answer card--fixedWidth" onclick="selectAnswer(this)">
+                    <div class="card__description">
+                    <div class="card__descriptionText">Answer 2</div>
+                    </div>
+                </div>
+
+                <div class="answer card--fixedWidth" onclick="selectAnswer(this)">
+                    <div class="card__description">
+                    <div class="card__descriptionText">Answer 3</div>
+                    </div>
+                </div>
+
+                <div class="answer card--fixedWidth" onclick="selectAnswer(this)">
+                    <div class="card__description">
+                    <div class="card__descriptionText">Answer 4</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <p> 2025 InvestEd. All rights reserved.</p>
+        </footer>
+            
+</body>
+
+
+</html>

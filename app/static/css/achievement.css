@@ -1,0 +1,144 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #004a5a; /* light gray/blue background */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow-x: auto;
+}
+
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 150px);
+  gap: 3rem;
+  margin-top: 3rem;
+  margin-left: 3rem;
+  align-items: flex-start;
+}
+
+.achievement-card {
+  background-color: #ffffff;
+  border: 5px solid #000000;
+  border-radius: 50%;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  width: 150px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  transition: transform 0.2s;
+  opacity: 30%;
+
+  color: #000000;            
+  font-weight: bold;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.achievement-card:hover {
+  transform: scale(1.1);
+}
+
+.achievement-card img {
+  width: 70%;         /* shrink slightly within the circle */
+  height: 70%;
+  object-fit: cover;  /* crop if necessary to fill the space */
+  border-radius: 50%; /* ensures no image corners stick out */
+}
+
+.hidden-achievement__description {
+    position: fixed;
+    top: 35%;
+    right: 4rem;
+    width: 600px;
+    height: 375px;
+    background-color: #fff8e1;
+    border: 4px solid #000;
+    border-radius: 20px;
+    padding: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    font-size: 1.6rem;
+    color: #050505;
+    display: none; /* hidden by default */
+    z-index: 100;
+
+    transition: opacity 0.2s;
+    opacity: 0;
+}
+
+/* Show achievement popup when the circle (or its wrapping anchor) is hovered */
+.achievement-card:hover + .hidden-achievement__description,
+.achievement-card:focus + .hidden-achievement__description,
+.achievement-grid a:hover + .hidden-achievement__description,
+.achievement-grid a:focus + .hidden-achievement__description {
+  display: block;
+  opacity: 1;
+}
+
+.floating-circle {
+  position: fixed;
+  bottom: 3rem;
+  right: 3rem;
+
+  width: 150px;
+  height: 150px;
+  background-color: #0014ad;  /* circle color */
+  border: 7px solid #000000;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  cursor: pointer;
+  z-index: 1000;
+
+  /* Center content */
+  display: flex;
+  justify-content: center;   /* horizontal center */
+  align-items: center;       /* vertical center */
+  
+  color: #ffffff;            /* text color */
+  font-weight: bold;
+  font-size: 1.2rem;
+  text-align: center;
+
+  transition: transform 0.2s;
+}
+
+.floating-circle:hover {
+  transform: scale(1.1); /* optional hover pop */
+}
+
+.achievements-header {
+  border: 7px solid #000000;
+  background-color: rgb(134, 255, 128); /* gold-like color */
+  border-radius: 40px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  margin: 1rem auto;
+  width: 800px;
+  height: 120px;
+
+  display: flex;
+  justify-content: center;   /* center horizontally */
+  align-items: center;       /* center vertically */
+  text-align: center;
+  font-size: 2rem;
+  font-weight: bold;
+  box-sizing: border-box;
+}
+
+.header__description {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.header__descriptionText {
+  font-size: 1.8rem;
+  color: #000; /* dark text */
+}

@@ -4,15 +4,299 @@
     padding: 0;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
-.card {
 
+body {
+    background-color: #004a5a; /* light gray/blue background */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     display: flex;
     flex-direction: column;
+    overflow-x: auto;
+}
+
+.quiz-question {
+  display: flex;
+  flex-direction: column;  /* stack vertically */
+  align-items: center;     /* center everything horizontally */
+  gap: 2rem;               /* space between question and answers */
+  margin-top: 3rem;
+}
+
+.quiz-selection {
+  display: flex;
+  flex-direction: column;  /* stack vertically */
+  align-items: flex-start;     /* align to the left */
+  gap: 2rem;               /* space between question and answers */
+  margin-top: 2rem;
+}
+
+/* Make anchors that wrap quiz cards look like the card (not a blue underlined link) */
+.quiz-selection a {
+  text-decoration: none;
+  color: inherit;
+  display: block; /* allow anchor to contain the full card area */
+}
+.quiz-selection a:focus-visible {
+  outline: 3px solid #ffcc00;
+  outline-offset: 4px;
+}
+
+
+.sto-selection {
+  border: 7px solid #000000;
+  background-color: rgb(92, 255, 51);
+  border-radius: 50px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  margin-left: 2rem;
+
+  width: 1000px;
+  height: 150px;
+
+  display: flex;
+  justify-content: flex-start; /* <--- changed */
+  align-items: flex-start;     /* top-left corner */
+  text-align: left;
+  font-size: 1.5rem;
+  font-weight: bold;
+  box-sizing: border-box;
+  padding-left: 2rem;
+}
+
+.per-selection {
+    border: 7px solid #000000;
+    background-color: rgb(241, 112, 0);
+    border-radius: 50px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    margin-left: 2rem;
+
+    width: 1000px;
+    height: 150px;
+
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    text-align: left;
+    font-size: 1.5rem;
+    font-weight: bold;
+    box-sizing: border-box;
+    padding-left: 2rem;
+
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+}
+
+.ban-selection {
+  border: 7px solid #000000;
+  background-color: rgb(0, 221, 241);
+  border-radius: 50px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  margin-left: 2rem;
+
+  width: 1000px;
+  height: 150px;
+
+  display: flex;
+  justify-content: flex-start; /* <--- changed */
+  align-items: flex-start;     /* top-left corner */
+  text-align: left;
+  font-size: 1.5rem;
+  font-weight: bold;
+  box-sizing: border-box;
+  padding-left: 2rem;
+}
+
+.hidden-selection__description {
+    position: fixed;
+    top: 30%;
+    right: 4rem;
+    width: 300px;
+    height: 400px;
+    background-color: #fff8e1;
+    border: 4px solid #000;
+    border-radius: 20px;
+    padding: 1rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    font-size: 1.2rem;
+    color: #050505;
+    display: none; /* hidden by default */
+    z-index: 100;
+
+    transition: opacity 0.2s;
+    opacity: 0;
+}
+
+.quiz-selection a:hover + .hidden-selection__description,
+.sto-selection:hover + .hidden-selection__description,
+.per-selection:hover + .hidden-selection__description,
+.ban-selection:hover + .hidden-selection__description {
+  display: block;
+  opacity: 1;
+}
+
+.per-selection:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.sto-selection:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.ban-selection:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+.selection__description {
+  display: flex;
+  flex-direction: column;
+  justify-content: left;
+  align-items: flex-start;
+  padding: 15px 0;
+}
+
+.selection__descriptionText {
+        font-size: 16px;
+        color: #333; /* dark text for contrast */
+        text-align: left;
+      }
   
-    border: 1px solid #CAD0D2;
-    border-radius: 4px;
-    overflow: hidden;
-  }
+
+.floating-circle {
+  position: fixed;
+  bottom: 3rem;
+  right: 3rem;
+
+  width: 150px;
+  height: 150px;
+  background-color: #0014ad;  /* circle color */
+  border: 7px solid #000000;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  cursor: pointer;
+  z-index: 1000;
+
+  /* Center content */
+  display: flex;
+  justify-content: center;   /* horizontal center */
+  align-items: center;       /* vertical center */
+  
+  color: #ffffff;            /* text color */
+  font-weight: bold;
+  font-size: 1.2rem;
+  text-align: center;
+
+  transition: transform 0.2s;
+}
+
+.floating-circle:hover {
+  transform: scale(1.1); /* optional hover pop */
+}
+
+.quiz-header {
+  border: 7px solid #000000;
+  background-color: rgb(134, 255, 128); /* gold-like color */
+  border-radius: 40px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  margin: 2rem auto;
+  width: 800px;
+  height: 120px;
+
+  display: flex;
+  justify-content: center;   /* center horizontally */
+  align-items: center;       /* center vertically */
+  text-align: center;
+  font-size: 2rem;
+  font-weight: bold;
+  box-sizing: border-box;
+}
+
+.header__description {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.header__descriptionText {
+  font-size: 1.8rem;
+  color: #000; /* dark text */
+}
+
+.title {
+  border: 5px solid #007b02;
+  background-color: rgb(209, 255, 179);
+  border-radius: 30px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+
+  width: 150px;
+  height: 60px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  box-sizing: border-box;
+}
+/* The main question box */
+.card {
+  border: 7px solid #007b02;
+  background-color: rgb(209, 255, 179);
+  border-radius: 50px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+
+  width: 650px;
+  height: 200px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: bold;
+  box-sizing: border-box;
+}
+
+/* The container that holds all answers */
+.answers {
+  display: grid;
+  grid-template-columns: repeat(2, 300px) !important; /* 2 columns, each 300px wide */
+  grid-template-rows: repeat(2, 150px) !important;    /* 2 rows, each 150px tall */
+  gap: 2rem;
+  justify-content: center;
+}
+
+/* Individual answer boxes */
+.answer {
+  border: 7px solid #000ac1;
+  background-color: rgb(209, 255, 179);
+  border-radius: 30px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+
+  width: 300px;
+  height: 150px;
+  min-width: 300px;
+  min-height: 150px;
+  max-width: 300px;
+  max-height: 150px;
+
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  text-align: center !important;
+
+  font-size: 1.3rem;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+  box-sizing: border-box !important;
+}
+
+.answer:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
   
     .card__description {
 
@@ -29,10 +313,9 @@
       }
   
       .card__descriptionText {
-        color: #57727C;
-        font-size: 12px;
+        font-size: 16px;
+        color: #333; /* dark text for contrast */
         text-align: center;
-        max-width: calc(100% - 30px);
       }
   
     .card__price {
@@ -44,7 +327,3 @@
       border-top: 1px solid #D7DBDD;
       background-color: #EEF3F5;
     }
-  
-  .card--fixedWidth {
-    max-width: 120px;
-  }
