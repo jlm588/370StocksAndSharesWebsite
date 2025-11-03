@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>InvestEd - Learn, Simulate, Invest</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/achievement.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Honk:MORF,SHLN@35,46.4&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Honk&display=swap" rel="stylesheet">
 </head>
 
-<body>
-    <!-- Navigation Bar -->
-    <nav class="flex-nav">
+<nav class="flex-nav">
         <div class="nav-container">
             <a href="{{ url_for('home') }}" class="logo">
                 <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
@@ -33,20 +33,92 @@
     </nav>
 
 <body>
-    <h2>Welcome To the sexy achievement tracker</h2>
-    <p>
-Here is the place holder, pls fill me in uwu
-    </p>
-        <!-- Placeholder section text-->
-        <section class="#">
-            <div class="text">
-                <h2>Placeholder</h2>
-                <a href="#" class="btn">Placeholder</a>
-            </div>
-            <div class="image">
-                <img src="#" alt="Placeholder Title">
+    <a href="{{ url_for('quiz') }}">
+        <div class="floating-circle">
+            Quizzes
+        </div>
+    </a>
+        <section class ="achievements-header">
+            <div class="header__description">
+                <div class="header__descriptionText">Welcome to the InvestEd Achievements!</div>
             </div>
         </section>
+        <div class="achievement-grid">
+            <div class="achievement-card"> 
+                <img src="{{ url_for('static', filename='assets/lightbulb.png') }}" alt="Lightbulb">
+            </div>
+            <div class="hidden-achievement__description">
+                <b>Achievement 1</b><br>
+                Description for achievement 1
+            </div>
+
+            <div class="achievement-card">Achievement 2</div>
+            <div class="hidden-achievement__description">
+                <b>Achievement 2</b><br>
+                Description for achievement 2
+            </div>
+
+            <div class="achievement-card">Achievement 3</div>
+            <div class="hidden-achievement__description">
+                <b>Achievement 3</b><br>
+                Description for achievement 3
+            </div>
+
+            <div class="achievement-card">Achievement 4</div>
+            <div class="hidden-achievement__description">
+                <b>Achievement 4</b><br>
+                Description for achievement 4
+            </div>
+
+            <div class="achievement-card">Achievement 5</div>
+            <div class="hidden-achievement__description">
+                <b>Achievement 5</b><br>
+                Description for achievement 5
+            </div>
+
+            <div class="achievement-card">Achievement 6</div>
+            <div class="hidden-achievement__description">
+                <b>Achievement 6</b><br>
+                Description for achievement 6
+            </div>
+
+            <div class="achievement-card">Achievement 7</div>
+            <div class="hidden-achievement__description">
+                <b>Achievement 7</b><br>
+                Description for achievement 7
+            </div>
+
+            <div class="achievement-card">Achievement 8</div>
+            <div class="hidden-achievement__description">
+                <b>Achievement 8</b><br>
+                Description for achievement 8
+            </div>
+
+            <div class="achievement-card">Achievement 9</div>
+            <div class="hidden-achievement__description">
+                <b>Achievement 9</b><br>
+                Description for achievement 9
+            </div>
+
+            <div class="achievement-card">Achievement 10</div>
+            <div class="hidden-achievement__description">
+                <b>Achievement 10</b><br>
+                Description for achievement 10
+            </div>
+
+            <div class="achievement-card">Achievement 11</div>
+            <div class="hidden-achievement__description">
+                <b>Achievement 11</b><br>
+                Description for achievement 11
+            </div>
+
+            <div class="achievement-card">Achievement 12</div>
+            <div class="hidden-achievement__description">
+                <b>Achievement 12</b><br>
+                Description for achievement 12
+            </div>
+
+        </div>
 </body>
 
 <footer>

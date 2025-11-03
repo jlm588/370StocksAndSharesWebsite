@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>InvestEd - Learn, Simulate, Invest</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/quiz.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Honk:MORF,SHLN@35,46.4&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Honk&display=swap" rel="stylesheet">
 </head>
 
-<body>
-    <!-- Navigation Bar -->
-    <nav class="flex-nav">
+<nav class="flex-nav">
         <div class="nav-container">
             <a href="{{ url_for('home') }}" class="logo">
                 <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
@@ -34,34 +34,167 @@
     </nav>
 
 <body>
-    <h2>Welcome To the absolutely goated quiz page</h2>
+    <h2>
+        
+    </h2>
     <p>
-       I look forward to seeing your work.
     </p>
+    <a href="{{ url_for('achievements') }}">
+        <div class="floating-circle">
+            Achievements
+        </div>
+    </a>
         <!-- Placeholder section text-->
-        <section class="#">
-            <div class="text">
-                <h2>Placeholder</h2>
-                <a href="#" class="btn">Placeholder</a>
-            </div>
-            <div class="image">
-                <img src="#" alt="Placeholder Title">
+        <section class ="quiz-header">
+            <div class="header__description">
+                <div class="header__descriptionText">Welcome to the InvestEd Quiz Section!</div>
             </div>
         </section>
+        <section class="quiz-selection">
 
-        <!-- Building the cards for the quiz-->
-        <section class ="card">
+        <a href="{{ url_for('questions') }}">
+            <div class="sto-selection card--fixedWidth" id="finance-card">
+                <div class="selection__description">
+                    <div class="selection__descriptionText"><b>Quiz 1:</b> <br>Stock Market Basics <br> 1/5 Difficulty <br> Learn the basics of the stock market, including key terms and concepts.</div>
+                </div>
+            </div>
+        </a>
+            <div class="hidden-selection__description" id="finance-popup">
+                <b>Quiz 1:</b> Stock Market Basics<br>
+                Difficulty: 1/5<br>
+                Description:<br>
+                Learn the basics of the stock market, including key terms and concepts.
+            </div>
+
+            <a href="{{ url_for('questions') }}">
+                <div class="per-selection card--fixedWidth" id="finance-card">
+                    <div class="selection__description">
+                        <div class="selection__descriptionText">
+                            <b>Quiz 2</b> <br>
+                            Personal Finance Basics <br>
+                        1/5 Difficulty <br>
+                        Understand the fundamentals of personal finance, including budgeting and saving.
+                    </div>
+                </div>
+            </div>
+            </a>
+            <div class="hidden-selection__description" id="finance-popup">
+                <b>Quiz 2:</b> Personal Finance Basics<br>
+                Difficulty: 1/5<br>
+                Description:<br>
+                Learn how to budget, save, and manage your money wisely.
+            </div>
+
+            <a href="{{ url_for('questions') }}">
+                <div class="ban-selection card--fixedWidth" id="finance-card">
+                    <div class="selection__description">
+                        <div class="selection__descriptionText"> <b>Quiz 3</b> <br> Basic Banking Concepts <br> 1/5 Difficulty <br> Learn about basic banking concepts, including accounts, loans, and interest.</div>
+                    </div>
+                </div>
+            </a>
+            <div class="hidden-selection__description" id="finance-popup">
+                <b>Quiz 3:</b> Basic Banking Concepts<br>
+                Difficulty: 1/5<br>
+                Description:<br>
+                Learn about basic banking concepts, including accounts, loans, and interest.
+            </div>
+
+            <a href="{{ url_for('questions') }}">
+                <div class="sto-selection card--fixedWidth" id="finance-card">
+                    <div class="selection__description">
+                        <div class="selection__descriptionText"><b>Quiz 4:</b> <br>Intermediate Investing Strategies <br> 3/5 Difficulty <br> Learn about various investment strategies, including diversification and risk management.</div>
+                    </div>
+                </div>
+            </a>
+            <div class="hidden-selection__description" id="finance-popup">
+                <b>Quiz 4:</b> Intermediate Investing Strategies<br>
+                Difficulty: 3/5<br>
+                Description:<br>
+                Learn about various investment strategies, including diversification and risk management.
+            </div>
+
+            <a href="{{ url_for('questions') }}">
+                <div class="per-selection card--fixedWidth" id="finance-card">
+                    <div class="selection__description">
+                        <div class="selection__descriptionText">
+                            <b>Quiz 5</b> <br>
+                            Middle Tier Financial Concepts <br>
+                            3/5 Difficulty <br>
+                            Explore middle tier financial concepts, including derivatives and market analysis.
+                        </div>
+                    </div>
+                </div>
+            </a>
+            <div class="hidden-selection__description" id="finance-popup">
+                <b>Quiz 5:</b> Middle Tier Financial Concepts<br>
+                Difficulty: 3/5<br>
+                Description:<br>
+                Explore middle tier financial concepts, including derivatives and market analysis.
+            </div>
+
+            <a href="{{ url_for('questions') }}">
+                <div class="ban-selection card--fixedWidth" id="finance-card">
+                    <div class="selection__description">
+                        <div class="selection__descriptionText"> <b>Quiz 6</b> <br> Personal Finance Continued <br> 3/5 Difficulty <br> Further explore personal finance topics, including advanced budgeting and investment strategies.</div>
+                    </div>
+                </div>
+            </a>
+            <div class="hidden-selection__description" id="finance-popup">
+                <b>Quiz 6:</b> Personal Finance Continued<br>
+                Difficulty: 3/5<br>
+                Description:<br>
+                Further explore personal finance topics, including advanced budgeting and investment strategies.
+            </div> 
+
+        </section>
+
+        <!--
+        <section class="quiz-question">
+            <div class="title card--fixedWidth">
+                <div class="card__description">
+                <div class="card__descriptionText">Test #1!</div>
+                </div>
+            </div>
+
             <div class="card card--fixedWidth">
                 <div class="card__description">
-                    <div class="card__descriptionText">Some financial card </div>
+                <div class="card__descriptionText">What is 2 + 2?</div>
                 </div>
-                <div class="card__price">Bonjour, give me your money</div>
             </div>
-            <footer>
-                <p> 2025 InvestEd. All rights reserved.</p>
-            </footer>
+
+            <div class="answers">
+                <div class="answer card--fixedWidth" onclick="selectAnswer(this)">
+                    <div class="card__description">
+                    <div class="card__descriptionText">1</div>
+                    </div>
+                </div>
+
+                <div class="answer card--fixedWidth" onclick="selectAnswer(this)">
+                    <div class="card__description">
+                    <div class="card__descriptionText">3</div>
+                    </div>
+                </div>
+
+                <div class="answer card--fixedWidth" onclick="selectAnswer(this)">
+                    <div class="card__description">
+                    <div class="card__descriptionText">4</div>
+                    </div>
+                </div>
+
+                <div class="answer card--fixedWidth" onclick="selectAnswer(this)">
+                    <div class="card__description">
+                    <div class="card__descriptionText">5</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        -->
+        <footer>
+            <p> 2025 InvestEd. All rights reserved.</p>
+        </footer>
             
 </body>
 
 
 </html>
+

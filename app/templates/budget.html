@@ -41,31 +41,31 @@
     <section class="dashboard-section accounts-section">
       <h2>My Accounts</h2>
       <div class="accounts-container">
+        <!-- Accounts will be loaded dynamically from database -->
         <div class="account-box">
-          <h3>Checking Account</h3>
-          <p>Balance: $5,000</p>
-          <p>Last Updated: 2025-09-15</p>
+          <p>Loading accounts...</p>
         </div>
-        <div class="account-box">
-          <h3>Savings Account</h3>
-          <p>Balance: $10,000</p>
-          <p>Last Updated: 2024-09-15</p>
+      </div>
+      <button id="add-account-button" style="margin-top: 10px;">Add New Account</button>
+
+      <!-- Account Modal -->
+      <div id="accountModal" class="modal">
+        <div class="modal-content">
+          <span class="close" id="closeAccountModal">&times;</span>
+          <h2>Add New Account</h2>
+          <input type="text" id="accountNameInput" placeholder="Account Name" class="input-box" />
+          <input type="number" id="accountBalanceInput" placeholder="Starting Balance" class="input-box" step="0.01" />
+          <button id="saveAccountButton" class="add-goal-button">Save Account</button>
         </div>
       </div>
     </section>
 
     <section class="dashboard-section expenses-section">
-      <h2>Upcoming Expenses</h2>
+      <h2>Recent Expenses</h2>
       <div class="expenses-container">
+        <!-- Expenses will be loaded dynamically from database -->
         <div class="expense-card">
-          <h3>Electricity Bill</h3>
-          <p>Amount: $120</p>
-          <p>Due: 2025-09-20</p>
-        </div>
-        <div class="expense-card">
-          <h3>Rent</h3>
-          <p>Amount: $1,500</p>
-          <p>Due: 2025-09-30</p>
+          <p>Loading expenses...</p>
         </div>
       </div>
     </section>
@@ -74,15 +74,9 @@
     <section class="dashboard-section goals-section">
       <h2>Financial Goals</h2>
       <div class="goals-container">
+        <!-- Goals will be loaded dynamically from database -->
         <div class="goal-item">
-          <h3>Emergency Fund</h3>
-          <p>Target: $3,000</p>
-          <p>Progress: $1,500 (50%)</p>
-        </div>
-        <div class="goal-item">
-          <h3>Vacation Fund</h3>
-          <p>Target: $2,000</p>
-          <p>Progress: $800 (40%)</p>
+          <p>Loading goals...</p>
         </div>
       </div>
       <button id="add-goal-button">Add New Goal</button>

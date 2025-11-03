@@ -27,6 +27,8 @@ I see we've got node stuff in our project now, someone please add stuff here.
 
 ## Step 4: Run the development version of the server
 
+to enter the virtual environment from the root folder, run venv.sh with ./venv.sh
+
 from the root folder of the project, run the following command:
 
 ```bash
