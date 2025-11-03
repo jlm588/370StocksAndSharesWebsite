@@ -183,11 +183,11 @@ export default function define(runtime, observer) {
   const main = runtime.module();
   function toString() { return this.url; }
   const fileAttachments = new Map([
-    ["GOOG.csv", {url: new URL("app/Simulation-JM/files/3ca44f93993f84575ab5461b4097d37b814438266e8cfe8774f70882f49bb289143c190963a158e8dc886989433af1161798ba76f2f4b36d17cc7150cba94477.csv", import.meta.url), mimeType: "text/csv", toString}],
-    ["IBM.csv", {url: new URL("app/Simulation-JM/files/c56b9e232d72bf1df96ca3eeca37e29e811adb72f49d943659a0006c015e74d2c429186d9dca251060784f364eb2a16fd39584695d523588bdcb87e4d9eac650.csv", import.meta.url), mimeType: "text/csv", toString}],
-    ["AAPL.csv", {url: new URL("app/Simulation-JM/files/3ccff97fd2d93da734e76829b2b066eafdaac6a1fafdec0faf6ebc443271cfc109d29e80dd217468fcb2aff1e6bffdc73f356cc48feb657f35378e6abbbb63b9.csv", import.meta.url), mimeType: "text/csv", toString}],
-    ["AMZN.csv", {url: new URL("app/Simulation-JM/files/51ef8c06edd5d139385ad9477c0a42cbf0152f5a4facf30a52d5eaa3ce4debecf1114c4a51199e734274e4411ec8149ffdd0d094cd334095cf8f2a004fc90d44.csv", import.meta.url), mimeType: "text/csv", toString}],
-    ["MSFT.csv", {url: new URL("app/Simulation-JM/files/a3a40558b8a2590e24ccfa34bd62710fbbbe31badd5ad593b7b897b043180a95ae018de2d4e8c92af37cb21395abde4462c3291223ea0652baccfd04db91a749.csv", import.meta.url), mimeType: "text/csv", toString}]
+    ["GOOG.csv", {url: new URL("/static/csv/3ca44f93993f84575ab5461b4097d37b814438266e8cfe8774f70882f49bb289143c190963a158e8dc886989433af1161798ba76f2f4b36d17cc7150cba94477.csv", import.meta.url), mimeType: "text/csv", toString}],
+    ["IBM.csv", {url: new URL("/static/csv/c56b9e232d72bf1df96ca3eeca37e29e811adb72f49d943659a0006c015e74d2c429186d9dca251060784f364eb2a16fd39584695d523588bdcb87e4d9eac650.csv", import.meta.url), mimeType: "text/csv", toString}],
+    ["AAPL.csv", {url: new URL("/static/csv/3ccff97fd2d93da734e76829b2b066eafdaac6a1fafdec0faf6ebc443271cfc109d29e80dd217468fcb2aff1e6bffdc73f356cc48feb657f35378e6abbbb63b9.csv", import.meta.url), mimeType: "text/csv", toString}],
+    ["AMZN.csv", {url: new URL("/static/csv/51ef8c06edd5d139385ad9477c0a42cbf0152f5a4facf30a52d5eaa3ce4debecf1114c4a51199e734274e4411ec8149ffdd0d094cd334095cf8f2a004fc90d44.csv", import.meta.url), mimeType: "text/csv", toString}],
+    ["MSFT.csv", {url: new URL("/static/csv/a3a40558b8a2590e24ccfa34bd62710fbbbe31badd5ad593b7b897b043180a95ae018de2d4e8c92af37cb21395abde4462c3291223ea0652baccfd04db91a749.csv", import.meta.url), mimeType: "text/csv", toString}]
   ]);
   main.builtin("FileAttachment", runtime.fileAttachments(name => fileAttachments.get(name)));
   main.variable(observer()).define(["md"], _1);
