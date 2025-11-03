@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Creative Portfolio Login</title>
+  <title>Create Your InvestEd Account</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Honk:MORF,SHLN@35,46.4&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-
 </head>
+
 <body>
   <div class="login-container">
     <div class="login-card">
@@ -29,21 +29,27 @@
         <p>Sign in to your InvestEd account</p>
       </div>
 
+      {% if error %}
+        <p class="error">{{ error }}</p>
+      {% endif %}
+
       <form class="login-form" id="loginForm" novalidate action="/login" method="post">
         <div class="form-field">
           <input type="email" id="email" name="email" required autocomplete="email">
           <label for="email">Email Address</label>
         </div>
+
         <div class="form-field">
           <input type="password" id="password" name="password" required autocomplete="current-password">
           <label for="password">Password</label>
         </div>
+
         <button type="submit" class="signin-button">Sign In</button>
       </form>
 
       <div class="signup-prompt">
-        <span>New to the platform? </span>
-        <a href="/signup" class="signup-link">Create your portfolio</a> <!-- "signup" is pointing to Flask signup route -->
+        <span>Don't have an account? </span>
+        <a href="/register" class="signup-link">Register Here</a>
       </div>
     </div>
   </div>

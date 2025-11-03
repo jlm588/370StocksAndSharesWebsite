@@ -1,0 +1,21 @@
+Name,Date,Amount,Type
+Salary,2025-01-15,3500.00,income
+Freelance Work,2025-01-20,850.00,income
+Rent,2025-01-01,-1200.00,expense
+Electricity Bill,2025-01-05,-120.00,expense
+Internet Bill,2025-01-05,-75.00,expense
+Groceries - Superstore,2025-01-03,-185.50,expense
+Groceries - Walmart,2025-01-10,-142.30,expense
+Gas Station,2025-01-07,-65.00,expense
+Coffee Shop,2025-01-08,-12.50,expense
+Restaurant - Dinner,2025-01-12,-78.00,expense
+Movie Tickets,2025-01-14,-45.00,expense
+Gym Membership,2025-01-01,-50.00,expense
+Phone Bill,2025-01-05,-85.00,expense
+Car Insurance,2025-01-01,-150.00,expense
+Online Shopping - Amazon,2025-01-18,-92.75,expense
+Pharmacy,2025-01-09,-34.20,expense
+Pet Supplies,2025-01-11,-48.00,expense
+Birthday Gift,2025-01-16,-65.00,expense
+Streaming Services,2025-01-01,-25.00,expense
+Public Transit Pass,2025-01-02,-120.00,expense
