@@ -1,5 +1,6 @@
 from client import get_price
 
+
 stock_list = []
 
 while True :
@@ -15,7 +16,3 @@ for stock in stock_list :
 
 for stock in watch_list :
     watch_list[stock] = get_price(stock)
-
-print("\nYour watchlist :\n")
-for stock, price in watch_list.items() :
-    print(f"{stock} : ${price}")
