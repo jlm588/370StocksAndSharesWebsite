@@ -30,5 +30,13 @@ def login():
 def simulation():
     return render_template('simulation.html')
 
+@app.route('/transaction_history')
+def transaction_history():
+    return render_template('transaction_history.html')
+
+@app.route('/freestylesimulation')
+def freestylesimulation():
+    return render_template('freestylesimulation.html')
+
 if __name__ == "__main__":
     app.run(debug=True)

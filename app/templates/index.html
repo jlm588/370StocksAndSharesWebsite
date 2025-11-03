@@ -25,6 +25,7 @@
                 <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
                 <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
                 <li><a href="{{ url_for('budget') }}">Budget</a></li>
+                <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
                 <li><a href="{{ url_for('login') }}">Login</a></li>
                 <li><a href="#">Contact</a></li>
             </ul>
@@ -53,7 +54,7 @@
                 <a href="simulation.html" class="btn">Try the Simulator</a>
             </div>
             <div class="image">
-                <img src="{{ url_for('static', filename='assets/bull.jpg') }}" alt="Market Simulation">
+                <img src="{{ url_for('static', filename='assets/Adobe Express - file.png') }}" alt="Market Simulation">
             </div>
         </section>
 
@@ -62,6 +63,19 @@
             <div class="text">
                 <h2>Smart Investment Planning</h2>
                 <p>Discover tips, strategies, and tools to plan your portfolio wisely. Our resources guide you to make informed decisions and grow your wealth responsibly.</p>
+                <a href="#" class="btn">Explore Tips</a>
+            </div>
+            <div class="image">
+                <img src="{{ url_for('static', filename='assets/market.jpg') }}" alt="Investment Planning">
+            </div>
+        </section>
+    </main>
+
+        <!-- Section 4: Freestyle Simulation -->
+        <section class="zigzag">
+            <div class="text">
+                <h2>Customizable Simulation</h2>
+                <p>Take action and stock up my pretties</p>
                 <a href="#" class="btn">Explore Tips</a>
             </div>
             <div class="image">
