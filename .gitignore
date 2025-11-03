@@ -1,7 +1,8 @@
 .DS_Store
 .gitignore.swp
-app.cpython-313.pyc
+app/app.cpython-313.pyc
 client.cpython-313.pyc
+app/__pycache__/app.cpython-313.pyc
 
 # Environment variables
 .env
