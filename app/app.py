@@ -353,6 +353,7 @@ def budget():
 @app.route('/quiz')
 def quiz():
     return render_template('quiz.html')
+
 @app.route('/portfolio')
 def portfolio():
     return render_template('portfolio.html')
