@@ -923,20 +923,3 @@ body.budget {
     object-fit: contain;
 }
 
-.watchlist-item {
-    background-color: #e3e3e3; /* solid light gray */
-    border-radius: 6px;
-    padding: 10px 14px;
-    margin: 8px 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.watchlist-item button {
-            background-color: #f44336;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            cursor: pointer;
-        }

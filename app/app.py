@@ -7,6 +7,14 @@ from flask_cors import CORS
 import google.generativeai as genai
 from dotenv import load_dotenv
 
+from massive import RESTClient
+from plotly import graph_objects as go
+import pandas as pd
+from datetime import date, timedelta
+from flask import render_template, request
+API_KEY = '8040VV40Wx3WLptxkKZlai_DJ2wpezu0'
+
+
 # Load environment variables from .env file
 # load_dotenv()  # Commented out due to parsing error
 
@@ -420,5 +428,15 @@ def simulation():
 def transaction_history():
     return render_template('transaction_history.html')
 
+# Portfolio functions
+"""This function returns the current price of a given symbol"""
+def get_close_price(symbol):
+    client = RESTClient(API_KEY)
+    aggs = client.get_previous_close_agg(symbol,)
+    return (aggs[0].close)
+
+
+
+# Run the app
 if __name__ == "__main__":
     app.run(debug=True, port=5001)

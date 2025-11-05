@@ -32,70 +32,100 @@
             </ul>
     </div>
 </nav>
-<h1>My Watchlist</h1>
+
+<!-- Wrap Login to block access until user_portfolio loaded. -->
+ <h1>My Watchlist</h1>
 
 <!-- Add Form -->
 <form id="add-form">
-    <input type="text" id="symbol" placeholder="Stock Symbol (e.g. AAPL)" required>
-    <button type="submit">Add</button>
+  <input type="text" id="symbol" placeholder="Stock Symbol (e.g. AAPL)" required>
+  <button type="submit">Add</button>
 </form>
 
-<!-- Existing container -->
+<!-- Watchlist Container -->
 <div id="watchlist-container">
-    <!-- Watchlist items will be added here -->
-    
+  <!-- Watchlist items will be added here -->
 </div>
 
+<style>
+#watchlist-container {
+    display: flex;
+    flex-direction: column;
+    width: 500px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-left: 40px;
+  align-items: left;
+}
+
+
+.watchlist-item {
+  width: 40%;              /* or 200px, whichever fits your style */
+  margin: 6px auto;        /* centers it */
+  border: 1px solid #ccc;
+  background-color: rgb(0, 189, 126);
+  border-radius: 6px;
+  padding: 6px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: left;
+}
+
+
+  .watchlist-item button {
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+</style>
+
+
 <script>
-    const container = document.getElementById('watchlist-container');
-    const form = document.getElementById('add-form');
+  const container = document.getElementById('watchlist-container');
+  const form = document.getElementById('add-form');
 
-    // Handle adding a new stock symbol
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
 
-        const symbol = document.getElementById('symbol').value.trim().toUpperCase();
-        if (!symbol) return;
+    const symbol = document.getElementById('symbol').value.trim().toUpperCase();
+    if (!symbol) return;
 
-        // Prevent duplicates
-        const existingItems = document.querySelectorAll('.watchlist-item span');
-        for (const item of existingItems) {
-            if (item.textContent === symbol) {
-                alert(`${symbol} is already in your watchlist.`);
-                form.reset();
-                return;
-            }
-        }
-
-        // Create new watchlist item
-        const newItem = document.createElement('div');
-        newItem.classList.add('watchlist-item');
-
-        const text = document.createElement('span');
-        text.textContent = symbol;
-
-        const removeBtn = document.createElement('button');
-        removeBtn.textContent = 'Remove';
-        removeBtn.addEventListener('click', () => newItem.remove());
-
-        newItem.appendChild(text);
-        newItem.appendChild(removeBtn);
-        container.appendChild(newItem);
-
+    const existingItems = document.querySelectorAll('.watchlist-item span');
+    for (const item of existingItems) {
+      if (item.textContent === symbol) {
+        alert(`${symbol} is already in your watchlist.`);
         form.reset();
-    });
+        return;
+      }
+    }
 
-    // Enable removal for existing static items
-    const removeButtons = document.querySelectorAll('.watchlist-item button');
-    removeButtons.forEach(button => {
-        button.addEventListener('click', (event) => {
-            event.target.closest('.watchlist-item').remove();
-        });
-    });
+    const newItem = document.createElement('div');
+    newItem.classList.add('watchlist-item');
+
+    const text = document.createElement('span');
+    text.textContent = symbol;
+
+    const removeBtn = document.createElement('button');
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', () => newItem.remove());
+
+    newItem.appendChild(text);
+    newItem.appendChild(removeBtn);
+    container.appendChild(newItem);
+
+    form.reset();
+  });
 </script>
 
+
+<!-- Stock History Graph -->
+
+
+
+<!-- Stock History Graph --> 
+
 <body>
-    <h2>Ayo its the portfolio page</h2>
+    <h2>portfolio page</h2>
     <!-- tag=.body.h2 {name attributes in "struct" 
      All applies specifically to .body.h2 tag. }-->
     <p>

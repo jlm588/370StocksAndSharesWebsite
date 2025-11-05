@@ -107,7 +107,7 @@ export async function getPrice(symbol) {
 
     const aggs = response.results || [];
     if (aggs.length > 0) {
-      return aggs[0].c;
+      return aggs[0].c; 
     } else {
       return 0;
     }
