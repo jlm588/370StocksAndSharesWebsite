@@ -923,3 +923,42 @@ body.budget {
     object-fit: contain;
 }
 
+#watchlist-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* space between items */
+  margin-top: 10px;
+}
+
+.watchlist-item {
+  display: flex;
+  justify-content: space-between; /* symbol left, button right */
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background-color: #f9f9f9;
+  transition: background 0.2s;
+}
+
+.watchlist-item:hover {
+  background-color: #f1f1f1;
+}
+
+.watchlist-item span {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.watchlist-item button {
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.watchlist-item button:hover {
+  background-color: #c0392b;
+}

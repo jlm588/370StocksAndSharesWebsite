@@ -428,13 +428,6 @@ def simulation():
 def transaction_history():
     return render_template('transaction_history.html')
 
-# Portfolio functions
-"""This function returns the current price of a given symbol"""
-def get_close_price(symbol):
-    client = RESTClient(API_KEY)
-    aggs = client.get_previous_close_agg(symbol,)
-    return (aggs[0].close)
-
 
 
 # Run the app
