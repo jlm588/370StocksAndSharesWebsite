@@ -47,10 +47,6 @@
   <!-- Chart container -->
   <div id="chart" style="width:100%; max-width:1000px; height:500px; margin:30px auto;"></div>
 
-  <footer>
-    <p>2025 InvestEd. All rights reserved.</p>
-  </footer>
-
   <script src="../static/js/portfolio.js"></script>
   <script>
     const container = document.getElementById("watchlist-container");
@@ -88,6 +84,31 @@
       form.reset();
     });
   </script>
+
+</div>
+
+<div class="summary-box">
+  <h4>Tips</h4>
+  <div class="input-box white-box">
+    <span id="tipCategory" style="padding:2px 6px;border-radius:4px;color:white;"></span>
+    <p id="tipDisplay"></p>
+  </div>
+  <button id="newTipBtn">New Tip</button>
+  <button id="copyTipBtn">Copy Tip</button>
+  <div id="loadingIndicator" style="display:none;">Loading...</div>
+  <div id="apiError" style="display:none;color:red;"></div>
+</div>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/spending_limits.js') }}"></script>
+<script src="{{ url_for('static', filename='js/portfolio_tips.js') }}"></script>
+
+
+<footer>
+    <p>2025 InvestEd. All rights reserved.</p>
+</footer>
+
 </body>
 </html>
 

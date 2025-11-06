@@ -428,6 +428,66 @@ def simulation():
 def transaction_history():
     return render_template('transaction_history.html')
 
+@app.route('/portfolio_tip')
+def portfolio_tip():
+    gemini_api_key = os.getenv("GEMINI_API_KEY") or "AIzaSyAPwQkYqvhggwdy6GJkaGsSjaHEBpmDTgg"
+
+    if not gemini_api_key:
+        return jsonify({
+            "error": "Gemini API key not found",
+            "tip": "Generate Stock Insights to make informed investment decisions.",
+            "category": "Stock Market"
+        })
+
+    genai.configure(api_key=gemini_api_key)
+    # Choose a random financial category
+    categories = [
+  "Price Performance",
+  "Volatility",
+  "Market Capitalization",
+  "Earnings Growth",
+  "Revenue Growth",
+  "Profitability",
+  "Valuation Ratios",
+  "Dividend History",
+  "Analyst Ratings",
+  "Trading Volume",
+  "52-Week Range",
+  "Sector Performance"
+    ]
+
+    category = random.choice(categories)
+
+    # Include the category in the prompt
+    prompt = (
+        f"Give me a short financial literacy tip for Canadians about {category}. "
+        f"Keep it under 2 sentences and in the style of a fortune cookie."
+    )
+
+    try:
+        model = genai.GenerativeModel("gemini-2.5-flash-lite")
+        response = model.generate_content(prompt)
+        tip = response.text.strip() if response and response.text else None
+
+        if not tip:
+            raise ValueError("No content returned from Gemini.")
+
+        return jsonify({"tip": tip, "category": category})
+
+    except Exception as e:
+        fallback_tips = [
+            "Save 10% of every dollar you earn to build financial discipline.",
+            "Avoid impulse purchases by waiting 24 hours before buying non-essentials.",
+            "Create a monthly budget and review it regularly to stay on track.",
+            "Start investing early—time in the market matters more than timing the market.",
+            "Pay off credit cards in full each month to avoid interest."
+        ]
+        return jsonify({
+            "tip": random.choice(fallback_tips),
+            "category": "Financial Basics",
+            "note": f"Fallback tip used because Gemini API failed: {str(e)}"
+        })
+
 
 
 # Run the app
