@@ -431,6 +431,7 @@ def transaction_history():
 @app.route('/portfolio_tip')
 def portfolio_tip():
     gemini_api_key = os.getenv("GEMINI_API_KEY") or "AIzaSyAPwQkYqvhggwdy6GJkaGsSjaHEBpmDTgg"
+    symbol = request.args.get("symbol", "AAPL")
 
     if not gemini_api_key:
         return jsonify({
@@ -476,12 +477,18 @@ def portfolio_tip():
 
     except Exception as e:
         fallback_tips = [
-            "Save 10% of every dollar you earn to build financial discipline.",
-            "Avoid impulse purchases by waiting 24 hours before buying non-essentials.",
-            "Create a monthly budget and review it regularly to stay on track.",
-            "Start investing early—time in the market matters more than timing the market.",
-            "Pay off credit cards in full each month to avoid interest."
+        "Markets move in cycles—patience and consistency often outperform short-term reactions.",
+        "Diversification is the closest thing to a free lunch in investing.",
+        "Over the long run, staying invested usually beats trying to time the market.",
+        "Volatility is normal—focus on trends, not temporary swings.",
+        "Compounding returns turn small, steady gains into significant wealth over time.",
+        "Strong fundamentals matter more than daily price movements.",
+        "Reinvesting dividends accelerates portfolio growth over decades.",
+        "Every market correction has been followed by recovery—discipline pays off.",
+        "Keep your investment costs low; fees compound just like returns do.",
+        "Emotions are the biggest risk factor—invest with logic, not fear or greed."
         ]
+
         return jsonify({
             "tip": random.choice(fallback_tips),
             "category": "Financial Basics",
