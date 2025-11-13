@@ -52,6 +52,131 @@ def load_user(user_id):
     return Users.query.get(int(user_id))
 
 
+# Quiz Data
+QUIZZES = {
+    1: {
+        "id": 1,
+        "title": "Stock Market Basics",
+        "difficulty": "1/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is a stock?",
+                "answers": ["A bond", "Ownership in a company", "A loan", "A savings account"],
+                "correct": 1
+            },
+            {
+                "id": 2,
+                "question": "What is a dividend?",
+                "answers": ["A tax on stocks", "A payment to shareholders", "A stock split", "A broker fee"],
+                "correct": 1
+            },
+            {
+                "id": 3,
+                "question": "What does IPO stand for?",
+                "answers": ["Initial Public Offering", "Internet Protocol Organization", "Investment Portfolio Option", "Internal Price Output"],
+                "correct": 0
+            }
+        ]
+    },
+    2: {
+        "id": 2,
+        "title": "Personal Finance Basics",
+        "difficulty": "1/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What should you do first with your money?",
+                "answers": ["Invest it all", "Budget it", "Spend it", "Hide it"],
+                "correct": 1
+            },
+            {
+                "id": 2,
+                "question": "What is an emergency fund?",
+                "answers": ["Money for vacations", "Money for urgent expenses", "Money for shopping", "Money for loans"],
+                "correct": 1
+            }
+        ]
+    },
+    3: {
+        "id": 3,
+        "title": "Basic Banking Concepts",
+        "difficulty": "1/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is interest?",
+                "answers": ["A loan fee", "Money earned on savings", "A bank penalty", "A type of stock"],
+                "correct": 1
+            },
+            {
+                "id": 2,
+                "question": "What is a credit score?",
+                "answers": ["Your bank account balance", "A measure of creditworthiness", "Your investment portfolio", "Your savings rate"],
+                "correct": 1
+            }
+        ]
+    },
+    4: {
+        "id": 4,
+        "title": "Intermediate Investing Strategies",
+        "difficulty": "3/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is diversification?",
+                "answers": ["Putting all money in one stock", "Spreading investments across different assets", "Trading frequently", "Following market trends"],
+                "correct": 1
+            },
+            {
+                "id": 2,
+                "question": "What is a bear market?",
+                "answers": ["A rising market", "A falling market", "A stable market", "A volatile market"],
+                "correct": 1
+            }
+        ]
+    },
+    5: {
+        "id": 5,
+        "title": "Middle Tier Financial Concepts",
+        "difficulty": "3/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is a derivative?",
+                "answers": ["A type of stock", "A financial contract based on underlying asset", "A savings account", "A loan product"],
+                "correct": 1
+            },
+            {
+                "id": 2,
+                "question": "What is technical analysis?",
+                "answers": ["Analyzing company fundamentals", "Analyzing price charts and patterns", "Reading news articles", "Following CEO advice"],
+                "correct": 1
+            }
+        ]
+    },
+    6: {
+        "id": 6,
+        "title": "Personal Finance Continued",
+        "difficulty": "3/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is compound interest?",
+                "answers": ["Simple addition of interest", "Interest earning interest over time", "A type of loan", "A bank fee"],
+                "correct": 1
+            },
+            {
+                "id": 2,
+                "question": "What is asset allocation?",
+                "answers": ["Selling assets", "Dividing investments among asset classes", "Buying stocks", "Trading currencies"],
+                "correct": 1
+            }
+        ]
+    }
+}
+
+
 api = Blueprint('api', __name__)
 
 @api.route('/financial_tip')
@@ -120,9 +245,13 @@ def budget():
 def quiz():
     return render_template('quiz.html')
 
-@app.route('/questions')
-def questions():
-    return render_template('questions.html')
+@app.route('/questions/<int:quiz_id>')
+def questions(quiz_id):
+    quiz = QUIZZES.get(quiz_id)
+    if quiz:
+        return render_template('questions.html', quiz=quiz, questions=quiz['questions'])
+    else:
+        return render_template('quiz.html', error="Quiz not found")
 
 @app.route('/achievements')
 def achievements():

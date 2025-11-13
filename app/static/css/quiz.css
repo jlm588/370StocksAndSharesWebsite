@@ -229,8 +229,8 @@ body {
   border-radius: 30px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.2);
 
-  width: 150px;
-  height: 60px;
+  width: 200px;
+  height: 80px;
 
   display: flex;
   justify-content: center;
@@ -296,6 +296,72 @@ body {
 .answer:hover {
   transform: scale(1.05);
   box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+
+/* Answer selected state */
+.answer.selected {
+  background-color: rgb(144, 238, 144); /* light green highlight */
+  border-color: #00aa00;
+  box-shadow: 0 4px 12px rgba(0, 170, 0, 0.3);
+}
+
+/* Results modal overlay */
+.results-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+/* Results box */
+.results-box {
+    background: white;
+    padding: 50px 40px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    max-width: 450px;
+    width: 90%;
+    border: 5px solid #007b02;
+}
+
+.results-box h2 {
+    font-size: 32px;
+    margin-bottom: 20px;
+    color: #007b02;
+    font-weight: bold;
+}
+
+.results-score {
+    font-size: 28px;
+    font-weight: bold;
+    color: #0366d6;
+    margin-bottom: 40px;
+}
+
+.back-button {
+    display: inline-block;
+    background: #0366d6;
+    color: white;
+    padding: 14px 32px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 16px;
+    transition: background 0.2s, transform 0.1s;
+    cursor: pointer;
+    border: none;
+}
+
+.back-button:hover {
+    background: #0256b7;
+    transform: scale(1.05);
 }
   
     .card__description {
