@@ -7,14 +7,6 @@ from flask_cors import CORS
 import google.generativeai as genai
 from dotenv import load_dotenv
 
-from massive import RESTClient
-from plotly import graph_objects as go
-import pandas as pd
-from datetime import date, timedelta
-from flask import render_template, request
-API_KEY = '8040VV40Wx3WLptxkKZlai_DJ2wpezu0'
-
-
 # Load environment variables from .env file
 # load_dotenv()  # Commented out due to parsing error
 
@@ -215,7 +207,21 @@ def create_expenses_bulk():
         except ValueError:
             date_processed = datetime.now()
 
-        amount = float(tx.get('Amount', 0))
+        # Get amount and type, negate amount if it's an expense
+        raw_amount = float(tx.get('Amount', 0))
+        # Default to "expense" if Type is missing, matching JavaScript behavior
+        tx_type_raw = tx.get('Type', 'expense')
+        tx_type = tx_type_raw.lower() if tx_type_raw else 'expense'
+        
+        # Store expenses as negative amounts, income as positive amounts
+        if tx_type == 'expense':
+            amount = -abs(raw_amount)  # Ensure negative for expenses
+        else:
+            amount = abs(raw_amount)  # Ensure positive for income
+        
+        # Debug logging (can be removed later)
+        print(f"Transaction: {tx.get('Name') or tx.get('Description', 'Unknown')}, Type: '{tx_type_raw}' -> '{tx_type}', Raw Amount: {raw_amount}, Stored Amount: {amount}")
+        
         new_expense = Expenses(
             expenseID=expense_id,
             userID=current_user.id,
@@ -240,6 +246,37 @@ def create_expenses_bulk():
         'accountName': account.accountName if account else 'Unknown',
         'newBalance': account.balance if account else 0
     }), 201
+
+@api.route('/expenses', methods=['DELETE'])
+@login_required
+def delete_all_expenses():
+    """Delete all expenses for the current user"""
+    expenses = Expenses.query.filter_by(userID=current_user.id).all()
+    
+    # Update account balances by subtracting the amounts
+    account_balances = {}
+    for expense in expenses:
+        if expense.accountID not in account_balances:
+            account_balances[expense.accountID] = 0.0
+        account_balances[expense.accountID] -= expense.amount
+    
+    # Update each account's balance
+    for account_id, balance_change in account_balances.items():
+        account = Account.query.get(account_id)
+        if account:
+            account.balance += balance_change
+            account.lastUpdated = datetime.now()
+    
+    # Delete all expenses
+    deleted_count = len(expenses)
+    for expense in expenses:
+        db.session.delete(expense)
+    
+    db.session.commit()
+    
+    return jsonify({
+        'message': f'{deleted_count} expenses deleted successfully'
+    }), 200
 
 # Goals endpoints
 @api.route('/goals', methods=['GET'])
@@ -428,75 +465,5 @@ def simulation():
 def transaction_history():
     return render_template('transaction_history.html')
 
-@app.route('/portfolio_tip')
-def portfolio_tip():
-    gemini_api_key = os.getenv("GEMINI_API_KEY") or "AIzaSyAPwQkYqvhggwdy6GJkaGsSjaHEBpmDTgg"
-    symbol = request.args.get("symbol", "AAPL")
-
-    if not gemini_api_key:
-        return jsonify({
-            "error": "Gemini API key not found",
-            "tip": "Generate Stock Insights to make informed investment decisions.",
-            "category": "Stock Market"
-        })
-
-    genai.configure(api_key=gemini_api_key)
-    # Choose a random financial category
-    categories = [
-  "Price Performance",
-  "Volatility",
-  "Market Capitalization",
-  "Earnings Growth",
-  "Revenue Growth",
-  "Profitability",
-  "Valuation Ratios",
-  "Dividend History",
-  "Analyst Ratings",
-  "Trading Volume",
-  "52-Week Range",
-  "Sector Performance"
-    ]
-
-    category = random.choice(categories)
-
-    # Include the category in the prompt
-    prompt = (
-        f"Give me a short financial literacy tip for Canadians about {category}. "
-        f"Keep it under 2 sentences and in the style of a fortune cookie."
-    )
-
-    try:
-        model = genai.GenerativeModel("gemini-2.5-flash-lite")
-        response = model.generate_content(prompt)
-        tip = response.text.strip() if response and response.text else None
-
-        if not tip:
-            raise ValueError("No content returned from Gemini.")
-
-        return jsonify({"tip": tip, "category": category})
-
-    except Exception as e:
-        fallback_tips = [
-        "Markets move in cycles—patience and consistency often outperform short-term reactions.",
-        "Diversification is the closest thing to a free lunch in investing.",
-        "Over the long run, staying invested usually beats trying to time the market.",
-        "Volatility is normal—focus on trends, not temporary swings.",
-        "Compounding returns turn small, steady gains into significant wealth over time.",
-        "Strong fundamentals matter more than daily price movements.",
-        "Reinvesting dividends accelerates portfolio growth over decades.",
-        "Every market correction has been followed by recovery—discipline pays off.",
-        "Keep your investment costs low; fees compound just like returns do.",
-        "Emotions are the biggest risk factor—invest with logic, not fear or greed."
-        ]
-
-        return jsonify({
-            "tip": random.choice(fallback_tips),
-            "category": "Financial Basics",
-            "note": f"Fallback tip used because Gemini API failed: {str(e)}"
-        })
-
-
-
-# Run the app
 if __name__ == "__main__":
     app.run(debug=True, port=5001)
