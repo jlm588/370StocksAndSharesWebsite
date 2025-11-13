@@ -99,10 +99,12 @@
 <script src="{{ url_for('static', filename='js/tips.js') }}"></script>
 
 <script>
-document.addEventListener("DOMContentLoaded", function() {
+// Load transactions from database
+function loadTransactions() {
     const incomeTable = document.querySelector(".income-table");
     const expensesTable = document.querySelector(".expenses-table");
 
+    // Clear existing rows (except header)
     incomeTable.querySelectorAll(".table-row").forEach(row => {
         if (!row.querySelector(".input-box")) row.remove();
     });
@@ -110,27 +112,71 @@ document.addEventListener("DOMContentLoaded", function() {
         if (!row.querySelector(".input-box")) row.remove();
     });
 
-    const transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+    // Fetch transactions from database
+    fetch('/api/expenses')
+        .then(response => response.json())
+        .then(expenses => {
+            console.log('Loaded expenses:', expenses);
+            expenses.forEach(expense => {
+                // Determine if income (positive amount) or expense (negative amount)
+                const isIncome = expense.amount >= 0;
+                const targetTable = isIncome ? incomeTable : expensesTable;
+                console.log(`Transaction: ${expense.description}, Amount: ${expense.amount}, IsIncome: ${isIncome}`);
 
-    transactions.forEach(tx => {
-        const targetTable = (tx.Type || "").toLowerCase() === "income" ? incomeTable : expensesTable;
+                const row = document.createElement("div");
+                row.classList.add("table-row");
 
-        const row = document.createElement("div");
-        row.classList.add("table-row");
+                const nameDiv = document.createElement("div");
+                nameDiv.textContent = expense.description || "Unnamed";
+                
+                const dateDiv = document.createElement("div");
+                if (expense.dateProcessed) {
+                    const date = new Date(expense.dateProcessed);
+                    dateDiv.textContent = date.toLocaleDateString();
+                } else {
+                    dateDiv.textContent = "";
+                }
+                
+                const amountDiv = document.createElement("div");
+                amountDiv.textContent = `$${Math.abs(expense.amount).toFixed(2)}`;
 
-        const nameDiv = document.createElement("div");
-        nameDiv.textContent = tx.Name || tx.Description || "Unnamed";
-        const dateDiv = document.createElement("div");
-        dateDiv.textContent = tx.Date || "";
-        const amountDiv = document.createElement("div");
-        amountDiv.textContent = tx.Amount !== undefined ? `$${tx.Amount}` : "";
+                row.appendChild(nameDiv);
+                row.appendChild(dateDiv);
+                row.appendChild(amountDiv);
 
-        row.appendChild(nameDiv);
-        row.appendChild(dateDiv);
-        row.appendChild(amountDiv);
+                targetTable.appendChild(row);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading transactions:', error);
+            alert('Failed to load transactions. Please make sure you are logged in.');
+        });
+}
 
-        targetTable.appendChild(row);
-    });
+document.addEventListener("DOMContentLoaded", function() {
+    loadTransactions();
+
+    // Clear transactions button handler
+    const clearTransactionsButton = document.getElementById("clear-transactions");
+    if (clearTransactionsButton) {
+        clearTransactionsButton.addEventListener("click", () => {
+            if (confirm("Are you sure you want to delete all transactions? This action cannot be undone.")) {
+                fetch('/api/expenses', {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Transactions cleared:', data);
+                    // Reload transactions (will be empty now)
+                    loadTransactions();
+                })
+                .catch(error => {
+                    console.error('Error clearing transactions:', error);
+                    alert('Failed to clear transactions. Please make sure you are logged in.');
+                });
+            }
+        });
+    }
 });
 </script>
 

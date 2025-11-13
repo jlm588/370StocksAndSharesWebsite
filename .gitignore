@@ -33,3 +33,4 @@ instance/
 *.swp
 
 
+app/static/.DS_Store
