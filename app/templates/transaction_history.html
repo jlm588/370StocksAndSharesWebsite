@@ -28,7 +28,6 @@
                 <li><a href="{{ url_for('budget') }}">Budget</a></li>
                 <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
                 <li><a href="{{ url_for('login') }}">Login</a></li>
-                <li><a href="#">Contact</a></li>
             </ul>
         </div>
     </nav>
@@ -95,35 +94,50 @@
     </main>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/spending_limits.js') }}"></script>
 <script src="{{ url_for('static', filename='js/tips.js') }}"></script>
 
+
 <script>
-document.addEventListener("DOMContentLoaded", function() {
+// Load transactions from database
+function loadTransactions() {
     const incomeTable = document.querySelector(".income-table");
     const expensesTable = document.querySelector(".expenses-table");
 
+    if (!incomeTable || !expensesTable) return;
+
+    // Clear existing rows (except header)
     incomeTable.querySelectorAll(".table-row").forEach(row => {
-        if (!row.querySelector(".input-box")) row.remove();
+        if (!row.querySelector(".input-box") && !row.classList.contains("table-header")) row.remove();
     });
     expensesTable.querySelectorAll(".table-row").forEach(row => {
-        if (!row.querySelector(".input-box")) row.remove();
+        if (!row.querySelector(".input-box") && !row.classList.contains("table-header")) row.remove();
     });
 
-    const transactions = JSON.parse(localStorage.getItem("transactions")) || [];
-
-    transactions.forEach(tx => {
-        const targetTable = (tx.Type || "").toLowerCase() === "income" ? incomeTable : expensesTable;
+    // Fetch transactions from database
+    fetch('/api/expenses')
+        .then(response => response.json())
+        .then(expenses => {
+            expenses.forEach(expense => {
+                // Determine if income (positive amount) or expense (negative amount)
+                const isIncome = expense.amount >= 0;
+                const targetTable = isIncome ? incomeTable : expensesTable;
 
         const row = document.createElement("div");
         row.classList.add("table-row");
 
         const nameDiv = document.createElement("div");
-        nameDiv.textContent = tx.Name || tx.Description || "Unnamed";
+                nameDiv.textContent = expense.description || "Unnamed";
+                
         const dateDiv = document.createElement("div");
-        dateDiv.textContent = tx.Date || "";
+                if (expense.dateProcessed) {
+                    const date = new Date(expense.dateProcessed);
+                    dateDiv.textContent = date.toLocaleDateString();
+                } else {
+                    dateDiv.textContent = "";
+                }
+                
         const amountDiv = document.createElement("div");
-        amountDiv.textContent = tx.Amount !== undefined ? `$${tx.Amount}` : "";
+                amountDiv.textContent = `$${Math.abs(expense.amount).toFixed(2)}`;
 
         row.appendChild(nameDiv);
         row.appendChild(dateDiv);
@@ -131,6 +145,53 @@ document.addEventListener("DOMContentLoaded", function() {
 
         targetTable.appendChild(row);
     });
+        })
+        .catch(error => {
+            console.error('Error loading transactions:', error);
+            alert('Failed to load transactions. Please make sure you are logged in.');
+        });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    loadTransactions();
+
+    // Clear transactions button handler
+    const clearTransactionsButton = document.getElementById("clear-transactions");
+    if (clearTransactionsButton) {
+        clearTransactionsButton.addEventListener("click", () => {
+            if (confirm("Are you sure you want to delete all transactions? This action cannot be undone.")) {
+                fetch('/api/expenses', {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    // Check if response is ok before parsing JSON
+                    if (!response.ok) {
+                        // If not logged in, response might not be JSON
+                        return response.text().then(text => {
+                            try {
+                                return JSON.parse(text);
+                            } catch {
+                                throw new Error('Please make sure you are logged in.');
+                            }
+                        });
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('Transactions cleared:', data);
+                    // Reload transactions (will be empty now)
+                    loadTransactions();
+                    if (data.message) {
+                        alert(data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error clearing transactions:', error);
+                    alert('Failed to clear transactions: ' + error.message);
+                });
+            }
+        });
+    }
 });
 </script>
 

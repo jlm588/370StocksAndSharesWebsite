@@ -24,16 +24,16 @@ document.addEventListener("DOMContentLoaded", function() {
     // Function to get info (word, emoji, color) based on category
     function getCategoryInfo(category) {
         const info = {
-            "Budgeting": { word: "Budgeting", emoji: "🧾", color: "#4CAF50" },
-            "Saving": { word: "Saving", emoji: "💰", color: "#2196F3" },
-            "Investing": { word: "Investing", emoji: "📈", color: "#FF9800" },
-            "Emergency Funds": { word: "Emergency Funds", emoji: "🚨", color: "#F44336" },
-            "Debt Management": { word: "Debt Management", emoji: "🪙", color: "#9C27B0" },
-            "Retirement Planning": { word: "Retirement Planning", emoji: "🏖️", color: "#00BCD4" },
-            "Credit Management": { word: "Credit Management", emoji: "💳", color: "#795548" },
-            "Tax Planning": { word: "Tax Planning", emoji: "🧾", color: "#607D8B" },
-            "Financial Goals": { word: "Financial Goals", emoji: "🎯", color: "#E91E63" },
-            "Financial Basics": { word: "Financial Basics", emoji: "📚", color: "#FF5722" }
+            "Budgeting": { word: "Budgeting", emoji: "🧾"},
+            "Saving": { word: "Saving", emoji: "💰"},
+            "Investing": { word: "Investing", emoji: "📈"},
+            "Emergency Funds": { word: "Emergency Funds", emoji: "🚨"},
+            "Debt Management": { word: "Debt Management", emoji: "🪙"},
+            "Retirement Planning": { word: "Retirement Planning", emoji: "🏖️"},
+            "Credit Management": { word: "Credit Management", emoji: "💳"},
+            "Tax Planning": { word: "Tax Planning", emoji: "🧾"},
+            "Financial Goals": { word: "Financial Goals", emoji: "🎯"},
+            "Financial Basics": { word: "Financial Basics", emoji: "📚" }
         };
 
         // Default info if category not found

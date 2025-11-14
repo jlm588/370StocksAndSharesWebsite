@@ -13,7 +13,7 @@ body {
 
 
 body, button, a {
-    font-family: 'Sour Gummy','Inter', sans-serif;
+    font-family: 'Poppins','Inter', sans-serif;
 }
 
 p {
@@ -185,32 +185,36 @@ nav.flex-nav .logo img {
 nav.flex-nav .nav-links {
     display: flex;
     list-style: none;
-    gap: 20px;
+    gap: 30px;
+    width: auto;
 }
 nav.flex-nav .nav-links li a {
-    color: #f3f4f6;
+    color: wheat;
     text-decoration: none;
     padding: 6px 16px;
     display: flex;
     justify-content: center;
     align-items: center;
-    width: 110px;
+    width: 120px;
     height: 50px;
     transition: all 0.3s ease;
     border-radius: 12px;
-    font-weight: 600;
-    font-size: 16px;
-    background: rgba(0, 0, 0, 0.25);
+    font-weight: bold;
+    font-size: 14px;
+    background: #1d2141;
     box-shadow: 4px 4px 8px rgba(0,0,0,0.3);
     backdrop-filter: blur(4px);
-    border: 2px solid transparent;
+    border: 2px solid wheat;
 }
 nav.flex-nav .nav-links li a:hover {
-    color: #111;
-    background: #ffcc00;
-    border-color: #fff;
-    box-shadow: 6px 6px 12px rgba(0,0,0,0.4);
+    color: #ffffff;
+    background: linear-gradient(to bottom, #fbbf24, #4202969c);
+    border-color: #5004baa7;
+    box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
     transform: translateY(-2px);
+}
+nav.flex-nav .nav-links li a:active {
+    transform: translateY(0);
 }
 
 @media (max-width: 768px) {
@@ -548,6 +552,35 @@ body.budget {
 .add-goal-button:hover {
   background-color: #06b6d4;
 }
+
+#add-limit-button {
+  margin-top: 16px;
+  background-color: #22d3ee;
+  color: black;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background 0.3s;
+}
+#add-limit-button:hover {
+    background-color: #06b6d4;
+}
+
+.delete-limit-btn {
+    background-color: #ffaa00;
+    color: black;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.3s;
+}
+
 .dashboard-section h2 {
     text-align: center;
     margin-bottom: 15px;
@@ -640,7 +673,7 @@ body.budget {
 }
 
 .budget-dashboard div {
-    font-size: xx-large;
+    font-size: x-large;
  }
 
 
@@ -703,17 +736,15 @@ body.budget {
 
 }
 .expenses-table {
-  background: #8fd49b;
     border-radius: 15px;
 }
 .expenses-table .table-header {
   font-family:'Poppins',Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
-  background: #8fd49b;
   border-radius: 15px;
 }
 .income-table .table-row div,
 .expenses-table .table-row div {
-    font-family: 'Sour Gummy', sans-serif;
+    font-family: 'Poppins', sans-serif;
 }
 
 .table-row {
@@ -839,9 +870,7 @@ body.budget {
 }
 
 .white-box {
-    background: white !important;
-    border: 2px solid #e0e0e0;
-    border-radius: 12px;
+   
     padding: 15px;
     margin-bottom: 15px;
     min-height: 100px;
@@ -853,14 +882,15 @@ body.budget {
 #tipCategory {
     font-weight: 600;
     font-size: 0.9rem;
-    padding: 6px 12px !important;
-    border-radius: 6px !important;
-    color: white !important;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
     display: inline-block;
     width: fit-content;
 }
 
 #tipDisplay {
+    padding-top: 10px;
     color: #2c3e50;
     font-size: 1rem;
     line-height: 1.5;
@@ -940,3 +970,144 @@ body.budget {
             padding: 5px 10px;
             cursor: pointer;
         }
+
+/* this is for spending limits testing */
+
+.spending-limits-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.limit-item {
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    color: white;
+    font-weight: 600;
+    font-size: 1rem;
+}
+.limit-item h3 {
+    font-size: 1.2rem;
+    color: #ffaa00;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+.limit-item p {
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+body {
+        background: #343d6d;
+        color: wheat;
+    }
+
+    .balance-box {
+        background: #1d2141;
+        border-color: wheat;
+        color: wheat;
+    }
+
+    .balance-box h3 {
+        color: wheat;
+    }
+
+    .balance-box .input-box {
+        background: #1d2141;
+        border-color: wheat;
+        color: wheat;
+    }
+
+    .income-table,
+    .expenses-table {
+        background: #1d2141;
+        border-color: wheat;
+    }
+
+    .income-table .table-header,
+    .expenses-table .table-header {
+        color: wheat;
+    }
+
+    .table-row {
+        background: #1d2141;
+        color: wheat;
+    }
+
+    .table-row div {
+        color: wheat;
+    }
+
+    .summary-box {
+        background: #1d2141;
+        border-color: wheat;
+        color: wheat;
+    }
+
+    .summary-box h4 {
+        color: #fbbf24;
+    }
+
+    .summary-box .input-box,
+    .summary-box .white-box {
+        background: #1d2141;
+        border-color: wheat;
+        color: wheat;
+    }
+
+    #tipDisplay {
+        color: wheat;
+    }
+
+    #tipCategory {
+        background: linear-gradient(to bottom, #fbbf24, #4202969c);
+    }
+
+    #newTipBtn,
+    #copyTipBtn,
+    #clear-transactions {
+        background: linear-gradient(to bottom, #fbbf24, #4202969c);
+        color: #ffffff;
+        border: solid;
+        border-color: #5004baa7;
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 600;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+
+    #newTipBtn::before,
+    #copyTipBtn::before,
+    #clear-transactions::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s ease;
+    }
+
+    #newTipBtn:hover::before,
+    #copyTipBtn:hover::before,
+    #clear-transactions:hover::before {
+        left: 100%;
+    }
+
+    #newTipBtn:hover,
+    #copyTipBtn:hover,
+    #clear-transactions:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+    }
+
+    #newTipBtn:active,
+    #copyTipBtn:active,
+    #clear-transactions:active {
+        transform: translateY(0);
+    }

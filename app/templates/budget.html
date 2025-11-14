@@ -28,7 +28,6 @@
                 <li><a href="{{ url_for('budget') }}">Budget</a></li>
                 <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
                 <li><a href="{{ url_for('login') }}">Login</a></li>
-                <li><a href="#">Contact</a></li>
             </ul>
         </div>
     </nav>
@@ -48,17 +47,6 @@
         </div>
       </div>
       <button id="add-account-button" style="margin-top: 10px;">Add New Account</button>
-
-      <!-- Account Modal -->
-      <div id="accountModal" class="modal">
-        <div class="modal-content">
-          <span class="close" id="closeAccountModal">&times;</span>
-          <h2>Add New Account</h2>
-          <input type="text" id="accountNameInput" placeholder="Account Name" class="input-box" />
-          <input type="number" id="accountBalanceInput" placeholder="Starting Balance" class="input-box" step="0.01" />
-          <button id="saveAccountButton" class="add-goal-button">Save Account</button>
-        </div>
-      </div>
     </section>
 
     <section class="dashboard-section expenses-section">
@@ -81,16 +69,18 @@
         </div>
       </div>
       <button id="add-goal-button">Add New Goal</button>
+    </section>
 
-      <div id="goalModal" class="modal">
-        <div class="modal-content">
-          <span class="close" id="closeGoalModal">&times;</span>
-          <h2>Add New Goal</h2>
-          <input type="text" id="goalNameInput" placeholder="Goal Name" class="input-box" />
-          <input type="number" id="goalAmountInput" placeholder="Goal Amount" class="input-box" />
-          <button id="saveGoalButton" class="add-goal-button">Save Goal</button>
+    <!-- Spending Limits Section -->
+    <section class="dashboard-section spending-limits-section">
+      <h2>Spending Limits</h2>
+      <div class="spending-limits-container">
+        <!-- Spending limits will be loaded dynamically from database -->
+        <div class="limit-item">
+          <p>Loading spending limits...</p>
         </div>
       </div>
+      <button id="add-limit-button">Add Spending Limit</button>
     </section>
 
     <!-- Bottom Row: Comparison and Budget (sharing space) -->
@@ -123,9 +113,60 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="{{ url_for('static', filename='js/PapaParse_min.js') }}"></script>  
-  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <!-- Account Modal -->
+  <div id="accountModal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="closeAccountModal">&times;</span>
+      <h2>Add New Account</h2>
+      <input type="text" id="accountNameInput" placeholder="Account Name" class="input-box" />
+      <input type="number" id="accountBalanceInput" placeholder="Starting Balance" class="input-box" step="0.01" />
+      <button id="saveAccountButton" class="add-goal-button">Save Account</button>
+    </div>
+  </div>
+
+  <!-- Financial Goals Modal -->
+  <div id="goalModal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="closeGoalModal">&times;</span>
+      <h2>Add New Goal</h2>
+      <input type="text" id="goalNameInput" placeholder="Goal Name" class="input-box" />
+      <input type="number" id="goalAmountInput" placeholder="Goal Amount" class="input-box" />
+      <button id="saveGoalButton" class="add-goal-button">Save Goal</button>
+    </div>
+  </div>
+
+  <!-- Add Spending Limit Modal -->
+  <div id="limitModal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="closeLimitModal">&times;</span>
+      <h2>Add Spending Limit</h2>
+      <input type="text" id="limitCategoryInput" placeholder="Category (e.g., groceries, entertainment, total)" class="input-box" />
+      <input type="number" id="limitAmountInput" placeholder="Limit Amount" class="input-box" step="0.01" />
+      <select id="limitPeriodInput" class="input-box">
+        <option value="monthly">Monthly</option>
+        <option value="weekly">Weekly</option>
+        <option value="daily">Daily</option>
+      </select>
+      <button id="saveLimitButton" class="add-goal-button">Save Limit</button>
+    </div>
+  </div>
+
+  <!-- Spending Limit Exceeded Modal -->
+  <div id="limitExceededModal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="closeLimitExceededModal">&times;</span>
+      <h2>⚠️ Spending Limit Exceeded!</h2>
+      <div id="limitExceededContent">
+        <!-- Content will be populated dynamically -->
+      </div>
+      <button id="acknowledgeLimitButton" class="add-goal-button">Acknowledge</button>
+    </div>
+  </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/PapaParse_min.js') }}"></script>  
+<script src="{{ url_for('static', filename='js/spending_limits.js') }}"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
   <script> const totalBudget = 2000;
 const spentThisMonth = 800;
 
