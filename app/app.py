@@ -881,9 +881,6 @@ def achievements():
 
 @app.route('/login')
 def login():
-<<<<<<< HEAD
-    return render_template('login.html')
-=======
     if request.method == "POST":
         username = request.form.get("email")
         password = request.form.get("password")
