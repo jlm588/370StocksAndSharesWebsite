@@ -1,5 +1,3 @@
-
-
 How to run flask
 
 How to use SQL-lite

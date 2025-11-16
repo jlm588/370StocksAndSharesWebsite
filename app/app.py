@@ -38,15 +38,5 @@ def transaction_history():
 def freestylesimulation():
     return render_template('freestylesimulation.html')
 
-
-# Serve files from /Simulation-JM/ at the root URL
-from flask import send_from_directory
-import os
-
-@app.route('/Simulation-JM/<path:filename>')
-def simulation_jm_static(filename):
-    simjm_dir = os.path.join(app.root_path, '../Simulation-JM')
-    return send_from_directory(simjm_dir, filename)
-
 if __name__ == "__main__":
     app.run(debug=True)
