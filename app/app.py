@@ -26,9 +26,9 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 # Initialize Flask app
 app = Flask(__name__)
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///db.sqlite"
+app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///db.sqlite")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["SECRET_KEY"] = "supersecretkey"
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "supersecretkey")
 
 # Enable CORS for all routes
 CORS(app)
@@ -326,11 +326,14 @@ def create_expense():
 @api.route('/expenses/bulk', methods=['POST'])
 @login_required
 def create_expenses_bulk():
-    data = request.get_json()
+    data = request.get_json() or {}
     transactions = data.get('transactions', [])
     account_id = data.get('accountID')
     file_hash = data.get('fileHash')
     file_name = data.get('fileName')
+
+    if not isinstance(transactions, list):
+        return jsonify({"error": "transactions must be a list"}), 400
 
     # Get or create default account if no account specified
     if not account_id:
@@ -351,15 +354,27 @@ def create_expenses_bulk():
     total_amount = 0.0
 
     # --- Insert all transactions ---
-    for tx in transactions:
+    for index, tx in enumerate(transactions, start=1):
+        if not isinstance(tx, dict):
+            db.session.rollback()
+            return jsonify({"error": f"Transaction #{index} is not an object."}), 400
         expense_id = str(uuid.uuid4())
-        try:
-            date_processed = datetime.strptime(tx.get('Date', ''), '%Y-%m-%d') if tx.get('Date') else datetime.now()
-        except ValueError:
+        date_value = tx.get('Date')
+        if date_value:
+            try:
+                date_processed = datetime.strptime(date_value, '%Y-%m-%d')
+            except ValueError:
+                db.session.rollback()
+                return jsonify({"error": f"Invalid date in transaction #{index}. Use YYYY-MM-DD."}), 400
+        else:
             date_processed = datetime.now()
 
         # Parse amount and type
-        raw_amount = float(tx.get('Amount', 0))
+        try:
+            raw_amount = float(tx.get('Amount', 0))
+        except (TypeError, ValueError):
+            db.session.rollback()
+            return jsonify({"error": f"Invalid amount in transaction #{index}."}), 400
         tx_type_raw = tx.get('Type', 'expense')
         tx_type = tx_type_raw.lower() if tx_type_raw else 'expense'
 
@@ -869,6 +884,12 @@ def questions():
 @app.route('/achievements')
 def achievements():
     return render_template('achievements.html')
+
+@app.route('/logout', methods=['GET', 'POST'])
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for('login'))
 
 # Login route
 @app.route("/login", methods=["GET", "POST"])
