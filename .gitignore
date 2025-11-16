@@ -1,0 +1,35 @@
+.DS_Store
+.gitignore.swp
+app/app.cpython-313.pyc
+client.cpython-313.pyc
+app/__pycache__/app.cpython-313.pyc
+
+# Environment variables
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+env/
+venv/
+venv3/
+.venv/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Pytest
+.pytest_cache/
+
+# Flask instance folder
+instance/
+
+# Editor directories and files
+.vscode/
+.idea/
+*.swp
+
+

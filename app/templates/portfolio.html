@@ -20,17 +20,79 @@
 
         <!-- Navigation menu -->
         <ul class="nav-links">
-            <li><a href="index.html">Home</a></li>
-            <li><a href="quiz.html">Quiz</a></li>
-            <li><a href="simulation.html">Simulation</a></li>
-            <li><a href="achievement.html">Achievements</a></li>
-            <li><a href="portfolio.html">Portfolio</a></li>
-            <li><a href="budget_tracker.html">Budget</a></li>
-            <li><a href="login.html">Login</a></li>
-            <li><a href="#">Contact</a></li>
-        </ul>
+                <li><a href="{{ url_for('home') }}">Home</a></li>
+                <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
+                <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
+                <li><a href="{{ url_for ('portfolio') }}">Portfolio</a></li>
+                <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
+                <li><a href="{{ url_for('budget') }}">Budget</a></li>
+                <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
+                <li><a href="{{ url_for('login') }}">Login</a></li>
+            </ul>
     </div>
 </nav>
+<h1>My Watchlist</h1>
+
+<!-- Add Form -->
+<form id="add-form">
+    <input type="text" id="symbol" placeholder="Stock Symbol (e.g. AAPL)" required>
+    <button type="submit">Add</button>
+</form>
+
+<!-- Existing container -->
+<div id="watchlist-container">
+    <!-- Watchlist items will be added here -->
+    
+</div>
+
+<script>
+    const container = document.getElementById('watchlist-container');
+    const form = document.getElementById('add-form');
+
+    // Handle adding a new stock symbol
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const symbol = document.getElementById('symbol').value.trim().toUpperCase();
+        if (!symbol) return;
+
+        // Prevent duplicates
+        const existingItems = document.querySelectorAll('.watchlist-item span');
+        for (const item of existingItems) {
+            if (item.textContent === symbol) {
+                alert(`${symbol} is already in your watchlist.`);
+                form.reset();
+                return;
+            }
+        }
+
+        // Create new watchlist item
+        const newItem = document.createElement('div');
+        newItem.classList.add('watchlist-item');
+
+        const text = document.createElement('span');
+        text.textContent = symbol;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.textContent = 'Remove';
+        removeBtn.addEventListener('click', () => newItem.remove());
+
+        newItem.appendChild(text);
+        newItem.appendChild(removeBtn);
+        container.appendChild(newItem);
+
+        form.reset();
+    });
+
+    // Enable removal for existing static items
+    const removeButtons = document.querySelectorAll('.watchlist-item button');
+    removeButtons.forEach(button => {
+        button.addEventListener('click', (event) => {
+            event.target.closest('.watchlist-item').remove();
+        });
+    });
+</script>
+
 <body>
     <h2>Ayo its the portfolio page</h2>
     <!-- tag=.body.h2 {name attributes in "struct" 
@@ -38,6 +100,10 @@
     <p>
          Portfolio planning and investment tips will be added soon!
     </p>
+    <div class="portfolio-logo">
+        <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
+    </div>
+
         <!-- Placeholder section text-->
         <section class="#">
             <div class="text">
