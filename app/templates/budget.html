@@ -97,6 +97,13 @@
         <canvas id="budgetProgressChart"></canvas>
       </div>
     </section>
+
+    <section class="dashboard-section category-breakdown-section">
+      <h2>Spending Breakdown</h2>
+      <div class="chart-container">
+        <canvas id="categorySpendingChart"></canvas>
+      </div>
+    </section>
   </div>
 
 
@@ -135,6 +142,40 @@
     </div>
   </div>
 
+  <!-- Goal Contribution Modal -->
+  <div id="contributionModal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="closeContributionModal">&times;</span>
+      <h2 id="contributionModalTitle">Adjust Contribution</h2>
+      <p id="contributionGoalLabel" class="modal-subtitle"></p>
+      <input type="number" id="contributionAmountInput" placeholder="Amount" class="input-box" step="0.01" min="0" />
+      <button id="saveContributionButton" class="add-goal-button">Save</button>
+    </div>
+  </div>
+
+  <!-- Goal Projection Modal -->
+  <div id="projectionModal" class="modal">
+    <div class="modal-content projection-modal">
+      <span class="close" id="closeProjectionModal">&times;</span>
+      <h2>Goal Projection</h2>
+      <p class="modal-subtitle">Goal: <span id="projectionGoalName"></span></p>
+      <div class="projection-inputs">
+        <label>
+          Monthly Contribution
+          <input type="number" id="projectionContributionInput" class="input-box" min="0" step="50" value="200">
+        </label>
+        <label>
+          Annual Growth Rate (%)
+          <input type="number" id="projectionRateInput" class="input-box" min="0" step="0.5" value="5">
+        </label>
+      </div>
+      <div class="projection-actions">
+        <button id="projectionCalculateButton" class="add-goal-button">Update Projection</button>
+      </div>
+      <div id="projectionResults" class="projection-results"></div>
+    </div>
+  </div>
+
   <!-- Add Spending Limit Modal -->
   <div id="limitModal" class="modal">
     <div class="modal-content">
@@ -143,9 +184,9 @@
       <input type="text" id="limitCategoryInput" placeholder="Category (e.g., groceries, entertainment, total)" class="input-box" />
       <input type="number" id="limitAmountInput" placeholder="Limit Amount" class="input-box" step="0.01" />
       <select id="limitPeriodInput" class="input-box">
-        <option value="monthly">Monthly</option>
-        <option value="weekly">Weekly</option>
-        <option value="daily">Daily</option>
+        <option value="month">Month</option>
+        <option value="week">Week</option>
+        <option value="day">Day</option>
       </select>
       <button id="saveLimitButton" class="add-goal-button">Save Limit</button>
     </div>
@@ -167,41 +208,5 @@
 <script src="{{ url_for('static', filename='js/PapaParse_min.js') }}"></script>  
 <script src="{{ url_for('static', filename='js/spending_limits.js') }}"></script>
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-  <script> const totalBudget = 2000;
-const spentThisMonth = 800;
-
-const ctxGoals = document.getElementById('budgetProgressChart').getContext('2d');
-new Chart(ctxGoals, {
-  type: 'bar',
-  data: {
-    labels: ['Budget'],
-    datasets: [
-      {
-        label: 'Total Budget',
-        data: [totalBudget],
-        backgroundColor: '#b2d8b2',
-        order: 2
-      },
-      {
-        label: 'Spent',
-        data: [spentThisMonth],
-        backgroundColor: '#6c8e6c',
-        order: 1
-      }
-    ]
-  },
-  options: {
-    plugins: {
-      legend: { display: true }
-    },
-    scales: {
-      y: { 
-        beginAtZero: true,
-        ticks: { color: 'white' }
-      }
-    }
-  }
-});
-</script>
 </body>
 </html>

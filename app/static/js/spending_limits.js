@@ -13,13 +13,36 @@ function loadSpendingLimits() {
 
       limitsContainer.innerHTML = '';
       limits.forEach(limit => {
+        const spent = typeof limit.currentSpent === 'number' ? limit.currentSpent : 0;
+        const limitAmount = limit.limitAmount || 0;
+        const percentUsed = limitAmount > 0 ? Math.round((spent / limitAmount) * 100) : 0;
+        const clampedPercent = Math.min(percentUsed, 100);
+        const isWarning = percentUsed >= 90 && percentUsed < 100;
+        const isExceeded = percentUsed >= 100;
+        const warningBadge = isExceeded
+          ? '<span class="limit-warning danger">Exceeded</span>'
+          : isWarning
+            ? '<span class="limit-warning caution">90% used</span>'
+            : '';
+
         const limitItem = document.createElement('div');
         limitItem.className = 'limit-item';
         limitItem.innerHTML = `
-          <h3>${limit.category.charAt(0).toUpperCase() + limit.category.slice(1)}</h3>
-          <p>Limit: $${limit.limitAmount.toFixed(2)} per ${limit.period}</p>
-          <button class="edit-limit-btn" data-limit-id="${limit.limitID}" style="margin-right: 10px; background-color: #22d3ee; color: black; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.9rem;">Edit</button>
-          <button class="delete-limit-btn" data-limit-id="${limit.limitID}">Delete</button>
+          <div class="limit-header">
+            <div>
+              <h3>${limit.category.charAt(0).toUpperCase() + limit.category.slice(1)}</h3>
+              <p>Limit: $${limit.limitAmount.toFixed(2)} per ${limit.period}</p>
+            </div>
+            ${warningBadge}
+          </div>
+          <p class="limit-usage-text">Spent $${spent.toFixed(2)} (${percentUsed}% used)</p>
+          <div class="limit-progress">
+            <div class="limit-progress-fill ${isExceeded ? 'danger' : isWarning ? 'caution' : ''}" style="width: ${clampedPercent}%;"></div>
+          </div>
+          <div class="limit-actions">
+            <button class="edit-limit-btn" data-limit-id="${limit.limitID}">Edit</button>
+            <button class="delete-limit-btn" data-limit-id="${limit.limitID}">Delete</button>
+          </div>
         `;
         limitsContainer.appendChild(limitItem);
       });
@@ -231,7 +254,7 @@ document.addEventListener('DOMContentLoaded', function() {
       limitModal.style.display = 'block';
       if (limitCategoryInput) limitCategoryInput.value = '';
       if (limitAmountInput) limitAmountInput.value = '';
-      if (limitPeriodInput) limitPeriodInput.value = 'monthly';
+      if (limitPeriodInput) limitPeriodInput.value = 'month';
     });
 
     // Close modal
@@ -244,7 +267,7 @@ document.addEventListener('DOMContentLoaded', function() {
     saveLimitButton.addEventListener('click', () => {
       const category = limitCategoryInput ? limitCategoryInput.value.trim() : '';
       const amount = limitAmountInput ? limitAmountInput.value.trim() : '';
-      const period = limitPeriodInput ? limitPeriodInput.value : 'monthly';
+      const period = limitPeriodInput ? limitPeriodInput.value : 'month';
 
       if (category && amount) {
         if (currentEditingLimitId) {
@@ -347,7 +370,7 @@ if (typeof window !== 'undefined') {
       category: 'groceries',
       limitAmount: 500,
       currentSpent: 550,
-      period: 'monthly'
+      period: 'month'
     }];
     showLimitExceededModal(testLimits);
   };

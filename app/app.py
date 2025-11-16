@@ -6,6 +6,7 @@ from flask import Flask, render_template, Blueprint, jsonify
 from flask_cors import CORS
 import google.generativeai as genai
 from dotenv import load_dotenv
+from sqlalchemy import case, inspect, text, or_
 
 # Load environment variables from .env file
 # load_dotenv()  # Commented out due to parsing error
@@ -64,6 +65,7 @@ class Expenses(db.Model):
     description = db.Column(db.String(500), nullable=True)
     amount = db.Column(db.Float, nullable=False)
     dateProcessed = db.Column(db.DateTime, default=db.func.current_timestamp())
+    category = db.Column(db.String(250), default='Uncategorized')
 
     # Relationships
     user = db.relationship('Users', backref='expenses')
@@ -89,15 +91,91 @@ class SpendingLimit(db.Model):
     limitID = db.Column(db.String(250), unique=True, nullable=False)
     category = db.Column(db.String(250), nullable=False)  # e.g., "groceries", "entertainment", "total"
     limitAmount = db.Column(db.Float, nullable=False)
-    period = db.Column(db.String(50), default='monthly', nullable=False)  # monthly, weekly, daily
+    period = db.Column(db.String(50), default='month', nullable=False)  # monthly, weekly, daily
     createdAt = db.Column(db.DateTime, default=db.func.current_timestamp())
 
     # Relationship to Users
     user = db.relationship('Users', backref='spending_limits')
 
-# Create database
+
+class UploadedFile(db.Model):
+    __table_args__ = (
+        db.UniqueConstraint('userID', 'fileHash', name='uq_user_filehash'),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    userID = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    fileName = db.Column(db.String(255), nullable=True)
+    fileHash = db.Column(db.String(128), nullable=False)
+    uploadedAt = db.Column(db.DateTime, default=db.func.current_timestamp())
+
+    user = db.relationship('Users', backref='uploaded_files')
+
+# Create database and ensure legacy tables have new columns
+def ensure_expense_category_column():
+    inspector = inspect(db.engine)
+    column_names = [col['name'] for col in inspector.get_columns('expenses')]
+    if 'category' not in column_names:
+        with db.engine.connect() as connection:
+            connection.execute(
+                text('ALTER TABLE expenses ADD COLUMN category VARCHAR(250) DEFAULT "Uncategorized"')
+            )
+
+
+def normalize_limit_period(period):
+    """Normalize various period labels to standard values."""
+    if not period:
+        return 'month'
+    period = period.lower()
+    if period in ('day', 'daily'):
+        return 'day'
+    if period in ('week', 'weekly'):
+        return 'week'
+    return 'month'
+
+
+def get_period_start_for_limit(period):
+    """Return datetime representing the start of the current limit period."""
+    period = normalize_limit_period(period)
+    now = datetime.now()
+    if period == 'day':
+        return now.replace(hour=0, minute=0, second=0, microsecond=0)
+    if period == 'week':
+        start_of_week = now - timedelta(days=now.weekday())
+        return start_of_week.replace(hour=0, minute=0, second=0, microsecond=0)
+    # month
+    return now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+
+def calculate_limit_usage(limit, user_id):
+    """Return (total_spent, percent_used) for a limit."""
+    period_start = get_period_start_for_limit(limit.period)
+    expenses_query = Expenses.query.filter(
+        Expenses.userID == user_id,
+        Expenses.amount < 0,
+        Expenses.dateProcessed >= period_start
+    )
+
+    limit_category = (limit.category or 'total').lower()
+    if limit_category != 'total':
+        category_lower = limit_category
+        like_pattern = f"%{category_lower}%"
+        expenses_query = expenses_query.filter(
+            or_(
+                db.func.lower(Expenses.category).like(like_pattern),
+                db.func.lower(Expenses.description).like(like_pattern)
+            )
+        )
+
+    expenses = expenses_query.all()
+    total_spent = abs(sum(exp.amount for exp in expenses))
+    percent_used = (total_spent / limit.limitAmount * 100) if limit.limitAmount else 0.0
+    return total_spent, percent_used
+
+
 with app.app_context():
     db.create_all()
+    ensure_expense_category_column()
 
 # Load user for Flask-Login
 @login_manager.user_loader
@@ -193,7 +271,8 @@ def get_expenses():
         'accountID': exp.accountID,
         'description': exp.description,
         'amount': exp.amount,
-        'dateProcessed': exp.dateProcessed.isoformat() if exp.dateProcessed else None
+        'dateProcessed': exp.dateProcessed.isoformat() if exp.dateProcessed else None,
+        'category': exp.category or 'Uncategorized'
     } for exp in expenses])
 
 @api.route('/expenses', methods=['POST'])
@@ -217,7 +296,8 @@ def create_expense():
         accountID=account_id,
         description=data.get('description'),
         amount=amount,
-        dateProcessed=datetime.fromisoformat(data.get('dateProcessed')) if data.get('dateProcessed') else datetime.now()
+        dateProcessed=datetime.fromisoformat(data.get('dateProcessed')) if data.get('dateProcessed') else datetime.now(),
+        category=data.get('category') or 'Uncategorized'
     )
     db.session.add(new_expense)
 
@@ -249,11 +329,23 @@ def create_expenses_bulk():
     data = request.get_json()
     transactions = data.get('transactions', [])
     account_id = data.get('accountID')
+    file_hash = data.get('fileHash')
+    file_name = data.get('fileName')
 
     # Get or create default account if no account specified
     if not account_id:
         default_account = get_or_create_default_account(current_user.id)
         account_id = default_account.id
+
+    # Detect duplicate uploads by hash if provided
+    if file_hash:
+        existing_upload = UploadedFile.query.filter_by(userID=current_user.id, fileHash=file_hash).first()
+        if existing_upload:
+            return jsonify({
+                "error": "This file has already been imported.",
+                "uploadedAt": existing_upload.uploadedAt.isoformat() if existing_upload.uploadedAt else None,
+                "fileName": existing_upload.fileName
+            }), 409
 
     created_count = 0
     total_amount = 0.0
@@ -277,13 +369,16 @@ def create_expenses_bulk():
         else:
             amount = abs(raw_amount)
 
+        transaction_name = tx.get('Name') or tx.get('Description') or 'Unnamed'
+
         new_expense = Expenses(
             expenseID=expense_id,
             userID=current_user.id,
             accountID=account_id,
-            description=tx.get('Name') or tx.get('Description', ''),
+            description=transaction_name,
             amount=amount,
-            dateProcessed=date_processed
+            dateProcessed=date_processed,
+            category=tx.get('Category') or transaction_name or tx.get('Type', '').title() or 'Uncategorized'
         )
         db.session.add(new_expense)
         total_amount += amount
@@ -297,44 +392,28 @@ def create_expenses_bulk():
 
     db.session.commit()
 
+    if file_hash:
+        upload_record = UploadedFile(
+            userID=current_user.id,
+            fileName=file_name or 'Uploaded CSV',
+            fileHash=file_hash
+        )
+        db.session.add(upload_record)
+        db.session.commit()
+
     # Check all spending limits after commit
     exceeded_limits = []
     limits = SpendingLimit.query.filter_by(userID=current_user.id).all()
-    now = datetime.now()
 
     for limit in limits:
-        # Determine start of current period
-        if limit.period == 'daily':
-            period_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-        elif limit.period == 'weekly':
-            period_start = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
-        else:  # monthly
-            period_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-
-        # Get all expenses for this period
-        expenses_query = Expenses.query.filter(
-            Expenses.userID == current_user.id,
-            Expenses.dateProcessed >= period_start,
-            Expenses.amount < 0  # Only count expenses
-        )
-
-        if limit.category != 'total':
-            # For SQLite compatibility, use case-insensitive matching with LIKE
-            category_lower = limit.category.lower()
-            expenses_query = expenses_query.filter(
-                db.func.lower(Expenses.description).like(f"%{category_lower}%")
-            )
-
-        expenses = expenses_query.all()
-        total_spent = abs(sum(e.amount for e in expenses))
-
-        # Check if limit is reached or exceeded
-        if total_spent >= limit.limitAmount:
+        current_spent, percent_used = calculate_limit_usage(limit, current_user.id)
+        if current_spent >= limit.limitAmount:
             exceeded_limits.append({
                 "category": limit.category,
                 "limitAmount": limit.limitAmount,
-                "currentSpent": total_spent,
-                "period": limit.period
+                "currentSpent": current_spent,
+                "period": limit.period,
+                "percentUsed": percent_used
             })
 
     # --- Return result ---
@@ -344,6 +423,51 @@ def create_expenses_bulk():
         "newBalance": account.balance if account else 0,
         "exceededLimits": exceeded_limits
     }), 201
+
+
+@api.route('/expenses/<int:expense_id>', methods=['PATCH'])
+@login_required
+def update_expense(expense_id):
+    expense = Expenses.query.filter_by(id=expense_id, userID=current_user.id).first()
+    if not expense:
+        return jsonify({'error': 'Expense not found'}), 404
+
+    data = request.get_json() or {}
+    previous_amount = expense.amount
+
+    if 'description' in data:
+        expense.description = data['description']
+    if 'category' in data:
+        expense.category = data['category'] or 'Uncategorized'
+    if 'dateProcessed' in data:
+        try:
+            expense.dateProcessed = datetime.fromisoformat(data['dateProcessed'])
+        except (TypeError, ValueError):
+            return jsonify({'error': 'Invalid date format. Use ISO 8601.'}), 400
+    if 'amount' in data:
+        try:
+            new_amount = float(data['amount'])
+        except (TypeError, ValueError):
+            return jsonify({'error': 'Amount must be a number.'}), 400
+        expense.amount = new_amount
+        amount_delta = new_amount - previous_amount
+        account = expense.account
+        if account:
+            account.balance += amount_delta
+            account.lastUpdated = datetime.now()
+
+    db.session.commit()
+
+    return jsonify({
+        'message': 'Expense updated successfully',
+        'expense': {
+            'id': expense.id,
+            'description': expense.description,
+            'amount': expense.amount,
+            'category': expense.category,
+            'dateProcessed': expense.dateProcessed.isoformat() if expense.dateProcessed else None
+        }
+    }), 200
 
 
 @api.route('/expenses', methods=['DELETE'])
@@ -376,6 +500,96 @@ def delete_all_expenses():
     return jsonify({
         'message': f'{deleted_count} expenses deleted successfully'
     }), 200
+
+
+@api.route('/expenses/summary/monthly', methods=['GET'])
+@login_required
+def monthly_expense_summary():
+    """Return monthly totals for income and expenses for the current user."""
+    try:
+        months = int(request.args.get('months', 6))
+    except ValueError:
+        months = 6
+    months = max(1, min(months, 24))
+
+    now = datetime.now()
+    current_month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+    # Determine earliest month start to include
+    earliest_month_start = current_month_start
+    for _ in range(months - 1):
+        earliest_month_start = (earliest_month_start - timedelta(days=1)).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+    results = db.session.query(
+        db.func.strftime('%Y-%m', Expenses.dateProcessed).label('year_month'),
+        db.func.sum(case((Expenses.amount >= 0, Expenses.amount), else_=0)).label('income_total'),
+        db.func.sum(case((Expenses.amount < 0, Expenses.amount), else_=0)).label('expense_total')
+    ).filter(
+        Expenses.userID == current_user.id,
+        Expenses.dateProcessed >= earliest_month_start
+    ).group_by('year_month').order_by('year_month').all()
+
+    summary_map = {row.year_month: row for row in results}
+
+    month_labels = []
+    month_cursor = earliest_month_start
+    for _ in range(months):
+        month_key = month_cursor.strftime('%Y-%m')
+        row = summary_map.get(month_key)
+        income = float(row.income_total) if row and row.income_total else 0.0
+        expenses = abs(float(row.expense_total)) if row and row.expense_total else 0.0
+        month_labels.append({
+            'monthKey': month_key,
+            'monthLabel': month_cursor.strftime('%b %Y'),
+            'income': income,
+            'expenses': expenses
+        })
+        # Move to next month
+        next_month = (month_cursor + timedelta(days=32)).replace(day=1)
+        month_cursor = next_month
+
+    return jsonify(month_labels), 200
+
+
+@api.route('/expenses/summary/categories', methods=['GET'])
+@login_required
+def category_expense_summary():
+    """Return total spending per category for a specific month (default: current)."""
+    month_param = request.args.get('month')
+    if month_param:
+        try:
+            reference_date = datetime.strptime(f"{month_param}-01", '%Y-%m-%d')
+        except ValueError:
+            return jsonify({'error': 'month must be in YYYY-MM format'}), 400
+    else:
+        reference_date = datetime.now()
+
+    start_of_month = reference_date.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    next_month = (start_of_month + timedelta(days=32)).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+    results = db.session.query(
+        (Expenses.category).label('category'),
+        db.func.sum(Expenses.amount).label('total')
+    ).filter(
+        Expenses.userID == current_user.id,
+        Expenses.amount < 0,
+        Expenses.dateProcessed >= start_of_month,
+        Expenses.dateProcessed < next_month
+    ).group_by(Expenses.category).all()
+
+    summary = []
+    for row in results:
+        category = row.category or 'Uncategorized'
+        amount = abs(float(row.total)) if row.total else 0.0
+        summary.append({
+            'category': category,
+            'amount': amount
+        })
+
+    if not summary:
+        summary.append({'category': 'No expenses', 'amount': 0})
+
+    return jsonify(summary), 200
 
 # Goals endpoints
 @api.route('/goals', methods=['GET'])
@@ -432,50 +646,62 @@ def update_goal(goal_id):
     db.session.commit()
     return jsonify({'message': 'Goal updated successfully'})
 
+
+@api.route('/goals/<goal_id>/contributions', methods=['POST'])
+@login_required
+def goal_contribution(goal_id):
+    goal = Goals.query.filter_by(goalID=goal_id, userID=current_user.id).first()
+    if not goal:
+        return jsonify({'error': 'Goal not found'}), 404
+
+    data = request.get_json() or {}
+    try:
+        amount = float(data.get('amount', 0))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'Amount must be a valid number'}), 400
+
+    if amount <= 0:
+        return jsonify({'error': 'Amount must be greater than 0'}), 400
+
+    action = (data.get('action') or 'add').lower()
+    if action == 'remove':
+        amount = -abs(amount)
+    else:
+        amount = abs(amount)
+
+    goal.progress = max(goal.progress + amount, 0.0)
+    db.session.commit()
+
+    celebrate = goal.target > 0 and goal.progress >= goal.target
+
+    return jsonify({
+        'message': 'Goal updated successfully',
+        'goal': {
+            'goalID': goal.goalID,
+            'goalName': goal.goalName,
+            'target': goal.target,
+            'progress': goal.progress
+        },
+        'celebrate': celebrate
+    }), 200
+
 # Helper function to check spending limits
 def check_spending_limits(user_id, amount, category=None):
     """Check if adding an expense would exceed any spending limits.
     Returns a list of exceeded limits."""
-    from datetime import datetime, timedelta
-    
     exceeded_limits = []
     limits = SpendingLimit.query.filter_by(userID=user_id).all()
     
     for limit in limits:
-        # Calculate the period start date based on limit period
-        now = datetime.now()
-        if limit.period == 'daily':
-            period_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-        elif limit.period == 'weekly':
-            days_since_monday = now.weekday()
-            period_start = (now - timedelta(days=days_since_monday)).replace(hour=0, minute=0, second=0, microsecond=0)
-        else:  # monthly
-            period_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-        
-        # Calculate total spending for this period
-        # Only count expenses (negative amounts)
-        expenses = Expenses.query.filter(
-            Expenses.userID == user_id,
-            Expenses.dateProcessed >= period_start,
-            Expenses.amount < 0  # Only count expenses, not income
-        ).all()
-        
-        # Filter expenses by category if this is a category-specific limit
-        if limit.category != 'total':
-            # For category limits, filter by description containing the category name
-            expenses = [e for e in expenses if limit.category.lower() in (e.description or '').lower()]
-        
-        total_spent = abs(sum(e.amount for e in expenses))
-        
-        # Check if the limit is reached or exceeded
-        # Note: The expense has already been committed, so total_spent includes it
-        if total_spent >= limit.limitAmount:
+        current_spent, percent_used = calculate_limit_usage(limit, user_id)
+        if current_spent >= limit.limitAmount:
             exceeded_limits.append({
                 'limitID': limit.limitID,
                 'category': limit.category,
                 'limitAmount': limit.limitAmount,
-                'currentSpent': total_spent,
-                'period': limit.period
+                'currentSpent': current_spent,
+                'period': limit.period,
+                'percentUsed': percent_used
             })
     
     return exceeded_limits
@@ -485,14 +711,20 @@ def check_spending_limits(user_id, amount, category=None):
 @login_required
 def get_spending_limits():
     limits = SpendingLimit.query.filter_by(userID=current_user.id).all()
-    return jsonify([{
-        'id': limit.id,
-        'limitID': limit.limitID,
-        'category': limit.category,
-        'limitAmount': limit.limitAmount,
-        'period': limit.period,
-        'createdAt': limit.createdAt.isoformat() if limit.createdAt else None
-    } for limit in limits])
+    limit_data = []
+    for limit in limits:
+        current_spent, percent_used = calculate_limit_usage(limit, current_user.id)
+        limit_data.append({
+            'id': limit.id,
+            'limitID': limit.limitID,
+            'category': limit.category,
+            'limitAmount': limit.limitAmount,
+            'period': limit.period,
+            'createdAt': limit.createdAt.isoformat() if limit.createdAt else None,
+            'currentSpent': current_spent,
+            'percentUsed': percent_used
+        })
+    return jsonify(limit_data)
 
 @api.route('/spending-limits', methods=['POST'])
 @login_required
@@ -507,7 +739,7 @@ def create_spending_limit():
         userID=current_user.id,
         category=data.get('category', 'total'),
         limitAmount=float(data.get('limitAmount', 0)),
-        period=data.get('period', 'monthly')
+        period=data.get('period', 'month')
     )
     db.session.add(new_limit)
     db.session.commit()
@@ -548,47 +780,21 @@ def delete_spending_limit(limit_id):
 @login_required
 def check_spending_limits_endpoint():
     """Check all spending limits for the current user and return exceeded ones"""
-    exceeded_limits = []
     limits = SpendingLimit.query.filter_by(userID=current_user.id).all()
-    now = datetime.now()
+    exceeded_limits = []
 
     for limit in limits:
-        # Determine start of current period
-        if limit.period == 'daily':
-            period_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-        elif limit.period == 'weekly':
-            period_start = (now - timedelta(days=now.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
-        else:  # monthly
-            period_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-
-        # Get all expenses for this period
-        expenses_query = Expenses.query.filter(
-            Expenses.userID == current_user.id,
-            Expenses.dateProcessed >= period_start,
-            Expenses.amount < 0  # Only count expenses
-        )
-
-        if limit.category != 'total':
-            category_lower = limit.category.lower()
-            expenses_query = expenses_query.filter(
-                db.func.lower(Expenses.description).like(f"%{category_lower}%")
-            )
-
-        expenses = expenses_query.all()
-        total_spent = abs(sum(e.amount for e in expenses))
-
-        # Check if limit is reached or exceeded
-        if total_spent >= limit.limitAmount:
+        current_spent, percent_used = calculate_limit_usage(limit, current_user.id)
+        if current_spent >= limit.limitAmount:
             exceeded_limits.append({
                 "category": limit.category,
                 "limitAmount": limit.limitAmount,
-                "currentSpent": total_spent,
-                "period": limit.period
+                "currentSpent": current_spent,
+                "period": limit.period,
+                "percentUsed": percent_used
             })
 
-    return jsonify({
-        "exceededLimits": exceeded_limits
-    }), 200
+    return jsonify({"exceededLimits": exceeded_limits}), 200
 
 @api.route('/financial_tip')
 def financial_tip():
@@ -710,10 +916,10 @@ def register():
         db.session.add(default_account)
         db.session.commit()
 
-        # 🔥 Auto-login the new user
+        # Auto-login the new user
         login_user(new_user)
 
-        # 🔥 Redirect straight to home/index
+        #  Redirect straight to home/index
         return redirect(url_for("home"))
 
     return render_template("register.html")
