@@ -4,15 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>InvestEd - Portfolio</title>
+
   <link rel="stylesheet" href="../static/css/styles.css" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Honk:MORF,SHLN@35,46.4&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap"
     rel="stylesheet"
   />
-  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
 
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
 </head>
 
 <body>
@@ -21,7 +23,7 @@
       <a href="index.html" class="logo">
         <img src="../static/assets/logo.png" alt="InvestEd Logo" />
       </a>
-      
+
       <!-- Navigation menu -->
       <ul class="nav-links">
         <li><a href="{{ url_for('home') }}">Home</a></li>
@@ -37,19 +39,43 @@
     </div>
   </nav>
 
-  <h1>My Watchlist</h1>
+  <main>
+    <h1>My Watchlist</h1>
 
-  <form id="add-form">
-    <input type="text" id="symbol" placeholder="Stock Symbol (e.g. AAPL)" required />
-    <button type="submit">Add</button>
-  </form>
+    <form id="add-form">
+      <input type="text" id="symbol" placeholder="Stock Symbol (e.g. AAPL)" required />
+      <button type="submit">Add</button>
+    </form>
 
-  <div id="watchlist-container"></div>
+    <div id="watchlist-container"></div>
 
-  <!-- Chart container -->
-  <div id="chart" style="width:100%; max-width:1000px; height:500px; margin:30px auto;"></div>
+    <!-- Chart container -->
+    <div id="chart" style="width:100%; max-width:1000px; height:500px; margin:30px auto;"></div>
 
-  <script src="../static/js/portfolio.js"></script>
+    <!-- Tips section -->
+    <div class="summary-box">
+      <h4>Tips</h4>
+      <div class="input-box white-box">
+        <span id="tipCategory" style="padding:2px 6px;border-radius:4px;color:white;"></span>
+        <p id="tipDisplay"></p>
+      </div>
+
+      <button id="newTipBtn">New Tip</button>
+      <button id="copyTipBtn">Copy Tip</button>
+
+      <div id="loadingIndicator" style="display:none;">Loading...</div>
+      <div id="apiError" style="display:none;color:red;"></div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/spending_limits.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/portfolio.js') }}"></script>
+
+  <!-- Inline script for watchlist behavior -->
   <script>
     const container = document.getElementById("watchlist-container");
     const form = document.getElementById("add-form");
@@ -57,7 +83,6 @@
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       const symbol = document.getElementById("symbol").value.trim().toUpperCase();
-
       if (!symbol) return;
 
       if ([...container.querySelectorAll(".watchlist-item span")].some(el => el.textContent === symbol)) {
@@ -71,8 +96,9 @@
 
       const text = document.createElement("span");
       text.textContent = symbol;
+
       text.addEventListener("click", async () => {
-        const start = "2025-01-01"; // this can be modifed by user
+        const start = "2025-01-01";
         const end = new Date().toISOString().split("T")[0];
         await graphPlotData(symbol, start, end);
         window.currentSymbol = symbol;
@@ -89,32 +115,9 @@
     });
   </script>
 
-</div>
-
-<div class="summary-box">
-  <h4>Tips</h4>
-  <div class="input-box white-box">
-    <span id="tipCategory" style="padding:2px 6px;border-radius:4px;color:white;"></span>
-    <p id="tipDisplay"></p>
-  </div>
-  <button id="newTipBtn">New Tip</button>
-  <button id="copyTipBtn">Copy Tip</button>
-  <div id="loadingIndicator" style="display:none;">Loading...</div>
-  <div id="apiError" style="display:none;color:red;"></div>
-</div>
-    </main>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/spending_limits.js') }}"></script>
-<script src="{{ url_for('static', filename='js/portfolio.js') }}"></script>
-
-
-<footer>
+  <footer>
     <p>2025 InvestEd. All rights reserved.</p>
-</footer>
+  </footer>
 
 </body>
 </html>
-
-
-
