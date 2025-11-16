@@ -42,6 +42,14 @@ uv run --env-file .env_windows flask run
 ```
 
 
+## Running the backend tests
+
+A pytest suite is built under `tests/`. Run it from the repo root with `uv`:
+
+```bash
+uv run pytest
+```
+
 
 ## Database 
 
