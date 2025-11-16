@@ -10,15 +10,24 @@
 <link href="https://fonts.googleapis.com/css2?family=Honk&family=Jost:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 </head>
 
-<body>
+<body class="transaction-history-page">
     <!-- Navigation Bar -->
     <nav class="flex-nav">
+        <!-- Top bar -->
         <div class="nav-container">
+            <!-- Hamburger -->
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <!-- Logo -->
             <a href="{{ url_for('home') }}" class="logo">
                 <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
             </a>
 
-            <!-- Navigation menu -->
+            <!-- Sidebar Menu -->
             <ul class="nav-links">
                 <li><a href="{{ url_for('home') }}">Home</a></li>
                 <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
@@ -28,12 +37,41 @@
                 <li><a href="{{ url_for('budget') }}">Budget</a></li>
                 <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
                 <li><a href="{{ url_for('login') }}">Login</a></li>
-                <li><a href="#">Contact</a></li>
             </ul>
         </div>
     </nav>
-    <main class="budget-dashboard">
 
+  <section class="transaction-filters">
+    <div class="filter-field">
+      <label for="transactionSearch">Search</label>
+      <input type="text" id="transactionSearch" class="input-box" placeholder="Description or category">
+    </div>
+    <div class="filter-field">
+      <label for="transactionTypeFilter">Type</label>
+      <select id="transactionTypeFilter" class="input-box">
+        <option value="all" selected>All</option>
+        <option value="income">Income</option>
+        <option value="expense">Expenses</option>
+      </select>
+    </div>
+    <div class="filter-field">
+      <label for="transactionCategoryFilter">Category</label>
+      <input type="text" id="transactionCategoryFilter" class="input-box" placeholder="e.g. groceries">
+    </div>
+    <div class="filter-field">
+      <label for="transactionStartDate">Start Date</label>
+      <input type="date" id="transactionStartDate" class="input-box">
+    </div>
+    <div class="filter-field">
+      <label for="transactionEndDate">End Date</label>
+      <input type="date" id="transactionEndDate" class="input-box">
+    </div>
+  </section>
+
+  <section class="transaction-status">
+    <span id="transactionResultsCount">Loading transactions...</span>
+    <small>Tip: click "Edit" in any row to update its category.</small>
+  </section>
 
   <section class="balances-grid">
     <div class="balance-box">
@@ -55,6 +93,7 @@
       <div class="table-header">
         <div>Income</div>
         <div>Date</div>
+        <div>Category</div>
         <div>Amount</div>
       </div>
       <div class="table-row">
@@ -67,6 +106,7 @@
       <div class="table-header">
         <div>Expenses</div>
         <div>Date</div>
+        <div>Category</div>
         <div>Amount</div>
       </div>
       <div class="table-row">
@@ -95,7 +135,6 @@
     </main>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/spending_limits.js') }}"></script>
 <script src="{{ url_for('static', filename='js/tips.js') }}"></script>
 
 <script>
@@ -177,8 +216,61 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         });
     }
+
+    // Navigation menu toggle
+    const hamburger = document.querySelector(".hamburger");
+    const navLinks = document.querySelector(".nav-links");
+    const navLinkAnchors = document.querySelectorAll(".nav-links a");
+
+    // Toggle sidebar
+    if (hamburger) {
+        hamburger.addEventListener("click", () => {
+            navLinks.classList.toggle("open");
+            hamburger.classList.toggle("active");
+            document.body.classList.toggle("sidebar-open");
+        });
+    }
+
+    // Close sidebar and navigate when selecting a link on mobile
+    navLinkAnchors.forEach((link) => {
+        link.addEventListener("click", (event) => {
+            if (window.matchMedia("(max-width: 768px)").matches) {
+                event.preventDefault();
+
+                const destination = link.getAttribute("href");
+                if (navLinks) {
+                    navLinks.classList.remove("open");
+                }
+                if (hamburger) {
+                    hamburger.classList.remove("active");
+                }
+                document.body.classList.remove("sidebar-open");
+
+                // Allow the close animation to begin before navigating
+                setTimeout(() => {
+                    window.location.href = destination;
+                }, 150);
+            }
+        });
+    });
+});
+
+// Close sidebar when clicking outside
+document.addEventListener("click", (e) => {
+    const navLinks = document.querySelector(".nav-links");
+    const hamburger = document.querySelector(".hamburger");
+    if (
+        navLinks.classList.contains("open") &&
+        !navLinks.contains(e.target) &&
+        !hamburger.contains(e.target)
+    ) {
+        navLinks.classList.remove("open");
+        hamburger.classList.remove("active");
+        document.body.classList.remove("sidebar-open");
+    }
 });
 </script>
+
 
 </body>
 </html>

@@ -2,12 +2,11 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Sour Gummy', Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body {
-    background-color: #004a5a; /* light gray/blue background */
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Sour Gummy','Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     display: flex;
     flex-direction: column;
     overflow-x: auto;

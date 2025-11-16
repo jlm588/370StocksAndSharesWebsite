@@ -3,7 +3,7 @@
 app/app.cpython-313.pyc
 client.cpython-313.pyc
 app/__pycache__/app.cpython-313.pyc
-
+app/instance/db.sqlite
 # Environment variables
 .env
 
