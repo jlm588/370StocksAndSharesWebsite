@@ -41,12 +41,11 @@
             <h1 class="Signup">Sign up</h1>
           </div>
 
-          <form class="login-form" id="registerForm" novalidate action="/register" method="post">
-            <div class="form-field">
-              <input type="text" id="username" name="username" placeholder=" " required autocomplete="username">
-              <label for="username">Username</label>
-            </div>
+          {% if error %}
+            <p class="error">{{ error }}</p>
+          {% endif %}
 
+          <form class="login-form" id="registerForm" novalidate action="/register" method="post">
             <div class="form-field">
               <input type="email" id="email" name="email" placeholder=" " required autocomplete="email">
               <label for="email">Email Address</label>

@@ -15,23 +15,25 @@
 
 
 <nav class="flex-nav">
-    <div class="nav-container">
-        <a href="{{ url_for('home') }}" class="logo">
-            <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
-        </a>
-        <!-- Navigation menu -->
-        <ul class="nav-links">
-            <li><a href="{{ url_for('home') }}">Home</a></li>
-            <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
-            <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
-            <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
-            <li><a href="{{ url_for('budget') }}">Budget</a></li>
-            <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
-            <li><a href="{{ url_for('login') }}">Login</a></li>
-            <li><a href="#">Contact</a></li>
-        </ul>
-    </div>
-</nav>
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="logo">
+                <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
+            </a>
+
+            <!-- Navigation menu -->
+            <ul class="nav-links">
+                <li><a href="{{ url_for('home') }}">Home</a></li>
+                <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
+                <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
+                <li><a href="{{ url_for ('portfolio') }}">Portfolio</a></li>
+                <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
+                <li><a href="{{ url_for('budget') }}">Budget</a></li>
+                <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
+                <li><a href="{{ url_for('login') }}">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
 
 
 <body>

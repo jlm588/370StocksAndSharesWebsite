@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html>
 
+
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -24,14 +26,15 @@
                 <li><a href="{{ url_for('home') }}">Home</a></li>
                 <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
                 <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
+                <li><a href="{{ url_for ('portfolio') }}">Portfolio</a></li>
                 <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
                 <li><a href="{{ url_for('budget') }}">Budget</a></li>
                 <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
                 <li><a href="{{ url_for('login') }}">Login</a></li>
-                <li><a href="#">Contact</a></li>
             </ul>
         </div>
     </nav>
+
 
 <body>
     <a href="{{ url_for('quiz') }}">

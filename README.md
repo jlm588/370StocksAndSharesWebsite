@@ -27,6 +27,8 @@ I see we've got node stuff in our project now, someone please add stuff here.
 
 ## Step 4: Run the development version of the server
 
+to enter the virtual environment from the root folder, run venv.sh with ./venv.sh
+
 from the root folder of the project, run the following command:
 
 ```bash
@@ -39,6 +41,14 @@ or for windows (untested)
 uv run --env-file .env_windows flask run
 ```
 
+
+## Running the backend tests
+
+A pytest suite is built under `tests/`. Run it from the repo root with `uv`:
+
+```bash
+uv run pytest
+```
 
 
 ## Database 

@@ -25,36 +25,31 @@
             </defs>
           </svg>
         </div>
-        <h1 class="Honk">Join InvestEd</h1>
-        <p>Create your free account and start your journey</p>
+        <h1 class="Honk">Welcome Back</h1>
+        <p>Sign in to your InvestEd account</p>
       </div>
 
       {% if error %}
         <p class="error">{{ error }}</p>
       {% endif %}
 
-      <form class="login-form" id="registerForm" novalidate action="/register" method="post">
-        <div class="form-field">
-          <input type="text" id="username" name="username" required autocomplete="username">
-          <label for="username">Username</label>
-        </div>
-
+      <form class="login-form" id="loginForm" novalidate action="/login" method="post">
         <div class="form-field">
           <input type="email" id="email" name="email" required autocomplete="email">
           <label for="email">Email Address</label>
         </div>
 
         <div class="form-field">
-          <input type="password" id="password" name="password" required autocomplete="new-password">
+          <input type="password" id="password" name="password" required autocomplete="current-password">
           <label for="password">Password</label>
         </div>
 
-        <button type="submit" class="signin-button">Create Account</button>
+        <button type="submit" class="signin-button">Sign In</button>
       </form>
 
       <div class="signup-prompt">
-        <span>Already have an account? </span>
-        <a href="/login" class="signup-link">Sign in here</a>
+        <span>Don't have an account? </span>
+        <a href="/register" class="signup-link">Register Here</a>
       </div>
     </div>
   </div>
