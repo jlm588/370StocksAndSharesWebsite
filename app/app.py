@@ -1,7 +1,3 @@
-
-from flask import Flask, render_template
-app = Flask(__name__)
-
 import os
 import random
 import uuid
@@ -30,9 +26,9 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 # Initialize Flask app
 app = Flask(__name__)
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///db.sqlite"
+app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///db.sqlite")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["SECRET_KEY"] = "supersecretkey"
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "supersecretkey")
 
 # Enable CORS for all routes
 CORS(app)
@@ -187,6 +183,131 @@ def load_user(user_id):
     return Users.query.get(int(user_id))
 
 
+# Quiz Data
+QUIZZES = {
+    1: {
+        "id": 1,
+        "title": "Stock Market Basics",
+        "difficulty": "1/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is a stock?",
+                "answers": ["A bond", "Ownership in a company", "A loan", "A savings account"],
+                "correct": 1
+            },
+            {
+                "id": 2,
+                "question": "What is a dividend?",
+                "answers": ["A tax on stocks", "A payment to shareholders", "A stock split", "A broker fee"],
+                "correct": 1
+            },
+            {
+                "id": 3,
+                "question": "What does IPO stand for?",
+                "answers": ["Initial Public Offering", "Internet Protocol Organization", "Investment Portfolio Option", "Internal Price Output"],
+                "correct": 0
+            }
+        ]
+    },
+    2: {
+        "id": 2,
+        "title": "Personal Finance Basics",
+        "difficulty": "1/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What should you do first with your money?",
+                "answers": ["Invest it all", "Budget it", "Spend it", "Hide it"],
+                "correct": 1
+            },
+            {
+                "id": 2,
+                "question": "What is an emergency fund?",
+                "answers": ["Money for vacations", "Money for urgent expenses", "Money for shopping", "Money for loans"],
+                "correct": 1
+            }
+        ]
+    },
+    3: {
+        "id": 3,
+        "title": "Basic Banking Concepts",
+        "difficulty": "1/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is interest?",
+                "answers": ["A loan fee", "Money earned on savings", "A bank penalty", "A type of stock"],
+                "correct": 1
+            },
+            {
+                "id": 2,
+                "question": "What is a credit score?",
+                "answers": ["Your bank account balance", "A measure of creditworthiness", "Your investment portfolio", "Your savings rate"],
+                "correct": 1
+            }
+        ]
+    },
+    4: {
+        "id": 4,
+        "title": "Intermediate Investing Strategies",
+        "difficulty": "3/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is diversification?",
+                "answers": ["Putting all money in one stock", "Spreading investments across different assets", "Trading frequently", "Following market trends"],
+                "correct": 1
+            },
+            {
+                "id": 2,
+                "question": "What is a bear market?",
+                "answers": ["A rising market", "A falling market", "A stable market", "A volatile market"],
+                "correct": 1
+            }
+        ]
+    },
+    5: {
+        "id": 5,
+        "title": "Middle Tier Financial Concepts",
+        "difficulty": "3/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is a derivative?",
+                "answers": ["A type of stock", "A financial contract based on underlying asset", "A savings account", "A loan product"],
+                "correct": 1
+            },
+            {
+                "id": 2,
+                "question": "What is technical analysis?",
+                "answers": ["Analyzing company fundamentals", "Analyzing price charts and patterns", "Reading news articles", "Following CEO advice"],
+                "correct": 1
+            }
+        ]
+    },
+    6: {
+        "id": 6,
+        "title": "Personal Finance Continued",
+        "difficulty": "3/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is compound interest?",
+                "answers": ["Simple addition of interest", "Interest earning interest over time", "A type of loan", "A bank fee"],
+                "correct": 1
+            },
+            {
+                "id": 2,
+                "question": "What is asset allocation?",
+                "answers": ["Selling assets", "Dividing investments among asset classes", "Buying stocks", "Trading currencies"],
+                "correct": 1
+            }
+        ]
+    }
+}
+
+
 api = Blueprint('api', __name__)
 
 # Budget API Endpoints
@@ -330,11 +451,14 @@ def create_expense():
 @api.route('/expenses/bulk', methods=['POST'])
 @login_required
 def create_expenses_bulk():
-    data = request.get_json()
+    data = request.get_json() or {}
     transactions = data.get('transactions', [])
     account_id = data.get('accountID')
     file_hash = data.get('fileHash')
     file_name = data.get('fileName')
+
+    if not isinstance(transactions, list):
+        return jsonify({"error": "transactions must be a list"}), 400
 
     # Get or create default account if no account specified
     if not account_id:
@@ -355,15 +479,27 @@ def create_expenses_bulk():
     total_amount = 0.0
 
     # --- Insert all transactions ---
-    for tx in transactions:
+    for index, tx in enumerate(transactions, start=1):
+        if not isinstance(tx, dict):
+            db.session.rollback()
+            return jsonify({"error": f"Transaction #{index} is not an object."}), 400
         expense_id = str(uuid.uuid4())
-        try:
-            date_processed = datetime.strptime(tx.get('Date', ''), '%Y-%m-%d') if tx.get('Date') else datetime.now()
-        except ValueError:
+        date_value = tx.get('Date')
+        if date_value:
+            try:
+                date_processed = datetime.strptime(date_value, '%Y-%m-%d')
+            except ValueError:
+                db.session.rollback()
+                return jsonify({"error": f"Invalid date in transaction #{index}. Use YYYY-MM-DD."}), 400
+        else:
             date_processed = datetime.now()
 
         # Parse amount and type
-        raw_amount = float(tx.get('Amount', 0))
+        try:
+            raw_amount = float(tx.get('Amount', 0))
+        except (TypeError, ValueError):
+            db.session.rollback()
+            return jsonify({"error": f"Invalid amount in transaction #{index}."}), 400
         tx_type_raw = tx.get('Type', 'expense')
         tx_type = tx_type_raw.lower() if tx_type_raw else 'expense'
 
@@ -428,7 +564,6 @@ def create_expenses_bulk():
         "exceededLimits": exceeded_limits
     }), 201
 
-
 @api.route('/expenses/<int:expense_id>', methods=['PATCH'])
 @login_required
 def update_expense(expense_id):
@@ -473,7 +608,6 @@ def update_expense(expense_id):
         }
     }), 200
 
-
 @api.route('/expenses', methods=['DELETE'])
 @login_required
 def delete_all_expenses():
@@ -504,7 +638,6 @@ def delete_all_expenses():
     return jsonify({
         'message': f'{deleted_count} expenses deleted successfully'
     }), 200
-
 
 @api.route('/expenses/summary/monthly', methods=['GET'])
 @login_required
@@ -553,7 +686,6 @@ def monthly_expense_summary():
         month_cursor = next_month
 
     return jsonify(month_labels), 200
-
 
 @api.route('/expenses/summary/categories', methods=['GET'])
 @login_required
@@ -852,7 +984,6 @@ def financial_tip():
         })
 
 app.register_blueprint(api, url_prefix='/api')
-# >>>>>>> origin/main
 
 @app.route('/')
 @app.route('/home')
@@ -867,19 +998,30 @@ def budget():
 def quiz():
     return render_template('quiz.html')
 
+@app.route('/questions/<int:quiz_id>')
+def questions(quiz_id):
+    quiz = QUIZZES.get(quiz_id)
+    if quiz:
+        return render_template('questions.html', quiz=quiz, questions=quiz['questions'])
+    else:
+        return render_template('quiz.html', error="Quiz not found")
+    
 @app.route('/portfolio')
 def portfolio():
     return render_template('portfolio.html')
-
-@app.route('/questions')
-def questions():
-    return render_template('questions.html')
 
 @app.route('/achievements')
 def achievements():
     return render_template('achievements.html')
 
-@app.route('/login')
+@app.route('/logout', methods=['GET', 'POST'])
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for('login'))
+
+# Login route
+@app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         username = request.form.get("email")
@@ -927,7 +1069,6 @@ def register():
         return redirect(url_for("home"))
 
     return render_template("register.html")
-# >>>>>>> origin/main
 
 
 @app.route('/simulation')
@@ -938,9 +1079,5 @@ def simulation():
 def transaction_history():
     return render_template('transaction_history.html')
 
-@app.route('/freestylesimulation')
-def freestylesimulation():
-    return render_template('freestylesimulation.html')
-
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, port=5001)

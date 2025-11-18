@@ -23,7 +23,7 @@ body {
 
 .achievement-card {
   background-color: #ffffff;
-  border: 5px solid #000000;
+  border: 5px solid lab(49.67% -38.94 15.79);
   border-radius: 50%;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   width: 150px;

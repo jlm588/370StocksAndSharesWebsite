@@ -2,24 +2,24 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: 'Honk', Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Poppins', Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
 }
 
 body {
-    background-color: black;
-    color:#22d3ee;    
-    line-height: 1.6;
-    overflow: auto;
+    background: #343d6d;
+    background-size: 200% 200%;
+    animation: gradientShift 10s ease infinite;
 }
 
-<<<<<<< HEAD
-body, p, button, a {
-    font-family: 'Sour Gummy','Inter', sans-serif;
-=======
 
 body, button, a {
     font-family: 'Poppins','Inter', sans-serif;
->>>>>>> origin/main
+}
+
+p {
+    font-family: 'Jost', sans-serif;
+    font-style: Normal;
+    font-weight: 600;
 }
 
 html, body {
@@ -37,19 +37,134 @@ html, body {
 .sour-gummy.uniquifier {
     font-family: "Sour Gummy", sans-serif;
     font-optical-sizing: auto;
-    font-weight: weight;
-    font-style: normal;
+    font-weight: 500;
+    font-style: Medium;
     font-variation-settings: "wdth" 100;
 }
 
+.jost.uniquifier {
+  font-family: "Jost", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 600;
+  font-style: medium;
+}
+
+.poppins-thin {
+  font-family: "Poppins", sans-serif;
+  font-weight: 100;
+  font-style: normal;
+}
+
+.poppins-extralight {
+  font-family: "Poppins", sans-serif;
+  font-weight: 200;
+  font-style: normal;
+}
+
+.poppins-light {
+  font-family: "Poppins", sans-serif;
+  font-weight: 300;
+  font-style: normal;
+}
+
+.poppins-regular {
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.poppins-medium {
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+  font-style: normal;
+}
+
+.poppins-semibold {
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-style: normal;
+}
+
+.poppins-bold {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-style: normal;
+}
+
+.poppins-extrabold {
+  font-family: "Poppins", sans-serif;
+  font-weight: 800;
+  font-style: normal;
+}
+
+.poppins-black {
+  font-family: "Poppins", sans-serif;
+  font-weight: 900;
+  font-style: normal;
+}
+
+.poppins-thin-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 100;
+  font-style: italic;
+}
+
+.poppins-extralight-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 200;
+  font-style: italic;
+}
+
+.poppins-light-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 300;
+  font-style: italic;
+}
+
+.poppins-regular-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.poppins-medium-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+  font-style: italic;
+}
+
+.poppins-semibold-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 600;
+  font-style: italic;
+}
+
+.poppins-bold-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.poppins-extrabold-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 800;
+  font-style: italic;
+}
+
+.poppins-black-italic {
+  font-family: "Poppins", sans-serif;
+  font-weight: 900;
+  font-style: italic;
+}
+
+
 /* Navbar */
 nav.flex-nav {
-    background-color: #60a5fa;
+    background-color: #1d2141;
     position: sticky;
     top: 0;
     z-index: 1200;
     box-shadow: 10px 10px 10px rgba(0, 0, 0, 0.08);
-    padding: 10px 0;
 }
 
 nav.flex-nav .nav-container {
@@ -62,7 +177,7 @@ nav.flex-nav .nav-container {
 }
 
 nav.flex-nav .logo img {
-    height: 130px;
+    height: 100px;
     width: auto;
     display: block;
 }
@@ -80,15 +195,6 @@ nav.flex-nav .nav-links {
 nav.flex-nav .nav-links li a {
     color: wheat;
     text-decoration: none;
-<<<<<<< HEAD
-    padding: 12px 22px;
-    display: block;
-    transition: all 0.3s ease;
-    border-radius: 12px;
-    font-weight: 600;
-    font-size: 22px;
-    background: rgba(0, 0, 0, 0.25);
-=======
     padding: 6px 16px;
     display: flex;
     justify-content: center;
@@ -100,7 +206,6 @@ nav.flex-nav .nav-links li a {
     font-weight: bold;
     font-size: 14px;
     background: #1d2141;
->>>>>>> origin/main
     box-shadow: 4px 4px 8px rgba(0,0,0,0.3);
     backdrop-filter: blur(4px);
     border: 2px solid wheat;
@@ -141,14 +246,12 @@ nav.flex-nav .nav-links li a:active {
     }
 }
 
-/* Main slider */
 main {
     height: 100vh;
     overflow-y: scroll;
     scroll-snap-type: y mandatory;
 }
 
-/* Zigzag Section */
 section.zigzag {
     display: flex;
     flex-wrap: wrap;
@@ -157,7 +260,8 @@ section.zigzag {
     height: 100vh;
     scroll-snap-align: start;
     padding: 80px 20px;
-    background: linear-gradient(135deg, #60a5fa, #f87171, #fbbf24);
+    background: linear-gradient(135deg, #1d2141 0%, #2d3460 100%);
+
     background-size: 200% 200%;
     border-radius: 12px;
     overflow: hidden;
@@ -168,6 +272,7 @@ section.zigzag {
                 box-shadow 0.3s ease, transform 0.3s ease, 
                 background-position 2s ease;
 }
+
 section.zigzag:hover {
     transform: translateY(-5px);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
@@ -183,6 +288,7 @@ section.zigzag .image {
     padding: 40px;
 }
 section.zigzag .text h2 {
+    font-family: "Honk";
     margin-bottom: 20px;
     color: #2c3e50;
     font-size: 3rem;
@@ -195,14 +301,22 @@ section.zigzag .text h2::after {
     bottom: -10px;
     width: 50px;
     height: 4px;
-    background: #ffcc00;
+    background: #fbbf24;
     border-radius: 2px;
 }
 section.zigzag .text p {
     line-height: 1.2;
-    color: black;
+    color: #fbbf24;
+    font-weight: 600;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    /*background-color: #10b981; */
+    border-radius: 10px;
     font-size: 2rem;
+    padding: 20px;
     margin-bottom: 25px;
+    font-family:"Poppins",Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+    text-shadow: 22px 15px 10px rgba(0, 0, 0, 0.7);
+
 }
 section.zigzag .text .btn {
     display: inline-block;
@@ -222,8 +336,8 @@ section.zigzag .text .btn:hover {
 section.zigzag .image img {
     width: 100%;
     height: auto;
-    border-radius: 8px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    border-radius: 25px;
+
     transition: transform 0.3s ease;
 }
 section.zigzag .image img:hover {
@@ -246,7 +360,6 @@ section.zigzag:nth-child(even) {
     }
 }
 
-/* Footer */
 footer {
     background-color: #2c3e50;
     color: white;
@@ -258,7 +371,6 @@ footer p {
     opacity: 0.8;
 }
 
-/* Import button container and button */
 .import-container {
     display: flex;
     justify-content: flex-end;
@@ -266,7 +378,7 @@ footer p {
     margin: 20px 0;
 }
 #import-button {
-    background-color: #22d3ee;
+    background-color: #ffaa00;
     color: black;
     border: none;
     padding: 12px 20px;
@@ -281,7 +393,6 @@ footer p {
     transform: translateY(-2px);
 }
 
-/* Modal styling */
 .modal {
     display: none;
     position: fixed;
@@ -295,7 +406,7 @@ footer p {
 }
 .modal-content {
     background-color: black;
-    color: #22d3ee;
+    color: #fbbf24;
     margin: 10% auto;
     padding: 20px;
     border-radius: 16px;
@@ -350,9 +461,9 @@ footer p {
     transform: translateY(-1px);
 }
 
-/* Gradient background for budget tracker page */
-body.budget-page {
-    background: linear-gradient(135deg, #60a5fa, #f87171, #fbbf24);
+body.budget {
+    background: linear-gradient(135deg, #f8717176, #60a5fa, #fbbe247e);
+
     background-size: 200% 200%;
     animation: gradientShift 10s ease infinite;
 }
@@ -362,10 +473,10 @@ body.budget-page {
     100% { background-position: 0% 50%; }
 }
 
-/* Dashboard grid */
 .dashboard-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: auto auto auto;
     gap: 20px;
     padding: 20px;
     max-width: 1200px;
@@ -373,18 +484,16 @@ body.budget-page {
     flex-grow: 1;
 }
 
-/* Dashboard sections (shared for Accounts, Expenses, Comparison) */
 .dashboard-section {
-    background: linear-gradient(135deg, #fbbe247e, #f8717176, #60a5fa);
     padding: 20px;
     border-radius: 12px;
-    box-shadow: 0 2px 16px rgba(0,0,0,0.1);
+    background: rgba(0, 0, 0, 0.25);
+    box-shadow: 4px 4px 8px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(4px); 
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
 }
-<<<<<<< HEAD
-=======
 
 /* Top row: Accounts and Expenses */
 .dashboard-section.accounts-section {
@@ -647,12 +756,11 @@ body.budget-page {
     transition: background 0.3s;
 }
 
->>>>>>> origin/main
 .dashboard-section h2 {
     text-align: center;
     margin-bottom: 15px;
     font-size: 22px;
-    color: #22d3ee;
+    color: #ffaa00;
 }
 
 /* Accounts container & boxes */
@@ -662,24 +770,22 @@ body.budget-page {
     gap: 20px;
 }
 .account-box {
-    background-color: white;
-    color: black;
+    background-color: transparent;
     padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
     display: flex;
     flex-direction: column;
     gap: 10px;
+    color: #10B981;
+        border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
 }
 
-/* Expenses container & cards */
 .expenses-container {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 20px;
 }
 .expense-card {
-    background-color: white;
     color: black;
     padding: 20px;
     border-radius: 12px;
@@ -687,13 +793,18 @@ body.budget-page {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    color: rgb(207, 62, 62);
 }
 
 /* Month-to-Month Comparison */
 .comparison-container {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-rows: repeat( minmax(500px, 1fr));
     gap: 20px;
+
+}
+    .comparison-section {
+    grid-column: 1 / -1;
 }
 .month-card {
     background-color: #111;
@@ -702,36 +813,28 @@ body.budget-page {
     border-radius: 12px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.6);
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 10px;
 }
 
 /* Chart container */
 .chart-container {
     position: relative;
-<<<<<<< HEAD
-    height: 250px;
-    width: 100%;
-=======
     width: 100%;
     min-height: 320px;
     padding: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
->>>>>>> origin/main
 }
 
 .chartjs-render-monitor,
 .chart-container canvas {
-<<<<<<< HEAD
-    color: black !important;
-=======
     color: white;
     width: 100% !important;
     height: 100% !important;
->>>>>>> origin/main
 }
+
 
 /* Responsive adjustments */
 @media (max-width: 768px) {
@@ -739,13 +842,10 @@ body.budget-page {
         grid-template-columns: 1fr;
     }
     .accounts-container,
-    .expenses-container,
-    .comparison-container {
+    .expenses-container {
         grid-template-columns: 1fr;
     }
 }
-<<<<<<< HEAD
-=======
 
 .budget-dashboard {
   display: flex;
@@ -1015,6 +1115,7 @@ body.budget-page {
     border: 1px solid #e74c3c;
 }
 
+/*portfolio styles*/
 .portfolio-logo  {
     display: flex;
     justify-content: center;
@@ -1033,23 +1134,45 @@ body.budget-page {
     object-fit: contain;
 }
 
+#watchlist-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px; /* space between items */
+  margin-top: 10px;
+}
+
 .watchlist-item {
-    background-color: #e3e3e3; /* solid light gray */
-    border-radius: 6px;
-    padding: 10px 14px;
-    margin: 8px 0;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  display: flex;
+  justify-content: space-between; /* symbol left, button right */
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background-color: #f9f9f9;
+  transition: background 0.2s;
+}
+
+.watchlist-item:hover {
+  background-color: #f1f1f1;
+}
+
+.watchlist-item span {
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .watchlist-item button {
-            background-color: #f44336;
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            cursor: pointer;
-        }
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.watchlist-item button:hover {
+  background-color: #c0392b;
+}
 
 /* this is for spending limits testing */
 
@@ -1379,6 +1502,7 @@ body.budget-page {
         width: 100%;
         box-sizing: border-box;
 }
+
 @media (max-width: 768px) {
 
     /* Show hamburger only on mobile */
@@ -1529,4 +1653,3 @@ body.budget-page {
         padding-right: 40px;
     }
 }
->>>>>>> origin/main

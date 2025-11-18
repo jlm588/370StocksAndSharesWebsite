@@ -138,38 +138,127 @@
 <script src="{{ url_for('static', filename='js/tips.js') }}"></script>
 
 <script>
-const hamburger = document.querySelector(".hamburger");
-const navLinks = document.querySelector(".nav-links");
-const navLinkAnchors = document.querySelectorAll(".nav-links a");
+// Load transactions from database
+function loadTransactions() {
+    const incomeTable = document.querySelector(".income-table");
+    const expensesTable = document.querySelector(".expenses-table");
 
-// Toggle sidebar
-hamburger.addEventListener("click", () => {
-    navLinks.classList.toggle("open");
-    hamburger.classList.toggle("active");
-    document.body.classList.toggle("sidebar-open");
-});
+    // Clear existing rows (except header)
+    incomeTable.querySelectorAll(".table-row").forEach(row => {
+        if (!row.querySelector(".input-box")) row.remove();
+    });
+    expensesTable.querySelectorAll(".table-row").forEach(row => {
+        if (!row.querySelector(".input-box")) row.remove();
+    });
 
-// Close sidebar and navigate when selecting a link on mobile
-navLinkAnchors.forEach((link) => {
-    link.addEventListener("click", (event) => {
-        if (window.matchMedia("(max-width: 768px)").matches) {
-            event.preventDefault();
+    // Fetch transactions from database
+    fetch('/api/expenses')
+        .then(response => response.json())
+        .then(expenses => {
+            console.log('Loaded expenses:', expenses);
+            expenses.forEach(expense => {
+                // Determine if income (positive amount) or expense (negative amount)
+                const isIncome = expense.amount >= 0;
+                const targetTable = isIncome ? incomeTable : expensesTable;
+                console.log(`Transaction: ${expense.description}, Amount: ${expense.amount}, IsIncome: ${isIncome}`);
 
-            const destination = link.getAttribute("href");
-            navLinks.classList.remove("open");
-            hamburger.classList.remove("active");
-            document.body.classList.remove("sidebar-open");
+                const row = document.createElement("div");
+                row.classList.add("table-row");
 
-            // Allow the close animation to begin before navigating
-            setTimeout(() => {
-                window.location.href = destination;
-            }, 150);
-        }
+                const nameDiv = document.createElement("div");
+                nameDiv.textContent = expense.description || "Unnamed";
+                
+                const dateDiv = document.createElement("div");
+                if (expense.dateProcessed) {
+                    const date = new Date(expense.dateProcessed);
+                    dateDiv.textContent = date.toLocaleDateString();
+                } else {
+                    dateDiv.textContent = "";
+                }
+                
+                const amountDiv = document.createElement("div");
+                amountDiv.textContent = `$${Math.abs(expense.amount).toFixed(2)}`;
+
+                row.appendChild(nameDiv);
+                row.appendChild(dateDiv);
+                row.appendChild(amountDiv);
+
+                targetTable.appendChild(row);
+            });
+        })
+        .catch(error => {
+            console.error('Error loading transactions:', error);
+            alert('Failed to load transactions. Please make sure you are logged in.');
+        });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    loadTransactions();
+
+    // Clear transactions button handler
+    const clearTransactionsButton = document.getElementById("clear-transactions");
+    if (clearTransactionsButton) {
+        clearTransactionsButton.addEventListener("click", () => {
+            if (confirm("Are you sure you want to delete all transactions? This action cannot be undone.")) {
+                fetch('/api/expenses', {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Transactions cleared:', data);
+                    // Reload transactions (will be empty now)
+                    loadTransactions();
+                })
+                .catch(error => {
+                    console.error('Error clearing transactions:', error);
+                    alert('Failed to clear transactions. Please make sure you are logged in.');
+                });
+            }
+        });
+    }
+
+    // Navigation menu toggle
+    const hamburger = document.querySelector(".hamburger");
+    const navLinks = document.querySelector(".nav-links");
+    const navLinkAnchors = document.querySelectorAll(".nav-links a");
+
+    // Toggle sidebar
+    if (hamburger) {
+        hamburger.addEventListener("click", () => {
+            navLinks.classList.toggle("open");
+            hamburger.classList.toggle("active");
+            document.body.classList.toggle("sidebar-open");
+        });
+    }
+
+    // Close sidebar and navigate when selecting a link on mobile
+    navLinkAnchors.forEach((link) => {
+        link.addEventListener("click", (event) => {
+            if (window.matchMedia("(max-width: 768px)").matches) {
+                event.preventDefault();
+
+                const destination = link.getAttribute("href");
+                if (navLinks) {
+                    navLinks.classList.remove("open");
+                }
+                if (hamburger) {
+                    hamburger.classList.remove("active");
+                }
+                document.body.classList.remove("sidebar-open");
+
+                // Allow the close animation to begin before navigating
+                setTimeout(() => {
+                    window.location.href = destination;
+                }, 150);
+            }
+        });
     });
 });
 
 // Close sidebar when clicking outside
 document.addEventListener("click", (e) => {
+    const navLinks = document.querySelector(".nav-links");
+    const hamburger = document.querySelector(".hamburger");
     if (
         navLinks.classList.contains("open") &&
         !navLinks.contains(e.target) &&
