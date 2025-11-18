@@ -36,12 +36,32 @@
 <body>
 
 
+    <!-- Simulation controls -->
+    <div id="chart-container" style="padding: 1rem;">
+        <button id="start-sim" class="btn">Start Simulation</button>
+        <div id="chart-root" style="margin-top:1rem;"></div>
+    </div>
+
     <script type="module">
-
-    import define from "/static/js/indexchart.js";
-    import {Runtime, Library, Inspector} from "/static/js/runtime.js";
-
-    const runtime = new Runtime();
-    const main = runtime.module(define, Inspector.into(document.body));
-
+    // Defer importing the modules until the user clicks the Start button.
+    const startBtn = document.getElementById('start-sim');
+    startBtn.addEventListener('click', async () => {
+        startBtn.disabled = true;
+        startBtn.textContent = 'Starting...';
+        try {
+            const defineModule = await import('/static/js/indexchart.js');
+            const runtimeModule = await import('/static/js/runtime.js');
+            const define = defineModule.default || defineModule;
+            const { Runtime, Inspector } = runtimeModule;
+            const runtime = new Runtime();
+            const mount = document.getElementById('chart-root') || document.body;
+            runtime.module(define, Inspector.into(mount));
+            startBtn.textContent = 'Running';
+        } catch (err) {
+            console.error('Failed to start simulation module:', err);
+            startBtn.disabled = false;
+            startBtn.textContent = 'Start Simulation';
+            alert('Failed to start simulation (see console)');
+        }
+    });
     </script>

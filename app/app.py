@@ -1,7 +1,7 @@
-<<<<<<< HEAD
+
 from flask import Flask, render_template
 app = Flask(__name__)
-=======
+
 import os
 import random
 import uuid
@@ -852,7 +852,7 @@ def financial_tip():
         })
 
 app.register_blueprint(api, url_prefix='/api')
->>>>>>> origin/main
+# >>>>>>> origin/main
 
 @app.route('/')
 @app.route('/home')
@@ -927,7 +927,7 @@ def register():
         return redirect(url_for("home"))
 
     return render_template("register.html")
->>>>>>> origin/main
+# >>>>>>> origin/main
 
 
 @app.route('/simulation')
