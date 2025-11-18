@@ -983,6 +983,54 @@ def financial_tip():
             "note": f"Fallback tip used because Gemini API failed: {str(e)}"
         })
 
+@api.route('/stock_tip/<string:symbol>')
+def stock_tip(symbol):
+    gemini_api_key = os.getenv("GEMINI_API_KEY") or "AIzaSyAPwQkYqvhggwdy6GJkaGsSjaHEBpmDTgg"
+    if not gemini_api_key:
+        return jsonify({
+            "error": "Gemini API key not found",
+            "tip": "Don't force a trade for fear of missing out. There will always be another",
+            "category": "Price Movement"
+        })
+    genai.configure(api_key=gemini_api_key)
+    
+    categories = ["Price Movement","Volatility","Market Cap",
+            "P/E Ratio","Dividend Yield","52-Week Range",
+            "Trading Volume","EPS","Analyst Rating",
+            "Revenue Growth"]
+    category = random.choice(categories)
+    prompt = (
+        f"Give me a short stock tip about the stock {symbol} in the context of {category}, that a beginner investor would understand."
+        f"About a paragraph long (4-5 sentences), and end with whether it is a buy or sell based on its performance in {category}."
+    )
+
+    try:
+        model = genai.GenerativeModel("gemini-2.5-flash-lite")
+        response = model.generate_content(prompt)
+        tip = response.text.strip() if response and response.text else None
+
+        if not tip:
+            raise ValueError("No content returned from Gemini.")
+
+        return jsonify({"tip": tip, "category": category})
+
+    except Exception as e:
+        fallback_tips = [
+        "A rising stock price doesn't always mean strong fundamentals—look for steady movement over sudden spikes.",
+        "Short-term price dips can be normal market noise; focus on long-term trends rather than daily swings.",
+        "Consistent upward price movement with strong volume often signals healthy investor confidence.",
+        "Avoid chasing a stock just because it's skyrocketing—rapid jumps can be followed by just-as-rapid corrections.",
+        "A stock that moves sideways for a while can be building strength before a potential breakout."
+        ]
+        
+        return jsonify({
+            "tip": random.choice(fallback_tips),
+            "category": "Financial Basics",
+            "note": f"Fallback tip used because Gemini API failed: {str(e)}"
+        })
+
+
+
 app.register_blueprint(api, url_prefix='/api')
 
 @app.route('/')

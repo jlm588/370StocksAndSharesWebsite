@@ -2,7 +2,7 @@
 <html>
 <head>
   <title>Polygon Stock Chart</title>
-  <script src="https://cdn.canvasjs.com/canvasjs.stock.min.js"></script>
+
 </head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -38,9 +38,11 @@
 <body>
   <div id="chartContainer" style="height: 600px; width: 100%;"></div>
 
-  <script type="text/javascript">
+    <script src="https://cdn.canvasjs.com/canvasjs.stock.min.js"></script>
+
+  <script>
   window.onload = function () {
-    var dataPoints1 = [], dataPoints2 = [], dataPoints3 = [];
+    var dataPoints1 = [1], dataPoints2 = [2], dataPoints3 = [3];
 
     var stockChart = new CanvasJS.StockChart("chartContainer", {
       exportEnabled: true,
@@ -121,7 +123,7 @@
   </script>
 </body>
 </html>
-        **/
+        
 
 
     <section class="#">

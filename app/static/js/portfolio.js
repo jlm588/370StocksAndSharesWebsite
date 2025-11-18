@@ -62,7 +62,7 @@ async function graphPlotData(symbol, start, end) {
 
     const layout = {
       title: `${symbol} Candlestick + SMA (20, 50, 200)`,
-      xaxis: { title: "Date", rangeslider: { visible: false } },
+      xaxis: { title: "Date", rangeslider: { visible: true } },
       yaxis: { title: "Price (USD)" },
       plot_bgcolor: "#f8f9fa",
       paper_bgcolor: "#f8f9fa",
@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", function() {
     let currentTip = null;
 
     // Function to display a tip
-    function displayTip(tip) {
+function displayTip(tip) {
         if (tip) {
             const cat = getCategoryInfo(tip.category);
             // Show word and emoji together
@@ -111,52 +111,92 @@ document.addEventListener("DOMContentLoaded", function() {
             tipDisplay.textContent = tip.tip;
             // store both original category and enriched info
             currentTip = Object.assign({}, tip, { displayCategory: cat });
+    }
+}
+
+    // Function to get info (label, emoji, color) based on stock performance metric
+function getCategoryInfo(category) {
+    const info = {
+        
+        "Price Movement": { 
+            word: "Price Movement", 
+            emoji: "📈", 
+            color: "#4CAF50" 
+        },
+        "Volatility": { 
+            word: "Volatility", 
+            emoji: "🌪️", 
+            color: "#FF9800" 
+        },
+        "Market Cap": { 
+            word: "Market Cap", 
+            emoji: "🏦", 
+            color: "#2196F3" 
+        },
+        "P/E Ratio": { 
+            word: "P/E Ratio", 
+            emoji: "📊", 
+            color: "#9C27B0" 
+        },
+        "Dividend Yield": { 
+            word: "Dividend Yield", 
+            emoji: "💸", 
+            color: "#00BCD4" 
+        },
+        "52-Week Range": { 
+            word: "52-Week Range", 
+            emoji: "🗓️", 
+            color: "#F44336" 
+        },
+        "Trading Volume": { 
+            word: "Trading Volume", 
+            emoji: "📦", 
+            color: "#795548" 
+        },
+        "EPS": { 
+            word: "Earnings Per Share", 
+            emoji: "💵", 
+            color: "#607D8B" 
+        },
+        "Analyst Rating": { 
+            word: "Analyst Rating", 
+            emoji: "⭐", 
+            color: "#E91E63" 
+        },
+        "Revenue Growth": { 
+            word: "Revenue Growth", 
+            emoji: "📚", 
+            color: "#FF5722"
         }
-    }
+    };
+                                            // Default info if category not found
+    return info[category] || { word: category || "Price Movement ", emoji: "📈", color: "#4CAF50" };
+}
 
-    // Function to get info (word, emoji, color) based on category
-    function getCategoryInfo(category) {
-        const info = {
-            "Budgeting": { word: "Budgeting", emoji: "🧾", color: "#4CAF50" },
-            "Saving": { word: "Saving", emoji: "💰", color: "#2196F3" },
-            "Investing": { word: "Investing", emoji: "📈", color: "#FF9800" },
-            "Emergency Funds": { word: "Emergency Funds", emoji: "🚨", color: "#F44336" },
-            "Debt Management": { word: "Debt Management", emoji: "🪙", color: "#9C27B0" },
-            "Retirement Planning": { word: "Retirement Planning", emoji: "🏖️", color: "#00BCD4" },
-            "Credit Management": { word: "Credit Management", emoji: "💳", color: "#795548" },
-            "Tax Planning": { word: "Tax Planning", emoji: "🧾", color: "#607D8B" },
-            "Financial Goals": { word: "Financial Goals", emoji: "🎯", color: "#E91E63" },
-            "Financial Basics": { word: "Financial Basics", emoji: "📚", color: "#FF5722" }
-        };
-
-        // Default info if category not found
-        return info[category] || { word: category || "Financial Basics", emoji: "📚", color: "#607D8B" };
-    }
-
-    // Function to fetch tip from Flask API
-    async function fetchTipFromAPI() {
-        try {
-            const response = await fetch('/api/financial_tip');
-            const data = await response.json();
+// Function to fetch tip from Flask API
+async function fetchTipFromAPI(symbol) {
+    try {
+        const response = await fetch(`/api/stock_tip/${symbol}`);
+        const data = await response.json();
             
-            if (response.ok) {
-                return {
-                    category: data.category,
-                    tip: data.tip
-                };
-            } else {
-                // API returned an error but with fallback tip
-                return {
-                    category: data.category || "Financial Basics",
-                    tip: data.tip || "Track your expenses weekly to spot unnecessary spending."
-                };
-            }
-        } catch (error) {
-            console.error('Error fetching tip:', error);
-            // Return fallback tip if API call fails completely
+        if (response.ok) {
             return {
-                category: "Financial Basics",
-                tip: "Track your expenses weekly to spot unnecessary spending."
+                category: data.category,
+                tip: data.tip
+            };
+        } else {
+            // API returned an error but with fallback tip
+            return {
+                category: data.category || "Price Movement",
+                tip: data.tip || "Don't force a trade for fear of missing out. There will always be another"
+            };
+        }
+    } catch (error) {
+        console.error('Error fetching tip:', error);
+        // Return fallback tip if API call fails completely
+        return {
+                category: "Price Movement",
+                tip: "Don't force a trade for fear of missing out. There will always be another"
             };
         }
     }
@@ -188,7 +228,7 @@ document.addEventListener("DOMContentLoaded", function() {
         const symbol = window.currentSymbol || "AAPL";
 
         try {
-            const response = await fetch(`/portfolio_tip?symbol=${symbol}`);
+            const response = await fetch(`/api/stock_tip/${symbol}`);
             const data = await response.json();
 
             displayTip(data);
@@ -265,13 +305,52 @@ document.addEventListener("DOMContentLoaded", function() {
             showError("Failed to load initial tip.");
             // Show a fallback tip even if API fails
             displayTip({
-                category: "Financial Basics",
-                tip: "Track your expenses weekly to spot unnecessary spending."
+                category: "Price Movement",
+                tip: "Don't force a trade for fear of missing out. There will always be another"
             });
             hideLoading();
         }
     }
+async function watchlist() {
+    const container = document.getElementById("watchlist-container");
+    const form = document.getElementById("add-form");
 
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const symbol = document.getElementById("symbol").value.trim().toUpperCase();
+      if (!symbol) return;
+
+      if ([...container.querySelectorAll(".watchlist-item span")].some(el => el.textContent === symbol)) {
+        alert(`${symbol} already in your watchlist`);
+        form.reset();
+        return;
+      }
+
+      const newItem = document.createElement("div");
+      newItem.classList.add("watchlist-item");
+
+      const text = document.createElement("span");
+      text.textContent = symbol;
+
+      text.addEventListener("click", async () => {
+        const start = "2025-01-01";
+        const end = new Date().toISOString().split("T")[0];
+        await graphPlotData(symbol, start, end);
+        window.currentSymbol = symbol;
+      });
+
+      const removeBtn = document.createElement("button");
+      removeBtn.textContent = "Remove";
+      removeBtn.addEventListener("click", () => newItem.remove());
+
+      newItem.appendChild(text);
+      newItem.appendChild(removeBtn);
+      container.appendChild(newItem);
+      form.reset();
+    });
+}
     // Load initial tip
-    loadInitialTip();
+    loadInitialTip(); 
+    watchlist();
+
 });

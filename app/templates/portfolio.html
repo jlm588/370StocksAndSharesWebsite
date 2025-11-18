@@ -76,44 +76,6 @@
   <script src="{{ url_for('static', filename='js/portfolio.js') }}"></script>
 
   <!-- Inline script for watchlist behavior -->
-  <script>
-    const container = document.getElementById("watchlist-container");
-    const form = document.getElementById("add-form");
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const symbol = document.getElementById("symbol").value.trim().toUpperCase();
-      if (!symbol) return;
-
-      if ([...container.querySelectorAll(".watchlist-item span")].some(el => el.textContent === symbol)) {
-        alert(`${symbol} already in your watchlist`);
-        form.reset();
-        return;
-      }
-
-      const newItem = document.createElement("div");
-      newItem.classList.add("watchlist-item");
-
-      const text = document.createElement("span");
-      text.textContent = symbol;
-
-      text.addEventListener("click", async () => {
-        const start = "2025-01-01";
-        const end = new Date().toISOString().split("T")[0];
-        await graphPlotData(symbol, start, end);
-        window.currentSymbol = symbol;
-      });
-
-      const removeBtn = document.createElement("button");
-      removeBtn.textContent = "Remove";
-      removeBtn.addEventListener("click", () => newItem.remove());
-
-      newItem.appendChild(text);
-      newItem.appendChild(removeBtn);
-      container.appendChild(newItem);
-      form.reset();
-    });
-  </script>
 
   <footer>
     <p>2025 InvestEd. All rights reserved.</p>
