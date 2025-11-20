@@ -1002,6 +1002,7 @@ def stock_tip(symbol):
     prompt = (
         f"Give me a short stock tip about the stock {symbol} in the context of {category}, that a beginner investor would understand."
         f"About a paragraph long (4-5 sentences), and end with whether it is a buy or sell based on its performance in {category}."
+        f"If relevant, use SMA20 SMA50 and SMA200 technical indicators in your analysis."
     )
 
     try:
@@ -1055,6 +1056,7 @@ def questions(quiz_id):
         return render_template('quiz.html', error="Quiz not found")
     
 @app.route('/portfolio')
+@login_required
 def portfolio():
     return render_template('portfolio.html')
 
