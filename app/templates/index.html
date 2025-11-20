@@ -39,7 +39,7 @@
             <div class="text">
                 <h2>Test Your Financial Knowledge</h2>
                 <p>Take our interactive quiz to see how much you know about financial literacy and stock investing. Learn the basics while challenging yourself!</p>
-                <a href="quiz.html" class="btn">Take the Quiz</a>
+                <a href="{{ url_for('quiz') }}" class="btn">Take the Quiz</a>
             </div>
             <div class="image">
                 <img src="{{ url_for('static', filename='assets/quiz.jpg') }}" alt="Financial Quiz">
