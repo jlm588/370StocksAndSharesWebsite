@@ -240,7 +240,6 @@ async function fetchTipFromAPI(symbol) {
     });
 }
 
-
     // Event listener for Copy Tip button
     if (copyTipBtn) {
         copyTipBtn.addEventListener("click", function() {
@@ -333,7 +332,7 @@ async function watchlist() {
       text.textContent = symbol;
 
       text.addEventListener("click", async () => {
-        const start = "2025-01-01";
+        const start = "2000-01-01";
         const end = new Date().toISOString().split("T")[0];
         await graphPlotData(symbol, start, end);
         window.currentSymbol = symbol;
@@ -354,3 +353,6 @@ async function watchlist() {
     watchlist();
 
 });
+
+
+// graphPlotData("AAPL", start, end)

@@ -1003,6 +1003,10 @@ def stock_tip(symbol):
         f"Give me a short stock tip about the stock {symbol} in the context of {category}, that a beginner investor would understand."
         f"About a paragraph long (4-5 sentences), and end with whether it is a buy or sell based on its performance in {category}."
         f"If relevant, use SMA20 SMA50 and SMA200 technical indicators in your analysis."
+        f"Do not explain the terminology used first, explain the analysis using the category chose, and how it affects the stock price, and then explain the term."
+        f"Do not mention any disclaimers about not being a financial advisor. If you feel uncomfortable, mention general stock market advice instead."
+        f"Make it concise and easy to understand."
+        f""
     )
 
     try:

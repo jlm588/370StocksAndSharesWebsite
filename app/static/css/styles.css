@@ -1143,10 +1143,10 @@ body.budget {
 
 .watchlist-item {
   display: flex;
-  justify-content: space-between; /* symbol left, button right */
-  align-items: center;
+  justify-content: flex-start; /* symbol left, button right */
+  align-items: left;
   padding: 8px 12px;
-  border: 1px solid #ddd;
+  border: 1px solid #8a0f0f;
   border-radius: 6px;
   background-color: #f9f9f9;
   transition: background 0.2s;
@@ -1161,9 +1161,9 @@ body.budget {
   cursor: pointer;
 }
 
-.watchlist-item button {
+.watchlist-item button { /* Remove Button Text wtf */
   background-color: #e74c3c;
-  color: white;
+  color: rgb(255, 255, 255);
   border: none;
   border-radius: 4px;
   padding: 4px 8px;
@@ -1172,6 +1172,19 @@ body.budget {
 
 .watchlist-item button:hover {
   background-color: #c0392b;
+}
+
+.watchlist-title {
+    font-family: "Honk", system-ui;
+    font-size: 2.8rem;
+    font-weight: 1200;
+    text-align: center;
+    color: #333;
+
+    /* Gradient fill */
+    background: linear-gradient(45deg, #ff6b6b, #f8c210, #4ecdc4, #5d5dfc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 /* this is for spending limits testing */
