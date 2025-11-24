@@ -14,7 +14,7 @@ window.stockCache = {};
 async function fetchStockData(symbol) {
   const start = "2000-01-01";
   const end = new Date().toISOString().split("T")[0];
-
+    
   try {
     const url =
       `https://api.polygon.io/v2/aggs/ticker/${symbol}/range/1/day/` +
@@ -371,28 +371,65 @@ async function watchlist() {
     window.currentSymbol = symbol;
     window.stockCache[symbol] = data;
       const newItem = document.createElement("div");
-      newItem.classList.add("watchlist-item");
+      // Dynamically Set colour of stock symbol based on close price
+      const lastClose = data[data.length - 1].c;
+      const prevClose = data[data.length - 2].c; // previous day
+    if (lastClose > prevClose) {
+        newItem.style.backgroundColor = "#438a43ff"; // light green
+    } else if (lastClose < prevClose) {
+        newItem.style.backgroundColor = "#8a4343ff"; // light red
+    } else {
+        newItem.style.backgroundColor = "#f0f0f0"; // neutral/light gray
+    }
 
-      const symbol_button = document.createElement("span");
-      
-      symbol_button.textContent = symbol;
-      // Create all the informations here!
-
-      symbol_button.addEventListener("click", async () => {
+    newItem.classList.add("watchlist-item");
+    newItem.addEventListener("click", async () => {
         const stockData = window.stockCache[symbol];
-        graphPlotData(stockData);         // graph uses cached data
+        graphPlotData(stockData); // assumes graphPlotData takes (symbol, aggs)
         window.currentSymbol = symbol;
-      });
+    });
+    // --- Symbol ---
+    const symbolSpan = document.createElement("span");
+    symbolSpan.textContent = symbol;
+    symbolSpan.classList.add("symbol");
 
-      const removeBtn = document.createElement("button");
-      removeBtn.textContent = "Remove";
-      removeBtn.addEventListener("click", () => newItem.remove());
+    // Clicking the symbol plots its graph using cached data
+    symbolSpan.addEventListener("click", async () => {
+        const stockData = window.stockCache[symbol];
+        graphPlotData(stockData); // assumes graphPlotData takes (symbol, aggs)
+        window.currentSymbol = symbol;
+    });
 
-      newItem.appendChild(symbol_button);
-      // Append all the informations here!
-      newItem.appendChild(removeBtn);
-      container.appendChild(newItem);
-      form.reset();
+    // --- Open price ---
+    const openSpan = document.createElement("span");
+    openSpan.textContent = `Open: ${data[data.length - 1].o}`;
+    openSpan.classList.add("stock-info");
+
+    // --- Close price ---
+    const closeSpan = document.createElement("span");
+    closeSpan.textContent = `Close: ${data[data.length - 1].c}`;
+    closeSpan.classList.add("stock-info");
+
+    // -- Low price --
+    const lowSpan = document.createElement("span");
+    lowSpan.textContent = `Low: ${data[data.length - 1].l}`;
+    lowSpan.classList.add("stock-info");
+
+    // --- Remove button ---
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "Remove";
+    removeBtn.addEventListener("click", () => newItem.remove());
+
+    // --- Append everything inline ---
+    newItem.appendChild(symbolSpan);
+    newItem.appendChild(openSpan);
+    newItem.appendChild(closeSpan);
+    newItem.appendChild(removeBtn);
+
+    // --- Add to container ---
+    container.appendChild(newItem);
+    form.reset();
+
     });
 }
     // Load initial tip
