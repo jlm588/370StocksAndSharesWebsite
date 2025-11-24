@@ -17,6 +17,15 @@
     object-fit: contain;
 }
 
+#add-form {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-top: 20px;
+    width: 100%;
+
+}
+
 #watchlist-container {
   display: flex;
   flex-direction: column;
@@ -67,8 +76,9 @@
   cursor: pointer;
 }
 
-#submit-button button {
-    width: 100%;
+.submit-button {
+    width: 10%;
+    height: 5px;
     background: linear-gradient(to bottom, #fbbf24, #4202969c);
     color: #ffffff;
     border: solid;
@@ -77,14 +87,12 @@
     padding: 16px 24px;
     cursor: pointer;
     font-family: inherit;
-    font-size: 16px;
+    font-size: 10px;
     font-weight: 600;
     position: relative;
-    margin-bottom: 32px;
     transition: all 0.3s 
     ease;
     overflow: hidden;
-    min-height: 52px;
     display: flex;
     align-items: center;
     justify-content: center;
