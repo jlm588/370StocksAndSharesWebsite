@@ -20,7 +20,7 @@
 #watchlist-container {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  /* gap: 8px; */
   margin-top: 10px;
 
   max-height: 200px;     /* ≈ enough for 5 items */

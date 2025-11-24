@@ -1,6 +1,7 @@
 import os
 import random
 import uuid
+import json
 from datetime import datetime, timedelta
 from flask import Flask, render_template, Blueprint, jsonify
 from flask_cors import CORS
@@ -182,10 +183,23 @@ def calculate_limit_usage(limit, user_id):
     percent_used = (total_spent / limit.limitAmount * 100) if limit.limitAmount else 0.0
     return total_spent, percent_used
 
+def ensure_watchlist_user_id_column():
+    inspector = inspect(db.engine)
+    column_names = [col['name'] for col in inspector.get_columns('watchlist_items')]
+    if 'user_id' not in column_names:
+        with db.engine.connect() as connection:
+            connection.execute(
+            text(
+            'ALTER TABLE watchlist_items '
+            'ADD COLUMN user_id INTEGER REFERENCES users(id) NOT NULL DEFAULT 1'
+        )
+    )
+
 
 with app.app_context():
     db.create_all()
     ensure_expense_category_column()
+    ensure_watchlist_user_id_column()
 
 # Load user for Flask-Login
 @login_manager.user_loader
@@ -1052,24 +1066,37 @@ def add_stock():
     stock_name = data["stock_name"]
     stock_data = data.get("stock_data")
     user_id = current_user.id
-    new_stock = WatchlistItem(symbol=stock_name, data=stock_data, user_id=user_id)
+    new_stock = WatchlistItem(symbol=stock_name, results=json.dumps(stock_data), user_id=user_id)
     db.session.add(new_stock)
     db.session.commit()
     return jsonify({"success": True, "message": f"{stock_name} added"}), 201
 
 @api.route("/get_stocks", methods=["GET"])
+@login_required
 def get_stock():
     user_id = current_user.id
-    # Query all WatchlistItems for this user
     stocks = WatchlistItem.query.filter_by(user_id=user_id).all()
 
-    # Convert to a simple list of dicts
-    stock_list = [{"stock_name": s.symbol, "stock_data": s.data} for s in stocks]
+    stock_list = []
+    for s in stocks:
+        if s is None:  # skip any None entries
+            continue
 
-    # Optional: log user id for debugging
+        # Deserialize JSON string back to Python list
+        try:
+            stock_data = json.loads(s.results) if s.results else []
+        except json.JSONDecodeError:
+            stock_data = []
+
+        stock_list.append({
+            "stock_name": s.symbol,
+            "stock_data": stock_data
+        })
+
     print(f"Loading stocks for user_id={user_id}: {stock_list}")
-
     return jsonify({"success": True, "stocks": stock_list}), 200
+
+
 
 app.register_blueprint(api, url_prefix='/api')
 
