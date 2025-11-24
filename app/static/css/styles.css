@@ -193,7 +193,7 @@ nav.flex-nav .nav-links {
     display: none;
 }
 nav.flex-nav .nav-links li a {
-    color: wheat;
+    color: #f5deb3;
     text-decoration: none;
     padding: 6px 16px;
     display: flex;
