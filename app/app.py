@@ -1061,10 +1061,12 @@ def stock_tip(symbol):
         })
 
 @api.route("/add_stock", methods=["POST"])
+@login_required
 def add_stock():
     data = request.get_json()
     stock_name = data["stock_name"]
     stock_data = data.get("stock_data")
+    print("user_id = " + str(current_user.id))
     user_id = current_user.id
     new_stock = WatchlistItem(symbol=stock_name, results=json.dumps(stock_data), user_id=user_id)
     db.session.add(new_stock)
