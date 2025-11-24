@@ -17,13 +17,22 @@
     object-fit: contain;
 }
 
+
+.input-box {
+padding: 8px;
+border: none;
+border-radius: 8px;
+width: 25%;
+box-sizing: border-box;
+font-size: 1rem;
+}
+
 #add-form {
     display: flex;
     flex-direction: row;
     align-items: center;
     margin-top: 20px;
     width: 100%;
-
 }
 
 #watchlist-container {
@@ -79,8 +88,8 @@
 }
 
 .submit-button {
-    width: 10%;
-    height: 5px;
+    /* width: 10%; */
+    /* height: 5px; */
     background: linear-gradient(to bottom, #fbbf24, #4202969c);
     color: #ffffff;
     border: solid;
@@ -89,7 +98,7 @@
     padding: 10px 15px;
     cursor: pointer;
     font-family: inherit;
-    font-size: 10px;
+    /* font-size: 10px; */
     font-weight: 600;
     position: relative;
     transition: all 0.3s 
