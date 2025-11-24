@@ -14,7 +14,7 @@ window.stockCache = {};
 async function fetchStockData(symbol) {
   const start = "2000-01-01";
   const end = new Date().toISOString().split("T")[0];
-    
+
   try {
     const url =
       `https://api.polygon.io/v2/aggs/ticker/${symbol}/range/1/day/` +
@@ -51,10 +51,9 @@ async function fetchStockData(symbol) {
   }
 }
 
-async function graphPlotData(aggs) {
+async function graphPlotData(symbol, aggs) {
   
     // Extract data arrays
-    const symbol = aggs.ticker;
     const openList = aggs.map(a => a.o);
     const highList = aggs.map(a => a.h);
     const lowList = aggs.map(a => a.l);
@@ -385,7 +384,7 @@ async function watchlist() {
     newItem.classList.add("watchlist-item");
     newItem.addEventListener("click", async () => {
         const stockData = window.stockCache[symbol];
-        graphPlotData(stockData); // assumes graphPlotData takes (symbol, aggs)
+        graphPlotData(symbol, stockData); // assumes graphPlotData takes (symbol, aggs)
         window.currentSymbol = symbol;
     });
     // --- Symbol ---
@@ -396,7 +395,7 @@ async function watchlist() {
     // Clicking the symbol plots its graph using cached data
     symbolSpan.addEventListener("click", async () => {
         const stockData = window.stockCache[symbol];
-        graphPlotData(stockData); // assumes graphPlotData takes (symbol, aggs)
+        graphPlotData(symbol, stockData); // assumes graphPlotData takes (symbol, aggs)
         window.currentSymbol = symbol;
     });
 
@@ -409,6 +408,11 @@ async function watchlist() {
     const closeSpan = document.createElement("span");
     closeSpan.textContent = `Close: ${data[data.length - 1].c}`;
     closeSpan.classList.add("stock-info");
+
+    // -- High price --
+    const highSpan = document.createElement("span");
+    highSpan.textContent = `High: ${data[data.length - 1].h}`;
+    highSpan.classList.add("stock-info");
 
     // -- Low price --
     const lowSpan = document.createElement("span");
@@ -424,6 +428,8 @@ async function watchlist() {
     newItem.appendChild(symbolSpan);
     newItem.appendChild(openSpan);
     newItem.appendChild(closeSpan);
+    newItem.appendChild(lowSpan);
+    newItem.appendChild(highSpan);
     newItem.appendChild(removeBtn);
 
     // --- Add to container ---
