@@ -989,6 +989,8 @@ def financial_tip():
             "note": f"Fallback tip used because Gemini API failed: {str(e)}"
         })
 
+# Watchlist Database routing
+
 @api.route('/stock_tip/<string:symbol>')
 def stock_tip(symbol):
     gemini_api_key = os.getenv("GEMINI_API_KEY") or "AIzaSyAPwQkYqvhggwdy6GJkaGsSjaHEBpmDTgg"
@@ -1039,6 +1041,16 @@ def stock_tip(symbol):
             "category": "Financial Basics",
             "note": f"Fallback tip used because Gemini API failed: {str(e)}"
         })
+
+@api.route("/add_stock", methods=["POST"])
+def add_stock():
+    data = request.get_json()
+    stock_name = data["stock_name"]
+    stock_data = data.get("stock_data")
+    new_stock = WatchlistItem(symbol=stock_name, data=stock_data)
+    db.session.add(new_stock)
+    db.session.commit()
+    return jsonify({"success": True, "message": f"{stock_name} added"}), 201
 
 
 
