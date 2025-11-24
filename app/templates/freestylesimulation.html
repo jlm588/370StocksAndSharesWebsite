@@ -1,61 +1,63 @@
 <!DOCTYPE html>
 <html>
-
 <head>
+  <title>Polygon Stock Chart</title>
+  <script src="https://cdn.canvasjs.com/canvasjs.stock.min.js"></script>
+</head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>InvestEd - Learn, Simulate, Invest</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/achievement.css') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Honk&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Honk:MORF,SHLN@35,46.4&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 </head>
 
-<nav class="flex-nav">
-  <div class="nav-container">
-      <a href="{{ url_for('home') }}" class="logo">
-          <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
-      </a>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="flex-nav">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="logo">
+                <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
+            </a>
 
-      <!-- Navigation menu -->
-      <ul class="nav-links">
-          <li><a href="{{ url_for('home') }}">Home</a></li>
-          <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
-          <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
-          <li><a href="{{ url_for('simulation') }}">FreestyleSimulation</a></li>
-          <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
-          <li><a href="{{ url_for('budget') }}">Budget</a></li>
-          <li><a href="{{ url_for('login') }}">Login</a></li>
-          <li><a href="#">Contact</a></li>
-      </ul>
-  </div>
-</nav>
+            <!-- Navigation menu -->
+            <ul class="nav-links">
+                <li><a href="{{ url_for('home') }}">Home</a></li>
+                <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
+                <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
+                <li><a href="{{ url_for('freestylesimulation') }}">FreeStyleSimulation</a></li>
+                <li><a href="{{ url_for ('portfolio') }}">Portfolio</a></li>
+                <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
+                <li><a href="{{ url_for('budget') }}">Budget</a></li>
+                <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
+                <li><a href="{{ url_for('login') }}">Login</a></li>
+            </ul>
+        </div>
+    </nav>
 
 <!--where the index chart should be-->
 <body>
 
 
-    <!-- Simulation controls -->
+    <!-- Simulation start button -->
     <div id="chart-container" style="padding: 1rem;">
         <button id="start-sim" class="btn">Start Simulation</button>
         <div id="chart-root" style="margin-top:1rem;"></div>
     </div>
 
     <script type="module">
-    // Defer importing the modules until the user clicks the Start button.
+
+    import define from "/static/js/indexchart.js";
+    import {Runtime, Library, Inspector} from "/static/js/runtime.js";
+
     const startBtn = document.getElementById('start-sim');
     startBtn.addEventListener('click', async () => {
         startBtn.disabled = true;
         startBtn.textContent = 'Starting...';
         try {
-            const defineModule = await import('/static/js/indexchart.js');
-            const runtimeModule = await import('/static/js/runtime.js');
-            const define = defineModule.default || defineModule;
-            const { Runtime, Inspector } = runtimeModule;
             const runtime = new Runtime();
-            const mount = document.getElementById('chart-root') || document.body;
-            runtime.module(define, Inspector.into(mount));
+            const main = runtime.module(define, Inspector.into(document.body));
             startBtn.textContent = 'Running';
         } catch (err) {
             console.error('Failed to start simulation module:', err);
@@ -64,4 +66,5 @@
             alert('Failed to start simulation (see console)');
         }
     });
+
     </script>

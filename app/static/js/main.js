@@ -1,8 +1,6 @@
-<<<<<<< HEAD
 const modal = document.getElementById("importModal");
 const btn = document.getElementById("import-button");
 const close = document.querySelector(".close");
-=======
 let allTransactions = [];
 let transactionTables = {
   incomeTable: null,
@@ -27,79 +25,6 @@ async function computeFileHash(file) {
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-document.addEventListener("DOMContentLoaded", function() {
-  const modal = document.getElementById("importModal");
-  const btn = document.getElementById("import-button");
-  
-  // Only run this code if the modal exists on this page
-  if (modal) {
-    const close = modal.querySelector(".close");
->>>>>>> origin/main
-
-btn.onclick = function() {
-  modal.style.display = "block";
-}
-
-close.onclick = function() {
-  modal.style.display = "none";
-}
-
-window.onclick = function(event) {
-  if (event.target === modal) {
-    modal.style.display = "none";
-  }
-}
-
-<<<<<<< HEAD
-document.addEventListener('DOMContentLoaded', () => {
-    const ctx = document.getElementById('monthComparisonChart').getContext('2d');
-
-    // Placeholder data for Month-to-Month comparison
-    const monthComparisonChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: ['August', 'September'],
-            datasets: [
-                { 
-                    label: 'Income', 
-                    data: [4000, 4200], 
-                    backgroundColor: 'rgba(96, 165, 250, 0.7)',
-                    borderRadius: 5 
-                },
-                { 
-                    label: 'Expenses', 
-                    data: [2500, 2700], 
-                    backgroundColor: 'rgba(255, 99, 132, 0.7)', 
-                    borderRadius: 5 
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: { 
-                    position: 'top',
-                    labels: { color: 'black' }
-                },
-                title: { 
-                    display: true, 
-                    text: 'Month-to-Month Income vs Expenses', 
-                    font: { size: 18, weight: 'bold' },
-                    color: 'black'
-                }
-            },
-            scales: { 
-                y: { 
-                    beginAtZero: true,
-                    ticks: { color: 'black' }
-                }, 
-                x: { 
-                    ticks: { color: 'black' } 
-                }
-            }
-        }
-    });
-=======
 async function initMonthComparisonChart() {
   const chartElement = document.getElementById('monthComparisonChart');
   if (!chartElement) {
@@ -291,7 +216,6 @@ function renderCategorySpendingChart(summary, chartElement) {
 document.addEventListener('DOMContentLoaded', () => {
   initMonthComparisonChart();
   initCategorySpendingChart();
->>>>>>> origin/main
 });
 
 // Handle CSV upload
@@ -330,18 +254,6 @@ document.addEventListener("DOMContentLoaded", () => {
             Name: tx.Name || tx.Description || "Unnamed",
             Date: tx.Date || "",
             Amount: tx.Amount !== undefined ? Number(tx.Amount) : 0,
-<<<<<<< HEAD
-            Type: tx.Type ? tx.Type.toLowerCase() : "expense" // default to expense
-        }));
-
-        existingTransactions = existingTransactions.concat(cleaned);
-
-        localStorage.setItem("transactions", JSON.stringify(existingTransactions));
-
-        document.getElementById("importModal").style.display = "none";
-    },
-});
-=======
             Type: tx.Type ? tx.Type.toLowerCase() : "expense",
             Category: tx.Name || tx.Description || tx.Category || tx.Type || ''
           }));
@@ -416,12 +328,10 @@ document.addEventListener("DOMContentLoaded", () => {
           });
         },
       });
->>>>>>> origin/main
     });
   }
 });
 
-<<<<<<< HEAD
 document.addEventListener("DOMContentLoaded", function() {
     // Retrieve transactions from localStorage
     const transactions = JSON.parse(localStorage.getItem("transactions")) || [];
@@ -480,7 +390,6 @@ if (clearTransactionsButton) {
   });
 }
 
-=======
 // Load accounts from database
 function loadAccounts() {
   const accountsContainer = document.querySelector('.accounts-container');
@@ -1186,7 +1095,6 @@ function editGoal(goalId) {
       alert('Failed to load goal data.');
     });
 }
->>>>>>> origin/main
 
 document.addEventListener("DOMContentLoaded", function() {
   const addGoalBtn = document.getElementById("add-goal-button");
@@ -1220,13 +1128,11 @@ document.addEventListener("DOMContentLoaded", function() {
       const name = goalNameInput.value.trim();
       const amount = goalAmountInput.value.trim();
       if (name && amount) {
-<<<<<<< HEAD
         const goalDiv = document.createElement("div");
         goalDiv.className = "goal-item";
         goalDiv.innerHTML = `<h3>${name}</h3><p>Target: $${amount}</p><p>Progress: $0 (0%)</p>`;
         goalsContainer.appendChild(goalDiv);
         goalModal.style.display = "none";
-=======
         if (currentEditingGoalId) {
           // Update existing goal
           fetch(`/api/goals/${currentEditingGoalId}`, {
@@ -1274,7 +1180,6 @@ document.addEventListener("DOMContentLoaded", function() {
             alert('Failed to create goal. Please make sure you are logged in.');
           });
         }
->>>>>>> origin/main
       }
     });
 
@@ -1286,10 +1191,6 @@ document.addEventListener("DOMContentLoaded", function() {
       }
     });
   }
-<<<<<<< HEAD
-});
-=======
-});
 
 document.addEventListener('DOMContentLoaded', () => {
   const contributionModal = document.getElementById('contributionModal');
@@ -1521,5 +1422,5 @@ document.addEventListener("DOMContentLoaded", function() {
       }
     });
   }
+})
 });
->>>>>>> origin/main

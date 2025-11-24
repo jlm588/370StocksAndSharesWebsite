@@ -1,3 +1,7 @@
+
+from flask import Flask, render_template
+app = Flask(__name__)
+
 import os
 import random
 import uuid
@@ -1014,6 +1018,7 @@ def portfolio():
 def achievements():
     return render_template('achievements.html')
 
+@app.route('/login')
 @app.route('/logout', methods=['GET', 'POST'])
 @login_required
 def logout():
@@ -1079,5 +1084,9 @@ def simulation():
 def transaction_history():
     return render_template('transaction_history.html')
 
+@app.route('/freestylesimulation')
+def freestylesimulation():
+    return render_template('freestylesimulation.html')
+
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    app.run(debug=True)

@@ -15,25 +15,11 @@
 
 
 <nav class="flex-nav">
-    <div class="nav-container">
-        <a href="index.html" class="logo">
-            <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
-        </a>
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="logo">
+                <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
+            </a>
 
-<<<<<<< HEAD
-        <!-- Navigation menu -->
-         <ul class="nav-links">
-             <li><a href="{{ url_for('home') }}">Home</a></li>
-             <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
-             <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
-             <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
-             <li><a href="{{ url_for('budget') }}">Budget</a></li>
-             <li><a href="{{ url_for('login') }}">Login</a></li>
-             <li><a href="#">Contact</a></li>
-         </ul>
-    </div>
-</nav>
-=======
             <!-- Navigation menu -->
             <ul class="nav-links">
                 <li><a href="{{ url_for('home') }}">Home</a></li>
@@ -47,7 +33,6 @@
             </ul>
         </div>
     </nav>
->>>>>>> origin/main
 
 
 

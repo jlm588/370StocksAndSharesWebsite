@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Polygon Stock Chart</title>
+  <script src="https://cdn.canvasjs.com/canvasjs.stock.min.js"></script>
+</head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InvestEd - Learn, Simulate, Invest</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Honk:MORF,SHLN@35,46.4&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="flex-nav">
+        <div class="nav-container">
+            <a href="{{ url_for('home') }}" class="logo">
+                <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
+            </a>
+
+            <!-- Navigation menu -->
+            <ul class="nav-links">
+                <li><a href="{{ url_for('home') }}">Home</a></li>
+                <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
+                <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
+                <li><a href="{{ url_for('freestylesimulation') }}">FreeStyleSimulation</a></li>
+                <li><a href="{{ url_for ('portfolio') }}">Portfolio</a></li>
+                <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
+                <li><a href="{{ url_for('budget') }}">Budget</a></li>
+                <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
+                <li><a href="{{ url_for('login') }}">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+<body>
+  <div id="chartContainer" style="height: 600px; width: 100%;"></div>
+
+  <script type="text/javascript">
+  window.onload = function () {
+    var dataPoints1 = [], dataPoints2 = [], dataPoints3 = [];
+
+    var stockChart = new CanvasJS.StockChart("chartContainer", {
+      exportEnabled: true,
+      theme: "light2",
+      title:{ text:"StockChart with Polygon.io Data" },
+      charts: [{
+        toolTip: { shared: true },
+        axisX: {
+          lineThickness: 5,
+          tickLength: 0,
+          labelFormatter: function() { return ""; },
+          crosshair: {
+            enabled: true,
+            snapToDataPoint: true,
+            labelFormatter: function() { return ""; }
+          }
+        },
+        axisY2: {
+          title: "Stock Price",
+          prefix: "$"
+        },
+        legend: {
+          verticalAlign: "top",
+          horizontalAlign: "left"
+        },
+        data: [{
+          name: "Price",
+          yValueFormatString: "$#,###.##",
+          axisYType: "secondary",
+          type: "candlestick",
+          risingColor: "green",
+          fallingColor: "red",
+          dataPoints: dataPoints1
+        }]
+      },{
+        height: 100,
+        toolTip: { shared: true },
+        axisX: { crosshair: { enabled: true, snapToDataPoint: true } },
+        axisY2: { prefix: "$", title: "Volume" },
+        legend: { horizontalAlign: "left" },
+        data: [{
+          yValueFormatString: "$#,###.##",
+          axisYType: "secondary",
+          name: "Volume",
+          type: "column",
+          dataPoints: dataPoints2
+        }]
+      }],
+      navigator: {
+        data: [{ color: "grey", dataPoints: dataPoints3 }],
+        slider: {}
+      }
+    });
+
+    // Replace with your API endpoint from Python backend
+    fetch("/data")
+      .then(response => response.json())
+      .then(data => {
+        data.forEach(point => {
+          let date = new Date(point.t);
+          dataPoints1.push({
+            x: date,
+            y: [point.o, point.h, point.l, point.c],
+            color: point.o < point.c ? "green" : "red"
+          });
+          dataPoints2.push({
+            x: date,
+            y: point.v,
+            color: point.o < point.c ? "green" : "red"
+          });
+          dataPoints3.push({ x: date, y: point.c });
+        });
+
+        stockChart.render();
+      })
+      .catch(err => console.error("Fetch error:", err));
+  };
+  </script>
+</body>
+</html>
+        **/
+
+
+    <section class="#">
+        <div class="text">
+            <h2>Placeholder</h2>
+            <a href="#" class="btn">Placeholder</a>
+        </div>
+        <div class="image">
+            <img src="#" alt="Placeholder Title">
+        </div>
+    </section>
+</body>
+
+<footer>
+    <p> 2025 InvestEd. All rights reserved.</p>
+</footer>
+
+</html>
