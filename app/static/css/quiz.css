@@ -36,11 +36,12 @@ body {
 
 
 .sto-selection {
-  border: 7px solid #000000;
-  background-color: rgb(92, 255, 51);
-  border-radius: 50px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  border: 2px solid wheat;
+  background-color: #1d2141;
+  border-radius: 12px;
+  box-shadow: 4px 4px 8px rgba(0,0,0,0.3);
   margin-left: 2rem;
+  color: wheat;
 
   width: 1000px;
   height: 150px;
@@ -53,14 +54,17 @@ body {
   font-weight: bold;
   box-sizing: border-box;
   padding-left: 2rem;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(4px);
 }
 
 .per-selection {
-    border: 7px solid #000000;
-    background-color: rgb(241, 112, 0);
-    border-radius: 50px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    border: 2px solid wheat;
+    background-color: #1d2141;
+    border-radius: 12px;
+    box-shadow: 4px 4px 8px rgba(0,0,0,0.3);
     margin-left: 2rem;
+    color: wheat;
 
     width: 1000px;
     height: 150px;
@@ -74,16 +78,18 @@ body {
     box-sizing: border-box;
     padding-left: 2rem;
 
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition: all 0.3s ease;
     cursor: pointer;
+    backdrop-filter: blur(4px);
 }
 
 .ban-selection {
-  border: 7px solid #000000;
-  background-color: rgb(0, 221, 241);
-  border-radius: 50px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  border: 2px solid wheat;
+  background-color: #1d2141;
+  border-radius: 12px;
+  box-shadow: 4px 4px 8px rgba(0,0,0,0.3);
   margin-left: 2rem;
+  color: wheat;
 
   width: 1000px;
   height: 150px;
@@ -96,6 +102,8 @@ body {
   font-weight: bold;
   box-sizing: border-box;
   padding-left: 2rem;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(4px);
 }
 
 .hidden-selection__description {
@@ -127,18 +135,33 @@ body {
 }
 
 .per-selection:hover {
-  transform: scale(1.02);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  color: #ffffff;
+  background: linear-gradient(to bottom, #fbbf24, #4202969c);
+  border-color: #5004baa7;
+  box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+  transform: translateY(-2px);
 }
 
 .sto-selection:hover {
-  transform: scale(1.02);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  color: #ffffff;
+  background: linear-gradient(to bottom, #fbbf24, #4202969c);
+  border-color: #5004baa7;
+  box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+  transform: translateY(-2px);
 }
 
 .ban-selection:hover {
-  transform: scale(1.02);
-  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+  color: #ffffff;
+  background: linear-gradient(to bottom, #fbbf24, #4202969c);
+  border-color: #5004baa7;
+  box-shadow: 0 8px 25px rgba(255, 107, 107, 0.4);
+  transform: translateY(-2px);
+}
+
+.per-selection:active,
+.sto-selection:active,
+.ban-selection:active {
+  transform: translateY(0);
 }
 
 .selection__description {
@@ -151,7 +174,7 @@ body {
 
 .selection__descriptionText {
         font-size: 16px;
-        color: #333; /* dark text for contrast */
+        color: inherit; /* inherit wheat color from parent */
         text-align: left;
       }
   
