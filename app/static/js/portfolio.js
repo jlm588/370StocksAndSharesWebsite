@@ -1,23 +1,60 @@
 // static/js/portfolio.js
 
 const apiKey = "8040VV40Wx3WLptxkKZlai_DJ2wpezu0";
+window.stockCache = {};
+
 
 /**
  * Fetch daily aggregates from Polygon.io and render a candlestick + SMA chart
  */
-async function graphPlotData(symbol, start, end) {
+
+// https://api.polygon.io/v2/aggs/ticker/qwerty/range/1/day/2000-01-01/2025-01-01?adjusted=true&sort=asc&limit=5000&apiKey=8040VV40Wx3WLptxkKZlai_DJ2wpezu0 Example of invalid stock name
+// https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2000-01-01/2025-01-01?adjusted=true&sort=asc&limit=5000&apiKey=8040VV40Wx3WLptxkKZlai_DJ2wpezu0 Example of valid response
+
+async function fetchStockData(symbol) {
+  const start = "2000-01-01";
+  const end = new Date().toISOString().split("T")[0];
+
   try {
-    const url = `https://api.polygon.io/v2/aggs/ticker/${symbol}/range/1/day/${start}/${end}?adjusted=true&sort=asc&limit=5000&apiKey=${apiKey}`;
+    const url =
+      `https://api.polygon.io/v2/aggs/ticker/${symbol}/range/1/day/` +
+      `${start}/${end}?adjusted=true&sort=asc&limit=5000&apiKey=${apiKey}`;
+
     const response = await fetch(url);
     const json = await response.json();
 
     const aggs = json.results || [];
+
     if (aggs.length === 0) {
-      alert("No data found for " + symbol);
-      return;
+      return {
+        error: true,
+        type: "noData",
+        symbol
+      };
     }
 
+    return {
+      error: false,
+      data: aggs,
+      symbol
+    };
+
+  } catch (err) {
+    console.error("Error fetching data for", symbol, err);
+
+    return {
+      error: true,
+      type: "exception",
+      symbol,
+      message: err.message
+    };
+  }
+}
+
+async function graphPlotData(aggs) {
+  
     // Extract data arrays
+    const symbol = aggs.ticker;
     const openList = aggs.map(a => a.o);
     const highList = aggs.map(a => a.h);
     const lowList = aggs.map(a => a.l);
@@ -69,11 +106,7 @@ async function graphPlotData(symbol, start, end) {
     };
 
     Plotly.newPlot("chart", [candleTrace, sma20Trace, sma50Trace, sma200Trace], layout);
-  } catch (err) {
-    console.error("Error fetching data for", symbol, err);
-    alert("Error fetching data for " + symbol);
-    
-  }
+  
 }
 
 /**
@@ -99,6 +132,8 @@ document.addEventListener("DOMContentLoaded", function() {
     const loadingIndicator = document.getElementById("loadingIndicator");
     const apiError = document.getElementById("apiError");
 
+
+// STOCK TIPS FUNCTIONS
     let currentTip = null;
 
     // Function to display a tip
@@ -113,7 +148,6 @@ function displayTip(tip) {
             currentTip = Object.assign({}, tip, { displayCategory: cat });
     }
 }
-
     // Function to get info (label, emoji, color) based on stock performance metric
 function getCategoryInfo(category) {
     const info = {
@@ -172,7 +206,6 @@ function getCategoryInfo(category) {
                                             // Default info if category not found
     return info[category] || { word: category || "Price Movement ", emoji: "📈", color: "#4CAF50" };
 }
-
 // Function to fetch tip from Flask API
 async function fetchTipFromAPI(symbol) {
     try {
@@ -200,7 +233,6 @@ async function fetchTipFromAPI(symbol) {
             };
         }
     }
-
     // Function to show loading state
     function showLoading() {
         loadingIndicator.style.display = "block";
@@ -208,19 +240,16 @@ async function fetchTipFromAPI(symbol) {
         tipCategory.textContent = "";
         tipDisplay.textContent = "";
     }
-
     // Function to hide loading state
     function hideLoading() {
         loadingIndicator.style.display = "none";
     }
-
     // Function to show error
     function showError(message) {
         apiError.textContent = message;
         apiError.style.display = "block";
         loadingIndicator.style.display = "none";
     }
-
     // Event listener for New Tip button
     if (newTipBtn) {
     newTipBtn.addEventListener("click", async function() {
@@ -239,7 +268,6 @@ async function fetchTipFromAPI(symbol) {
         }
     });
 }
-
     // Event listener for Copy Tip button
     if (copyTipBtn) {
         copyTipBtn.addEventListener("click", function() {
@@ -265,7 +293,6 @@ async function fetchTipFromAPI(symbol) {
             }
         });
     }
-
     // Fallback copy function for older browsers
     function fallbackCopyTextToClipboard(text) {
         const textArea = document.createElement("textarea");
@@ -292,7 +319,6 @@ async function fetchTipFromAPI(symbol) {
 
         document.body.removeChild(textArea);
     }
-
     // Display initial tip when page loads
     async function loadInitialTip() {
         showLoading();
@@ -310,31 +336,51 @@ async function fetchTipFromAPI(symbol) {
             hideLoading();
         }
     }
+
+// WATCHLIST FUNCTIONS
+
 async function watchlist() {
     const container = document.getElementById("watchlist-container");
     const form = document.getElementById("add-form");
 
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const symbol = document.getElementById("symbol").value.trim().toUpperCase();
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const symbol = document.getElementById("symbol").value.trim().toUpperCase();
       if (!symbol) return;
 
       if ([...container.querySelectorAll(".watchlist-item span")].some(el => el.textContent === symbol)) {
-        alert(`${symbol} already in your watchlist`);
-        form.reset();
-        return;
-      }
+            alert(`${symbol} already in your watchlist`);
+            form.reset();
+            return;
+        }
+    
+        const result = await fetchStockData(symbol);
 
+    if (result.error) {
+        if (result.type === "noData") {
+            alert(`${symbol} is not a valid stock symbol`);
+        }
+        if (result.type === "exception") {
+            alert(`Failed to load ${symbol}: ${result.message}`);
+        }
+        return;
+    }
+
+    // valid data
+    const data = result.data;
+    window.currentSymbol = symbol;
+    window.stockCache[symbol] = data;
       const newItem = document.createElement("div");
       newItem.classList.add("watchlist-item");
 
-      const text = document.createElement("span");
-      text.textContent = symbol;
+      const symbol_button = document.createElement("span");
+      
+      symbol_button.textContent = symbol;
+      // Create all the informations here!
 
-      text.addEventListener("click", async () => {
-        const start = "2000-01-01";
-        const end = new Date().toISOString().split("T")[0];
-        await graphPlotData(symbol, start, end);
+      symbol_button.addEventListener("click", async () => {
+        const stockData = window.stockCache[symbol];
+        graphPlotData(stockData);         // graph uses cached data
         window.currentSymbol = symbol;
       });
 
@@ -342,7 +388,8 @@ async function watchlist() {
       removeBtn.textContent = "Remove";
       removeBtn.addEventListener("click", () => newItem.remove());
 
-      newItem.appendChild(text);
+      newItem.appendChild(symbol_button);
+      // Append all the informations here!
       newItem.appendChild(removeBtn);
       container.appendChild(newItem);
       form.reset();

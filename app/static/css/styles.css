@@ -1137,13 +1137,19 @@ body.budget {
 #watchlist-container {
   display: flex;
   flex-direction: column;
-  gap: 8px; /* space between items */
+  gap: 8px;
   margin-top: 10px;
+
+  max-height: 200px;     /* ≈ enough for 5 items */
+  overflow-y: auto;      /* scrolls vertically */
+  padding-right: 8px;    /* space for scrollbar */
+  border: 1px solid #ccc;
+  border-radius: 8px;
 }
 
 .watchlist-item {
   display: flex;
-  justify-content: flex-start; /* symbol left, button right */
+  justify-content: center; /* symbol left, button right */
   align-items: left;
   padding: 8px 12px;
   border: 1px solid #8a0f0f;
@@ -1152,7 +1158,19 @@ body.budget {
   transition: background 0.2s;
 }
 
-.watchlist-item:hover {
+.watchlist-item span {
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.watchlist-item span:hover {
+    background: #eee;
+}
+
+.watchlist-item hover {
   background-color: #f1f1f1;
 }
 
