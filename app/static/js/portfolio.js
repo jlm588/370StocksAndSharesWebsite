@@ -11,6 +11,57 @@ window.stockCache = {};
 // https://api.polygon.io/v2/aggs/ticker/qwerty/range/1/day/2000-01-01/2025-01-01?adjusted=true&sort=asc&limit=5000&apiKey=8040VV40Wx3WLptxkKZlai_DJ2wpezu0 Example of invalid stock name
 // https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2000-01-01/2025-01-01?adjusted=true&sort=asc&limit=5000&apiKey=8040VV40Wx3WLptxkKZlai_DJ2wpezu0 Example of valid response
 
+
+async function save_stock(stockData){
+    try {
+    const response = await fetch("/api/add_stock", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        stock_name: stockData.ticker,
+        stock_data: results
+      })
+    });
+
+    const result = await response.json();
+    if (!result.success) {
+      console.error("Failed to save stock:", result.error);
+    }
+
+    return result;
+  } catch (err) {
+    console.error("Error saving stock:", err);
+    return { success: false, error: err.message };
+  }
+
+}
+
+async function load_stock() {
+  try {
+    // Fetch saved stocks for the current user
+    const response = await fetch("/api/get_stocks");
+    const result = await response.json();
+
+    if (!result.success) {
+      console.error("Failed to load stocks:", result.error);
+      return;
+    }
+
+    const savedStocks = result.stocks || [];
+
+    // Populate stockCache
+    savedStocks.forEach(stock => {
+      window.stockCache[stock.stock_name] = stock.stock_data;
+    });
+
+    console.log("Loaded stocks into stockCache:", window.stockCache);
+
+  } catch (err) {
+    console.error("Error loading stocks:", err);
+  }
+}
+
+
 async function fetchStockData(symbol) {
   const start = "2000-01-01";
   const end = new Date().toISOString().split("T")[0];
@@ -22,7 +73,6 @@ async function fetchStockData(symbol) {
 
     const response = await fetch(url);
     const json = await response.json();
-
     const aggs = json.results || [];
 
     if (aggs.length === 0) {
@@ -32,6 +82,9 @@ async function fetchStockData(symbol) {
         symbol
       };
     }
+
+    // Database call, save json response 
+    save_stock(json);
 
     return {
       error: false,
@@ -440,6 +493,7 @@ async function watchlist() {
 }
     // Load initial tip
     loadInitialTip(); 
+    load_stock();
     watchlist();
 
 });

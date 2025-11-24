@@ -97,6 +97,12 @@ class SpendingLimit(db.Model):
     # Relationship to Users
     user = db.relationship('Users', backref='spending_limits')
 
+# Watchlist - items model
+class WatchlistItem(db.Model):
+    __tablename__ = "watchlist_items"
+    
+    symbol = db.Column(db.String(10), primary_key=True)  # just the symbol
+    results = db.Column(Text)
 
 class UploadedFile(db.Model):
     __table_args__ = (
@@ -1063,6 +1069,7 @@ def questions(quiz_id):
 @login_required
 def portfolio():
     return render_template('portfolio.html')
+
 
 @app.route('/achievements')
 def achievements():
