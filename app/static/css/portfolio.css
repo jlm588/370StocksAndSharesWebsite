@@ -56,23 +56,25 @@
 
 .watchlist-item span {
     padding: 6px 10px;
-    background-color: #0ea5e9;
-    border: 1px solid #ccc;
-    border-radius: 6px;
+    /* background-color: #0ea5e9; */
+    /* border: 1px solid #ccc; */
+    /* border-radius: 6px; */
+
     cursor: pointer;
     transition: 0.2s;
 }
 
 .watchlist-item span:hover {
-    background: #eee;
+    background: #454545;
 }
 
 .watchlist-item hover {
-  background-color: #f1f1f1;
+  background-color: #444444;
 }
 
 .watchlist-item span {
   font-weight: 600;
+  color : #f5deb3;
   cursor: pointer;
 }
 
