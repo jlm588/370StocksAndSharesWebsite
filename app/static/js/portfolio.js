@@ -19,7 +19,7 @@ async function save_stock(stockData){
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         stock_name: stockData.ticker,
-        stock_data: results
+        stock_data: stockData.results
       })
     });
 
@@ -42,10 +42,10 @@ async function load_stock() {
     const response = await fetch("/api/get_stocks");
     const result = await response.json();
 
-    if (!result.success) {
-      console.error("Failed to load stocks:", result.error);
-      return;
-    }
+    // if (!result.success) {
+    //   console.error("Failed to load stocks:", result.error);
+    //   return;
+    // }
 
     const savedStocks = result.stocks || [];
 

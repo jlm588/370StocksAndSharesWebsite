@@ -100,9 +100,13 @@ class SpendingLimit(db.Model):
 # Watchlist - items model
 class WatchlistItem(db.Model):
     __tablename__ = "watchlist_items"
-    
-    symbol = db.Column(db.String(10), primary_key=True)  # just the symbol
-    results = db.Column(Text)
+
+    id = db.Column(db.Integer, primary_key=True)  # unique row ID
+    symbol = db.Column(db.String(10), nullable=False)
+    results = db.Column(db.Text)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    user = db.relationship("Users", backref=db.backref("watchlist_items", lazy=True))
+
 
 class UploadedFile(db.Model):
     __table_args__ = (
@@ -1047,12 +1051,25 @@ def add_stock():
     data = request.get_json()
     stock_name = data["stock_name"]
     stock_data = data.get("stock_data")
-    new_stock = WatchlistItem(symbol=stock_name, data=stock_data)
+    user_id = current_user.id
+    new_stock = WatchlistItem(symbol=stock_name, data=stock_data, user_id=user_id)
     db.session.add(new_stock)
     db.session.commit()
     return jsonify({"success": True, "message": f"{stock_name} added"}), 201
 
+@api.route("/get_stocks", methods=["GET"])
+def get_stock():
+    user_id = current_user.id
+    # Query all WatchlistItems for this user
+    stocks = WatchlistItem.query.filter_by(user_id=user_id).all()
 
+    # Convert to a simple list of dicts
+    stock_list = [{"stock_name": s.symbol, "stock_data": s.data} for s in stocks]
+
+    # Optional: log user id for debugging
+    print(f"Loading stocks for user_id={user_id}: {stock_list}")
+
+    return jsonify({"success": True, "stocks": stock_list}), 200
 
 app.register_blueprint(api, url_prefix='/api')
 
