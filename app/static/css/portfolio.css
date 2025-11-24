@@ -67,27 +67,49 @@
   cursor: pointer;
 }
 
-#submit-button button {
+#add-form {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-top: 20px;
     width: 100%;
+    /* max-width: 400px; */
+}
+
+.input-form {
+    height : 40px;
+    width: 100%;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.submit-button {
+    width: 10%;
+    height: 5px;
     background: linear-gradient(to bottom, #fbbf24, #4202969c);
     color: #ffffff;
     border: solid;
     border-radius: 12px;
     border-color: #5004baa7;
-    padding: 16px 24px;
+    padding: 10px 15px;
     cursor: pointer;
     font-family: inherit;
-    font-size: 16px;
+    font-size: 10px;
     font-weight: 600;
     position: relative;
-    margin-bottom: 32px;
+    /* margin-bottom: 32px; */
     transition: all 0.3s 
     ease;
     overflow: hidden;
-    min-height: 52px;
-    display: flex;
+    /* min-height: 52px; */
+    /* display: flex; */
     align-items: center;
-    justify-content: center;
+    justify-content: normal;
 }
 
 .watchlist-item button { /* Remove Button Text wtf */
