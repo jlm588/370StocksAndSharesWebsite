@@ -1031,8 +1031,9 @@ def stock_tip(symbol):
         f"If relevant, use SMA20 SMA50 and SMA200 technical indicators in your analysis."
         f"Do not explain the terminology used first, explain the analysis using the category chose, and how it affects the stock price, and then explain the term."
         f"Do not mention any disclaimers about not being a financial advisor. If you feel uncomfortable, mention general stock market advice instead."
-        f"Make it concise and easy to understand."
-        f""
+        f"Make it concise and informative and to the point."
+        f"do not use bold text."
+        # f"Very important: if using bold or italic text, use markdown formatting. ie. <i>italic</i> or <b>bold</b>. DO NOT USE ** OR __ FOR FORMATTING."
     )
 
     try:
