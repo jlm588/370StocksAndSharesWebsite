@@ -81,9 +81,11 @@ class Goals(db.Model):
     goalDescription = db.Column(db.String(500), nullable=True)
     target = db.Column(db.Float, nullable=False)
     progress = db.Column(db.Float, default=0.0, nullable=False)
+    accountID = db.Column(db.Integer, db.ForeignKey('account.id'), nullable=True)
 
-    # Relationship to Users
+    # Relationships
     user = db.relationship('Users', backref='goals')
+    account = db.relationship('Account', backref='goals')
 
 # SpendingLimit model
 class SpendingLimit(db.Model):
@@ -195,11 +197,27 @@ def ensure_watchlist_user_id_column():
         )
     )
 
+def ensure_goals_account_id_column():
+    """Ensure the goals table has an accountID column for linking goals to accounts."""
+    inspector = inspect(db.engine)
+    try:
+        column_names = [col['name'] for col in inspector.get_columns('goals')]
+        if 'accountID' not in column_names:
+            with db.engine.connect() as connection:
+                connection.execute(
+                    text('ALTER TABLE goals ADD COLUMN accountID INTEGER REFERENCES account(id)')
+                )
+                connection.commit()
+    except Exception as e:
+        # Table might not exist yet, which is fine - db.create_all() will handle it
+        pass
+
 
 with app.app_context():
     db.create_all()
     ensure_expense_category_column()
     ensure_watchlist_user_id_column()
+    ensure_goals_account_id_column()
 
 # Load user for Flask-Login
 @login_manager.user_loader
@@ -350,6 +368,91 @@ def get_or_create_default_account(user_id):
         db.session.commit()
     return default_account
 
+def is_investment_transaction(category, description):
+    """Check if a transaction is an investment transaction based on category or description."""
+    if not category and not description:
+        return False
+    
+    investment_keywords = ['investment', 'invest', 'stock', 'stocks', 'portfolio', 'trading', 
+                          'mutual fund', 'etf', 'bond', 'bonds', 'securities', 'equity', 
+                          'equities', 'dividend', 'capital gains', 'contribution']
+    
+    category_lower = (category or '').lower()
+    description_lower = (description or '').lower()
+    
+    for keyword in investment_keywords:
+        if keyword in category_lower or keyword in description_lower:
+            return True
+    
+    return False
+
+def extract_investment_account_name(transaction_name, category):
+    """Extract the investment account name from a transaction name.
+    Examples: 'Mutual Fund Contribution' -> 'Mutual Fund', 'ETF Investment' -> 'ETF'"""
+    if not transaction_name:
+        return None
+    
+    # Remove common suffixes that indicate it's a transaction type
+    name_lower = transaction_name.lower()
+    suffixes_to_remove = [' contribution', ' investment', ' purchase', ' deposit', ' transfer', ' payment']
+    
+    account_name = transaction_name
+    for suffix in suffixes_to_remove:
+        if name_lower.endswith(suffix):
+            account_name = transaction_name[:-len(suffix)].strip()
+            break
+    
+    # If no suffix found, try using the category if it looks like an account name
+    if account_name == transaction_name and category:
+        category_lower = category.lower()
+        # If category is a generic investment term, use the transaction name
+        generic_terms = ['investment', 'invest', 'stocks', 'equities', 'bonds']
+        if not any(term in category_lower for term in generic_terms):
+            account_name = category
+    
+    return account_name.strip() if account_name else None
+
+def find_or_create_investment_account(user_id, account_name):
+    """Find an existing investment account by name, or create a new one if it doesn't exist."""
+    if not account_name:
+        return None
+    
+    # Try to find existing account with this name
+    account = Account.query.filter_by(
+        userID=user_id,
+        accountName=account_name
+    ).first()
+    
+    if account:
+        return account
+    
+    # Create new investment account
+    new_account = Account(
+        userID=user_id,
+        accountName=account_name,
+        balance=0.0
+    )
+    db.session.add(new_account)
+    db.session.flush()  # Flush to get the ID without committing
+    return new_account
+
+def update_investment_goals(user_id, account_id, amount):
+    """Update investment goals that match the account when an investment transaction is found.
+    Increases goal progress by the contribution amount (positive amounts)."""
+    # Only update goals for positive amounts (investment contributions)
+    if amount <= 0:
+        return
+    
+    # Find all investment goals for this user that match the account
+    matching_goals = Goals.query.filter_by(
+        userID=user_id,
+        accountID=account_id
+    ).all()
+    
+    # Update progress for each matching goal by the contribution amount
+    for goal in matching_goals:
+        goal.progress = max(goal.progress + amount, 0.0)
+
 # Account endpoints
 @api.route('/accounts', methods=['GET'])
 @login_required
@@ -438,15 +541,17 @@ def create_expense():
     # Generate unique expenseID
     expense_id = str(uuid.uuid4())
     amount = float(data.get('amount', 0))
+    category = data.get('category') or 'Uncategorized'
+    description = data.get('description')
 
     new_expense = Expenses(
         expenseID=expense_id,
         userID=current_user.id,
         accountID=account_id,
-        description=data.get('description'),
+        description=description,
         amount=amount,
         dateProcessed=datetime.fromisoformat(data.get('dateProcessed')) if data.get('dateProcessed') else datetime.now(),
-        category=data.get('category') or 'Uncategorized'
+        category=category
     )
     db.session.add(new_expense)
 
@@ -456,12 +561,15 @@ def create_expense():
         account.balance += amount
         account.lastUpdated = datetime.now()
 
+    # Check if this is an investment transaction and update matching goals
+    if is_investment_transaction(category, description):
+        update_investment_goals(current_user.id, account_id, amount)
+
     db.session.commit()
 
     # Check spending limits (only for expenses, not income)
     exceeded_limits = []
     if amount < 0:  # Only check limits for expenses
-        category = data.get('category') or None
         exceeded_limits = check_spending_limits(current_user.id, amount, category)
 
     response_data = {
@@ -490,24 +598,26 @@ def create_expenses_bulk():
         account_id = default_account.id
 
     # Detect duplicate uploads by hash if provided
-    if file_hash:
-        existing_upload = UploadedFile.query.filter_by(userID=current_user.id, fileHash=file_hash).first()
-        if existing_upload:
-            return jsonify({
-                "error": "This file has already been imported.",
-                "uploadedAt": existing_upload.uploadedAt.isoformat() if existing_upload.uploadedAt else None,
-                "fileName": existing_upload.fileName
-            }), 409
+    # COMMENTED OUT: Allow users to upload the same file multiple times
+    # if file_hash:
+    #     existing_upload = UploadedFile.query.filter_by(userID=current_user.id, fileHash=file_hash).first()
+    #     if existing_upload:
+    #         return jsonify({
+    #             "error": "This file has already been imported.",
+    #             "uploadedAt": existing_upload.uploadedAt.isoformat() if existing_upload.uploadedAt else None,
+    #             "fileName": existing_upload.fileName
+    #         }), 409
 
     created_count = 0
     total_amount = 0.0
+    primary_account = Account.query.get(account_id)
 
     # --- Insert all transactions ---
     for index, tx in enumerate(transactions, start=1):
         if not isinstance(tx, dict):
             db.session.rollback()
             return jsonify({"error": f"Transaction #{index} is not an object."}), 400
-        expense_id = str(uuid.uuid4())
+        
         date_value = tx.get('Date')
         if date_value:
             try:
@@ -534,25 +644,103 @@ def create_expenses_bulk():
             amount = abs(raw_amount)
 
         transaction_name = tx.get('Name') or tx.get('Description') or 'Unnamed'
+        category = tx.get('Category') or transaction_name or tx.get('Type', '').title() or 'Uncategorized'
 
-        new_expense = Expenses(
-            expenseID=expense_id,
-            userID=current_user.id,
-            accountID=account_id,
-            description=transaction_name,
-            amount=amount,
-            dateProcessed=date_processed,
-            category=tx.get('Category') or transaction_name or tx.get('Type', '').title() or 'Uncategorized'
-        )
-        db.session.add(new_expense)
-        total_amount += amount
-        created_count += 1
+        # Check if this is an investment transaction
+        if is_investment_transaction(category, transaction_name) and amount < 0:
+            # Investment transaction: expense from primary account, contribution to investment account
+            # Extract investment account name from transaction
+            investment_account_name = extract_investment_account_name(transaction_name, category)
+            
+            if investment_account_name:
+                # Find or create the investment account
+                investment_account = find_or_create_investment_account(current_user.id, investment_account_name)
+                
+                if investment_account:
+                    # Create expense in primary account (negative amount - money leaving)
+                    expense_id = str(uuid.uuid4())
+                    primary_expense = Expenses(
+                        expenseID=expense_id,
+                        userID=current_user.id,
+                        accountID=account_id,
+                        description=transaction_name,
+                        amount=amount,  # Negative amount (expense from primary)
+                        dateProcessed=date_processed,
+                        category=category
+                    )
+                    db.session.add(primary_expense)
+                    total_amount += amount  # Subtract from primary account
+                    created_count += 1
+                    
+                    # Create contribution in investment account (positive amount - money coming in)
+                    contribution_id = str(uuid.uuid4())
+                    contribution_amount = abs(raw_amount)  # Positive amount for investment account
+                    investment_expense = Expenses(
+                        expenseID=contribution_id,
+                        userID=current_user.id,
+                        accountID=investment_account.id,
+                        description=f"Contribution: {transaction_name}",
+                        amount=contribution_amount,  # Positive amount (contribution to investment)
+                        dateProcessed=date_processed,
+                        category=category
+                    )
+                    db.session.add(investment_expense)
+                    investment_account.balance += contribution_amount  # Add to investment account balance
+                    investment_account.lastUpdated = datetime.now()
+                    created_count += 1
+                    
+                    # Update goals linked to the investment account
+                    update_investment_goals(current_user.id, investment_account.id, contribution_amount)
+                else:
+                    # Fallback: create as regular expense if investment account creation fails
+                    expense_id = str(uuid.uuid4())
+                    new_expense = Expenses(
+                        expenseID=expense_id,
+                        userID=current_user.id,
+                        accountID=account_id,
+                        description=transaction_name,
+                        amount=amount,
+                        dateProcessed=date_processed,
+                        category=category
+                    )
+                    db.session.add(new_expense)
+                    total_amount += amount
+                    created_count += 1
+            else:
+                # Could not extract account name, create as regular expense
+                expense_id = str(uuid.uuid4())
+                new_expense = Expenses(
+                    expenseID=expense_id,
+                    userID=current_user.id,
+                    accountID=account_id,
+                    description=transaction_name,
+                    amount=amount,
+                    dateProcessed=date_processed,
+                    category=category
+                )
+                db.session.add(new_expense)
+                total_amount += amount
+                created_count += 1
+        else:
+            # Regular transaction (non-investment or income)
+            expense_id = str(uuid.uuid4())
+            new_expense = Expenses(
+                expenseID=expense_id,
+                userID=current_user.id,
+                accountID=account_id,
+                description=transaction_name,
+                amount=amount,
+                dateProcessed=date_processed,
+                category=category
+            )
+            db.session.add(new_expense)
+            total_amount += amount
+            created_count += 1
 
-    # --- Update account balance ---
-    account = Account.query.get(account_id)
-    if account:
-        account.balance += total_amount
-        account.lastUpdated = datetime.now()
+    # --- Update primary account balance ---
+    if primary_account:
+        primary_account.balance += total_amount
+        primary_account.lastUpdated = datetime.now()
 
     db.session.commit()
 
@@ -583,8 +771,8 @@ def create_expenses_bulk():
     # --- Return result ---
     return jsonify({
         "message": f"{created_count} transactions imported successfully.",
-        "accountName": account.accountName if account else "Unknown",
-        "newBalance": account.balance if account else 0,
+        "accountName": primary_account.accountName if primary_account else "Unknown",
+        "newBalance": primary_account.balance if primary_account else 0,
         "exceededLimits": exceeded_limits
     }), 201
 
@@ -606,7 +794,7 @@ def update_expense(expense_id):
         try:
             expense.dateProcessed = datetime.fromisoformat(data['dateProcessed'])
         except (TypeError, ValueError):
-            return jsonify({'error': 'Invalid date format. Use ISO 8601.'}), 400
+            return jsonify({'error': 'Invalid date formata. Use ISO 8601.'}), 400
     if 'amount' in data:
         try:
             new_amount = float(data['amount'])
@@ -762,7 +950,8 @@ def get_goals():
         'goalName': goal.goalName,
         'goalDescription': goal.goalDescription,
         'target': goal.target,
-        'progress': goal.progress
+        'progress': goal.progress,
+        'accountID': goal.accountID
     } for goal in goals])
 
 @api.route('/goals', methods=['POST'])
@@ -772,6 +961,14 @@ def create_goal():
 
     # Generate unique goalID
     goal_id = str(uuid.uuid4())
+    
+    # Get accountID if provided (optional for backward compatibility)
+    account_id = data.get('accountID')
+    if account_id:
+        # Verify the account belongs to the user
+        account = Account.query.filter_by(id=account_id, userID=current_user.id).first()
+        if not account:
+            return jsonify({'error': 'Account not found or does not belong to user'}), 404
 
     new_goal = Goals(
         goalID=goal_id,
@@ -779,7 +976,8 @@ def create_goal():
         goalName=data.get('goalName'),
         goalDescription=data.get('goalDescription', ''),
         target=data.get('target'),
-        progress=data.get('progress', 0.0)
+        progress=data.get('progress', 0.0),
+        accountID=account_id
     )
     db.session.add(new_goal)
     db.session.commit()
@@ -802,9 +1000,28 @@ def update_goal(goal_id):
         goal.goalName = data['goalName']
     if 'goalDescription' in data:
         goal.goalDescription = data['goalDescription']
+    if 'accountID' in data:
+        account_id = data['accountID']
+        if account_id:
+            # Verify the account belongs to the user
+            account = Account.query.filter_by(id=account_id, userID=current_user.id).first()
+            if not account:
+                return jsonify({'error': 'Account not found or does not belong to user'}), 404
+        goal.accountID = account_id
 
     db.session.commit()
     return jsonify({'message': 'Goal updated successfully'})
+
+@api.route('/goals/<goal_id>', methods=['DELETE'])
+@login_required
+def delete_goal(goal_id):
+    goal = Goals.query.filter_by(goalID=goal_id, userID=current_user.id).first()
+    if not goal:
+        return jsonify({'error': 'Goal not found'}), 404
+
+    db.session.delete(goal)
+    db.session.commit()
+    return jsonify({'message': 'Goal deleted successfully'}), 200
 
 
 @api.route('/goals/<goal_id>/contributions', methods=['POST'])

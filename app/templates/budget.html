@@ -121,6 +121,10 @@
       <h2>Import Transactions</h2>
       <p>Select a CSV file to import your bank transactions.</p>
       <div class="modal-actions">
+        <select id="importAccountSelect" class="input-box" style="margin-bottom: 10px;">
+          <option value="">Loading accounts...</option>
+          <!-- Accounts will be populated dynamically -->
+        </select>
         <input type="file" id="csvFile" accept=".csv">
         
         <button id="upload-button">Upload</button>
@@ -147,6 +151,10 @@
       <h2>Add New Goal</h2>
       <input type="text" id="goalNameInput" placeholder="Goal Name" class="input-box" />
       <input type="number" id="goalAmountInput" placeholder="Goal Amount" class="input-box" />
+      <select id="goalAccountSelect" class="input-box" style="margin-top: 10px;">
+        <option value="">No Account (General Goal)</option>
+        <!-- Accounts will be populated dynamically -->
+      </select>
       <button id="saveGoalButton" class="add-goal-button">Save Goal</button>
     </div>
   </div>
