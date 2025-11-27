@@ -138,9 +138,9 @@ font-size: 1rem;
     color: #333;
 
     /* Gradient fill */
+    /* Will, you can change the below to Wheat if you want consistency*/
     background: linear-gradient(45deg, #ff6b6b, #f8c210, #4ecdc4, #5d5dfc);
     -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
 }
 
 
