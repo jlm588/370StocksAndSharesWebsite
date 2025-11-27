@@ -1050,8 +1050,9 @@ body.budget {
 }
 
 .white-box {
-   
-    padding: 15px;
+    color : white;
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 15px;  
     margin-bottom: 15px;
     min-height: 100px;
     display: flex;
