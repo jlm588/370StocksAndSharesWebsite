@@ -11,35 +11,7 @@
 </head>
 
 <body>
-    <!-- Navigation Bar -->
-    <nav class="flex-nav">
-        <!-- Top bar -->
-        <div class="nav-container">
-            <!-- Hamburger -->
-            <div class="hamburger">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-
-            <!-- Logo -->
-            <a href="{{ url_for('home') }}" class="logo">
-                <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
-            </a>
-
-            <!-- Navigation menu -->
-            <ul class="nav-links">
-                <li><a href="{{ url_for('home') }}">Home</a></li>
-                <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
-                <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
-                <li><a href="{{ url_for ('portfolio') }}">Portfolio</a></li>
-                <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
-                <li><a href="{{ url_for('budget') }}">Budget</a></li>
-                <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
-                <li><a href="{{ url_for('login') }}">Login</a></li>
-            </ul>
-        </div>
-    </nav>
+    {% include '_nav.html' %}
 
   <div class="import-container">
     <button id="import-button">Import CSV</button>
@@ -226,58 +198,5 @@
 <script src="{{ url_for('static', filename='js/spending_limits.js') }}"></script>
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 
-<script>
-// Navigation menu toggle
-const hamburger = document.querySelector(".hamburger");
-const navLinks = document.querySelector(".nav-links");
-const navLinkAnchors = document.querySelectorAll(".nav-links a");
-
-// Toggle sidebar
-if (hamburger) {
-    hamburger.addEventListener("click", () => {
-        navLinks.classList.toggle("open");
-        hamburger.classList.toggle("active");
-        document.body.classList.toggle("sidebar-open");
-    });
-}
-
-// Close sidebar and navigate when selecting a link on mobile
-navLinkAnchors.forEach((link) => {
-    link.addEventListener("click", (event) => {
-        if (window.matchMedia("(max-width: 768px)").matches) {
-            event.preventDefault();
-
-            const destination = link.getAttribute("href");
-            if (navLinks) {
-                navLinks.classList.remove("open");
-            }
-            if (hamburger) {
-                hamburger.classList.remove("active");
-            }
-            document.body.classList.remove("sidebar-open");
-
-            // Allow the close animation to begin before navigating
-            setTimeout(() => {
-                window.location.href = destination;
-            }, 150);
-        }
-    });
-});
-
-// Close sidebar when clicking outside
-document.addEventListener("click", (e) => {
-    const navLinks = document.querySelector(".nav-links");
-    const hamburger = document.querySelector(".hamburger");
-    if (
-        navLinks.classList.contains("open") &&
-        !navLinks.contains(e.target) &&
-        !hamburger.contains(e.target)
-    ) {
-        navLinks.classList.remove("open");
-        hamburger.classList.remove("active");
-        document.body.classList.remove("sidebar-open");
-    }
-});
-</script>
 </body>
 </html>

@@ -1,0 +1,79 @@
+<nav class="flex-nav">
+    <div class="nav-container">
+        <!-- Hamburger -->
+        <div class="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <!-- Logo -->
+        <a href="{{ url_for('home') }}" class="logo">
+            <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
+        </a>
+
+        <!-- Navigation menu -->
+        <ul class="nav-links">
+            <li><a href="{{ url_for('home') }}">Home</a></li>
+            <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
+            <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
+            <li><a href="{{ url_for('portfolio') }}">Portfolio</a></li>
+            <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
+            <li><a href="{{ url_for('budget') }}">Budget</a></li>
+            <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
+            {% if current_user.is_authenticated %}
+            <li><a href="{{ url_for('logout') }}" class="logout-link">Logout</a></li>
+            <li class="user-indicator">
+                <span class="user-badge" title="{{ current_user.username }}">
+                    {{ current_user.username[:2] | upper }}
+                </span>
+            </li>
+            {% else %}
+            <li><a href="{{ url_for('login') }}">Sign In</a></li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>
+
+<script>
+(function() {
+    const hamburger = document.querySelector(".hamburger");
+    const navLinks = document.querySelector(".nav-links");
+    const navLinkAnchors = document.querySelectorAll(".nav-links a");
+
+    if (hamburger) {
+        hamburger.addEventListener("click", () => {
+            navLinks.classList.toggle("open");
+            hamburger.classList.toggle("active");
+            document.body.classList.toggle("sidebar-open");
+        });
+    }
+
+    navLinkAnchors.forEach((link) => {
+        link.addEventListener("click", (event) => {
+            if (window.matchMedia("(max-width: 768px)").matches) {
+                event.preventDefault();
+                const destination = link.getAttribute("href");
+                if (navLinks) navLinks.classList.remove("open");
+                if (hamburger) hamburger.classList.remove("active");
+                document.body.classList.remove("sidebar-open");
+                setTimeout(() => { window.location.href = destination; }, 150);
+            }
+        });
+    });
+
+    document.addEventListener("click", (e) => {
+        const navLinks = document.querySelector(".nav-links");
+        const hamburger = document.querySelector(".hamburger");
+        if (
+            navLinks && navLinks.classList.contains("open") &&
+            !navLinks.contains(e.target) &&
+            !hamburger.contains(e.target)
+        ) {
+            navLinks.classList.remove("open");
+            hamburger.classList.remove("active");
+            document.body.classList.remove("sidebar-open");
+        }
+    });
+})();
+</script>

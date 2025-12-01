@@ -221,6 +221,42 @@ nav.flex-nav .nav-links li a:active {
     transform: translateY(0);
 }
 
+/* User login indicator */
+.user-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+}
+
+.user-badge {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #1d2141;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    cursor: default;
+    box-shadow: 0 2px 8px rgba(251, 191, 36, 0.4);
+    border: 2px solid #fff;
+}
+
+nav.flex-nav .nav-links li a.logout-link {
+    background: transparent;
+    border: 2px solid #f87171;
+    color: #f87171;
+}
+
+nav.flex-nav .nav-links li a.logout-link:hover {
+    background: #f87171;
+    color: #1d2141;
+}
+
 @media (max-width: 768px) {
     nav.flex-nav .nav-container {
         flex-direction: row;
