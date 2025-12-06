@@ -11,6 +11,28 @@ window.stockCache = {};
 // https://api.polygon.io/v2/aggs/ticker/qwerty/range/1/day/2000-01-01/2025-01-01?adjusted=true&sort=asc&limit=5000&apiKey=8040VV40Wx3WLptxkKZlai_DJ2wpezu0 Example of invalid stock name
 // https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2000-01-01/2025-01-01?adjusted=true&sort=asc&limit=5000&apiKey=8040VV40Wx3WLptxkKZlai_DJ2wpezu0 Example of valid response
 
+async function delete_stock(symbol)
+{
+    console.log("attempting to remove " + symbol + "From database");
+    try {
+    const response = await fetch("/api/delete_stock", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ stock_name: symbol })
+    });
+
+    const result = await response.json();
+
+    if (!result.success) {
+      console.error("Failed to delete stock:", result.message || result.error);
+    }
+
+    return result;
+  } catch (err) {
+    console.error("Error deleting stock:", err);
+    return { success: false, error: err.message };
+  }
+}
 
 async function save_stock(stockData){
     try {
@@ -55,10 +77,14 @@ async function load_stock() {
     });
 
     console.log("Loaded stocks into stockCache:", window.stockCache);
+    populate_window();
 
   } catch (err) {
     console.error("Error loading stocks:", err);
   }
+}
+
+async function populate_window(){
     const container = document.getElementById("watchlist-container");
     const form = document.getElementById("add-form");
   for (const symbol in window.stockCache) {
@@ -111,8 +137,20 @@ async function load_stock() {
 
     // --- Remove button ---
     const removeBtn = document.createElement("button");
+    const item_symbol = symbol;
     removeBtn.textContent = "Remove";
-    removeBtn.addEventListener("click", () => newItem.remove());
+    removeBtn.addEventListener("click", () => {
+        newItem.remove();
+        delete window.stockCache[item_symbol];
+        delete_stock(item_symbol);
+    }
+);
+
+
+
+    /* Make call to database to remove the symbol and stock */
+
+    
 
     // --- Append everything inline ---
     newItem.appendChild(symbolSpan);
@@ -128,7 +166,6 @@ async function load_stock() {
   }
 
 }
-
 
 async function fetchStockData(symbol) {
   const start = "2000-01-01";
@@ -490,6 +527,8 @@ async function watchlist() {
     const data = result.data;
     window.currentSymbol = symbol;
     window.stockCache[symbol] = data;
+
+    
       const newItem = document.createElement("div");
       // Dynamically Set colour of stock symbol based on close price
       const lastClose = data[data.length - 1].c;
@@ -543,7 +582,11 @@ async function watchlist() {
     // --- Remove button ---
     const removeBtn = document.createElement("button");
     removeBtn.textContent = "Remove";
-    removeBtn.addEventListener("click", () => newItem.remove());
+     removeBtn.addEventListener("click", () => {
+        newItem.remove();
+        delete window.stockCache[symbol];
+        delete_stock(symbol);
+    });
 
     // --- Append everything inline ---
     newItem.appendChild(symbolSpan);
