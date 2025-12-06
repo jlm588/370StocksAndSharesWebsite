@@ -59,6 +59,74 @@ async function load_stock() {
   } catch (err) {
     console.error("Error loading stocks:", err);
   }
+    const container = document.getElementById("watchlist-container");
+    const form = document.getElementById("add-form");
+  for (const symbol in window.stockCache) {
+  const data = window.stockCache[symbol];
+  const newItem = document.createElement("div");
+      // Dynamically Set colour of stock symbol based on close price
+      const lastClose = data[data.length - 1].c;
+      const prevClose = data[data.length - 2].c; // previous day
+    if (lastClose > prevClose) {
+        newItem.style.backgroundColor = "#438a43ff"; // light green
+    } else if (lastClose < prevClose) {
+        newItem.style.backgroundColor = "#8a4343ff"; // light red
+    } else {
+        newItem.style.backgroundColor = "#f0f0f0"; // neutral/light gray
+    }
+    newItem.classList.add("watchlist-item");
+    newItem.addEventListener("click", async () => {
+        const stockData = window.stockCache[symbol];
+        graphPlotData(symbol, stockData); // assumes graphPlotData takes (symbol, aggs)
+        window.currentSymbol = symbol;
+    });
+    const symbolSpan = document.createElement("span");
+    symbolSpan.textContent = symbol;
+    symbolSpan.classList.add("symbol");
+
+    // Clicking the symbol plots its graph using cached data
+    symbolSpan.addEventListener("click", async () => {
+        const stockData = window.stockCache[symbol];
+        graphPlotData(symbol, stockData); // assumes graphPlotData takes (symbol, aggs)
+        window.currentSymbol = symbol;
+    });
+    const openSpan = document.createElement("span");
+    openSpan.textContent = `Open: ${data[data.length - 1].o}`;
+    openSpan.classList.add("stock-info");
+
+    // --- Close price ---
+    const closeSpan = document.createElement("span");
+    closeSpan.textContent = `Close: ${data[data.length - 1].c}`;
+    closeSpan.classList.add("stock-info");
+
+    // -- High price --
+    const highSpan = document.createElement("span");
+    highSpan.textContent = `High: ${data[data.length - 1].h}`;
+    highSpan.classList.add("stock-info");
+
+    // -- Low price --
+    const lowSpan = document.createElement("span");
+    lowSpan.textContent = `Low: ${data[data.length - 1].l}`;
+    lowSpan.classList.add("stock-info");
+
+    // --- Remove button ---
+    const removeBtn = document.createElement("button");
+    removeBtn.textContent = "Remove";
+    removeBtn.addEventListener("click", () => newItem.remove());
+
+    // --- Append everything inline ---
+    newItem.appendChild(symbolSpan);
+    newItem.appendChild(openSpan);
+    newItem.appendChild(closeSpan);
+    newItem.appendChild(lowSpan);
+    newItem.appendChild(highSpan);
+    newItem.appendChild(removeBtn);
+
+    // --- Add to container ---
+    container.appendChild(newItem);
+    form.reset();
+  }
+
 }
 
 
