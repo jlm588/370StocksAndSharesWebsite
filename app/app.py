@@ -1316,6 +1316,18 @@ def get_stock():
     print(f"Loading stocks for user_id={user_id}: {stock_list}")
     return jsonify({"success": True, "stocks": stock_list}), 200
 
+@api.route("/delete_stock", methods=["POST"])
+@login_required
+def delete_stock():
+    data = request.get_json()
+    stock_name = data.get("stock_name")
+
+    stock_item = WatchlistItem.query.filter_by(user_id=current_user.id, symbol=stock_name).first()
+    if stock_item:
+        db.session.delete(stock_item)
+        db.session.commit()
+
+    return jsonify({"success": True, "message": f"{stock_name} removed"}), 200
 
 
 app.register_blueprint(api, url_prefix='/api')
