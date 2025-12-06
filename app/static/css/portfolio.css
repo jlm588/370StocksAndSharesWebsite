@@ -38,7 +38,7 @@ font-size: 1rem;
 }
 
 .submit-button {
-    /* width: 10%; */
+    width: 5%;
     /* height: 5px; */
     background: linear-gradient(to bottom, #fbbf24, #4202969c);
     color: #ffffff;
@@ -56,7 +56,7 @@ font-size: 1rem;
     overflow: hidden;
     display: flex;
     align-items: center;
-    justify-content: normal;
+    justify-content: center;
 }
 
 #watchlist-container {
@@ -384,7 +384,7 @@ font-size: 1rem;
   padding: 8px;
   border: none;
   border-radius: 8px;
-  width: 100%;
+  width: 10%;
   box-sizing: border-box;
   font-size: 1rem;
 }
