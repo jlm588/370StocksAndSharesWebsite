@@ -363,7 +363,10 @@ function getCategoryInfo(category) {
 async function fetchTipFromAPI(symbol) {
     try {
         const response = await fetch(`/api/stock_tip/${symbol}`);
+        console.log("calling stock tip");
+        
         const data = await response.json();
+        console.log(data);
             
         if (response.ok) {
             return {
@@ -411,6 +414,7 @@ async function fetchTipFromAPI(symbol) {
 
         try {
             const response = await fetch(`/api/stock_tip/${symbol}`);
+            console.log("calling stock tip");
             const data = await response.json();
 
             displayTip(data);
@@ -598,7 +602,7 @@ async function fetchTipFromAPI(symbol) {
     }
     
     /* Run These functions on page load */
-    loadInitialTip(); 
+    // loadInitialTip(); /* eating all the api calls per day */ 
     load_stock();
     watchlist();
 });
