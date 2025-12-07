@@ -1,8 +1,4 @@
 
-<<<<<<< HEAD
-# InvestEd Website
-=======
->>>>>>> 78954c881430392853e1a1ac1384cf743a8059c4
 
 # InvestEd — Financial Literacy & Education Tool (CMPT370 Team 5)
 
@@ -94,10 +90,5 @@ The app runs by default on port `5001` (see `if __name__ == "__main__"` block in
 ## Contributing
 - Keep changes scoped and consistent. When you modify models, test the app locally and verify the SQLite DB schema.
 
-<<<<<<< HEAD
-The Sqlite database is stored in `app/instance/db.sqlite`, and is subject to change 
-on pulls when team members push merge requests.
-=======
->>>>>>> 78954c881430392853e1a1ac1384cf743a8059c4
 
 
