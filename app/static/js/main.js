@@ -30,15 +30,56 @@ async function computeFileHash(file) {
 document.addEventListener("DOMContentLoaded", function() {
   const modal = document.getElementById("importModal");
   const btn = document.getElementById("import-button");
+  const importAccountSelect = document.getElementById("importAccountSelect");
+  
+  // Function to populate account dropdown in import modal
+  function populateImportAccountDropdown() {
+    if (!importAccountSelect) return;
+    
+    importAccountSelect.innerHTML = '<option value="">Loading accounts...</option>';
+    
+    fetch('/api/accounts')
+      .then(response => response.json())
+      .then(accounts => {
+        importAccountSelect.innerHTML = '';
+        if (accounts.length === 0) {
+          importAccountSelect.innerHTML = '<option value="">No accounts available</option>';
+          return;
+        }
+        
+        accounts.forEach(account => {
+          const option = document.createElement('option');
+          option.value = account.id;
+          option.textContent = account.accountName;
+          // Select Primary Account by default if it exists
+          if (account.accountName === 'Primary Account') {
+            option.selected = true;
+          }
+          importAccountSelect.appendChild(option);
+        });
+        
+        // If no account is selected and we have accounts, select the first one
+        if (!importAccountSelect.value && accounts.length > 0) {
+          importAccountSelect.value = accounts[0].id;
+        }
+      })
+      .catch(error => {
+        console.error('Error loading accounts for import modal:', error);
+        importAccountSelect.innerHTML = '<option value="">Error loading accounts</option>';
+      });
+  }
   
   // Only run this code if the modal exists on this page
   if (modal) {
     const close = modal.querySelector(".close");
 >>>>>>> origin/main
 
-btn.onclick = function() {
-  modal.style.display = "block";
-}
+    if (btn) {
+      btn.onclick = function() {
+        modal.style.display = "block";
+        populateImportAccountDropdown();
+      };
+    }
 
 close.onclick = function() {
   modal.style.display = "none";
@@ -346,6 +387,10 @@ document.addEventListener("DOMContentLoaded", () => {
             Category: tx.Name || tx.Description || tx.Category || tx.Type || ''
           }));
 
+          // Get selected account ID
+          const importAccountSelect = document.getElementById("importAccountSelect");
+          const accountID = importAccountSelect && importAccountSelect.value ? parseInt(importAccountSelect.value) : null;
+          
           // Send to backend API
           fetch('/api/expenses/bulk', {
             method: 'POST',
@@ -354,7 +399,7 @@ document.addEventListener("DOMContentLoaded", () => {
             },
             body: JSON.stringify({
               transactions,
-              accountName: 'Primary Account',
+              accountID: accountID,
               fileHash,
               fileName: file.name
             })
@@ -403,6 +448,31 @@ document.addEventListener("DOMContentLoaded", () => {
             loadAccounts();
             initMonthComparisonChart();
             initCategorySpendingChart();
+
+            // Store previous goal states before reloading
+            const previousGoals = cachedGoals || [];
+            const previousCompletedGoals = new Set(
+                previousGoals
+                    .filter(g => g.target > 0 && g.progress >= g.target)
+                    .map(g => g.goalID)
+            );
+
+            // Reload goals and check for newly completed ones
+            loadGoals().then(() => {
+                // Check for newly completed goals after a short delay to ensure goals are loaded
+                setTimeout(() => {
+                    const currentGoals = cachedGoals || [];
+                    currentGoals.forEach(goal => {
+                        const isCompleted = goal.target > 0 && goal.progress >= goal.target;
+                        const wasCompleted = previousCompletedGoals.has(goal.goalID);
+                        
+                        // If goal is now completed but wasn't before, celebrate
+                        if (isCompleted && !wasCompleted) {
+                            triggerGoalCelebration(goal.goalName);
+                        }
+                    });
+                }, 100);
+            });
 
             if (typeof window.refreshTransactionHistory === 'function') {
                 window.refreshTransactionHistory();
@@ -563,15 +633,15 @@ function loadExpenses() {
 // Load goals from database
 function loadGoals() {
   const goalsContainer = document.querySelector('.goals-container');
-  if (!goalsContainer) return;
+  if (!goalsContainer) return Promise.resolve([]);
 
-  fetch('/api/goals')
+  return fetch('/api/goals')
     .then(response => response.json())
     .then(goals => {
       cachedGoals = goals;
       if (goals.length === 0) {
         goalsContainer.innerHTML = '<div class="goal-item"><p>No goals yet. Add one to get started!</p></div>';
-        return;
+        return goals;
       }
 
       goalsContainer.innerHTML = '';
@@ -600,14 +670,19 @@ function loadGoals() {
             <button class="withdraw-goal-btn" data-goal-id="${goal.goalID}">Remove</button>
             <button class="projection-goal-btn" data-goal-id="${goal.goalID}">Projection</button>
             <button class="edit-goal-btn" data-goal-id="${goal.goalID}">Edit</button>
+            <button class="delete-goal-btn" data-goal-id="${goal.goalID}" style="background-color: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.9rem;">Delete</button>
           </div>
         `;
         goalsContainer.appendChild(goalItem);
       });
 
       attachGoalActionHandlers();
+      return goals; // Return goals for promise chaining
     })
-    .catch(error => console.error('Error loading goals:', error));
+    .catch(error => {
+      console.error('Error loading goals:', error);
+      return [];
+    });
 }
 
 function attachGoalActionHandlers() {
@@ -615,6 +690,13 @@ function attachGoalActionHandlers() {
     btn.addEventListener('click', (e) => {
       const goalId = e.target.getAttribute('data-goal-id');
       editGoal(goalId);
+    });
+  });
+
+  document.querySelectorAll('.delete-goal-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const goalId = e.target.getAttribute('data-goal-id');
+      deleteGoal(goalId);
     });
   });
 
@@ -1168,6 +1250,7 @@ function editGoal(goalId) {
         const goalModal = document.getElementById("goalModal");
         const goalNameInput = document.getElementById("goalNameInput");
         const goalAmountInput = document.getElementById("goalAmountInput");
+        const goalAccountSelect = document.getElementById("goalAccountSelect");
         const modalTitle = goalModal.querySelector('h2');
         
         // Update modal title
@@ -1176,6 +1259,31 @@ function editGoal(goalId) {
         // Populate fields
         goalNameInput.value = goal.goalName;
         goalAmountInput.value = goal.target;
+        
+        // Populate account dropdown and set selected account
+        if (goalAccountSelect) {
+          // First populate the dropdown
+          goalAccountSelect.innerHTML = '<option value="">No Account (General Goal)</option>';
+          fetch('/api/accounts')
+            .then(response => response.json())
+            .then(accounts => {
+              accounts.forEach(account => {
+                const option = document.createElement('option');
+                option.value = account.id;
+                option.textContent = account.accountName;
+                goalAccountSelect.appendChild(option);
+              });
+              // Set the selected account if goal has one
+              if (goal.accountID) {
+                goalAccountSelect.value = goal.accountID;
+              } else {
+                goalAccountSelect.value = "";
+              }
+            })
+            .catch(error => {
+              console.error('Error loading accounts for goal edit:', error);
+            });
+        }
         
         // Show modal
         goalModal.style.display = "block";
@@ -1186,7 +1294,67 @@ function editGoal(goalId) {
       alert('Failed to load goal data.');
     });
 }
->>>>>>> origin/main
+
+function deleteGoal(goalId) {
+  // Confirm deletion
+  if (!confirm('Are you sure you want to delete this goal? This action cannot be undone.')) {
+    return;
+  }
+
+  // Fetch goal data to show name in confirmation
+  fetch('/api/goals')
+    .then(response => response.json())
+    .then(goals => {
+      const goal = goals.find(g => g.goalID === goalId);
+      const goalName = goal ? goal.goalName : 'this goal';
+      
+      // Delete the goal
+      fetch(`/api/goals/${goalId}`, {
+        method: 'DELETE'
+      })
+        .then(response => {
+          if (!response.ok) {
+            return response.json().then(data => {
+              throw new Error(data.error || 'Failed to delete goal');
+            });
+          }
+          return response.json();
+        })
+        .then(data => {
+          console.log('Goal deleted:', data);
+          alert(`Goal "${goalName}" has been deleted successfully.`);
+          loadGoals(); // Reload goals to update the display
+        })
+        .catch(error => {
+          console.error('Error deleting goal:', error);
+          alert('Failed to delete goal: ' + error.message);
+        });
+    })
+    .catch(error => {
+      console.error('Error fetching goal:', error);
+      // Still try to delete even if we can't fetch the name
+      fetch(`/api/goals/${goalId}`, {
+        method: 'DELETE'
+      })
+        .then(response => {
+          if (!response.ok) {
+            return response.json().then(data => {
+              throw new Error(data.error || 'Failed to delete goal');
+            });
+          }
+          return response.json();
+        })
+        .then(data => {
+          console.log('Goal deleted:', data);
+          alert('Goal deleted successfully.');
+          loadGoals();
+        })
+        .catch(error => {
+          console.error('Error deleting goal:', error);
+          alert('Failed to delete goal: ' + error.message);
+        });
+    });
+}
 
 document.addEventListener("DOMContentLoaded", function() {
   const addGoalBtn = document.getElementById("add-goal-button");
@@ -1196,6 +1364,30 @@ document.addEventListener("DOMContentLoaded", function() {
   const goalsContainer = document.querySelector(".goals-container");
   const goalNameInput = document.getElementById("goalNameInput");
   const goalAmountInput = document.getElementById("goalAmountInput");
+  const goalAccountSelect = document.getElementById("goalAccountSelect");
+
+  // Function to populate account dropdown
+  function populateGoalAccountDropdown() {
+    if (!goalAccountSelect) return;
+    
+    // Clear existing options except the first one
+    goalAccountSelect.innerHTML = '<option value="">No Account (General Goal)</option>';
+    
+    // Fetch accounts and populate dropdown
+    fetch('/api/accounts')
+      .then(response => response.json())
+      .then(accounts => {
+        accounts.forEach(account => {
+          const option = document.createElement('option');
+          option.value = account.id;
+          option.textContent = account.accountName;
+          goalAccountSelect.appendChild(option);
+        });
+      })
+      .catch(error => {
+        console.error('Error loading accounts for goal modal:', error);
+      });
+  }
 
   // Only run this code if the goal-related elements exist on this page
   if (addGoalBtn && goalModal && closeGoalModal && saveGoalButton && goalsContainer && goalNameInput && goalAmountInput) {
@@ -1207,18 +1399,27 @@ document.addEventListener("DOMContentLoaded", function() {
       goalModal.style.display = "block";
       goalNameInput.value = "";
       goalAmountInput.value = "";
+      if (goalAccountSelect) {
+        goalAccountSelect.value = "";
+        populateGoalAccountDropdown();
+      }
     });
 
     // Close modal
     closeGoalModal.addEventListener("click", () => {
       goalModal.style.display = "none";
       currentEditingGoalId = null;
+      if (goalAccountSelect) {
+        goalAccountSelect.value = "";
+      }
     });
 
     // Save goal
     saveGoalButton.addEventListener("click", () => {
       const name = goalNameInput.value.trim();
       const amount = goalAmountInput.value.trim();
+      const accountID = goalAccountSelect ? (goalAccountSelect.value ? parseInt(goalAccountSelect.value) : null) : null;
+
       if (name && amount) {
 <<<<<<< HEAD
         const goalDiv = document.createElement("div");
@@ -1229,15 +1430,20 @@ document.addEventListener("DOMContentLoaded", function() {
 =======
         if (currentEditingGoalId) {
           // Update existing goal
+          const updateData = {
+            goalName: name,
+            target: parseFloat(amount)
+          };
+          if (accountID !== null) {
+            updateData.accountID = accountID;
+          }
+          
           fetch(`/api/goals/${currentEditingGoalId}`, {
             method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-              goalName: name,
-              target: parseFloat(amount)
-            })
+            body: JSON.stringify(updateData)
           })
           .then(response => response.json())
           .then(data => {
@@ -1252,16 +1458,21 @@ document.addEventListener("DOMContentLoaded", function() {
           });
         } else {
           // Create new goal
+          const createData = {
+            goalName: name,
+            target: parseFloat(amount),
+            progress: 0.0
+          };
+          if (accountID !== null) {
+            createData.accountID = accountID;
+          }
+          
           fetch('/api/goals', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
             },
-            body: JSON.stringify({
-              goalName: name,
-              target: parseFloat(amount),
-              progress: 0.0
-            })
+            body: JSON.stringify(createData)
           })
           .then(response => response.json())
           .then(data => {
@@ -1283,6 +1494,9 @@ document.addEventListener("DOMContentLoaded", function() {
       if (event.target === goalModal) {
         goalModal.style.display = "none";
         currentEditingGoalId = null;
+        if (goalAccountSelect) {
+          goalAccountSelect.value = "";
+        }
       }
     });
   }

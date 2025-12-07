@@ -10,20 +10,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Honk:MORF,SHLN@35,46.4&family=Sour+Gummy:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
 </head>
 
-
-            <!-- Navigation menu -->
-            <ul class="nav-links">
-                <li><a href="{{ url_for('home') }}">Home</a></li>
-                <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
-                <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
-                <li><a href="{{ url_for ('portfolio') }}">Portfolio</a></li>
-                <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
-                <li><a href="{{ url_for('budget') }}">Budget</a></li>
-                <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
-                <li><a href="{{ url_for('login') }}">Login</a></li>
-            </ul>
-        </div>
-    </nav>
+<body>
+    {% include '_nav.html' %}
 
   <!-- Navbar -->
   <nav class="flex-nav">
@@ -120,8 +108,6 @@
       </div>
     </section>
 
-<<<<<<< HEAD
-=======
     <section class="dashboard-section budget-visualizer-section">
       <h2>Budget Visualizer</h2>
       <div class="chart-container">
@@ -137,7 +123,6 @@
     </section>
   </div>
 
->>>>>>> origin/main
 
   <!-- Import Modal -->
   <div id="importModal" class="modal">
@@ -145,6 +130,10 @@
       <h2>Import Transactions</h2>
       <p>Select a CSV file to import your bank transactions.</p>
       <div class="modal-actions">
+        <select id="importAccountSelect" class="input-box" style="margin-bottom: 10px;">
+          <option value="">Loading accounts...</option>
+          <!-- Accounts will be populated dynamically -->
+        </select>
         <input type="file" id="csvFile" accept=".csv">
         <button id="upload-button">Upload</button>
         <button class="close">&times;</button>
@@ -153,11 +142,9 @@
     </div>
   </div>
 
-<<<<<<< HEAD
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-=======
   <!-- Account Modal -->
   <div id="accountModal" class="modal">
     <div class="modal-content">
@@ -176,6 +163,10 @@
       <h2>Add New Goal</h2>
       <input type="text" id="goalNameInput" placeholder="Goal Name" class="input-box" />
       <input type="number" id="goalAmountInput" placeholder="Goal Amount" class="input-box" />
+      <select id="goalAccountSelect" class="input-box" style="margin-top: 10px;">
+        <option value="">No Account (General Goal)</option>
+        <!-- Accounts will be populated dynamically -->
+      </select>
       <button id="saveGoalButton" class="add-goal-button">Save Goal</button>
     </div>
   </div>
@@ -246,6 +237,6 @@
 <script src="{{ url_for('static', filename='js/PapaParse_min.js') }}"></script>  
 <script src="{{ url_for('static', filename='js/spending_limits.js') }}"></script>
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
->>>>>>> origin/main
+
 </body>
 </html>

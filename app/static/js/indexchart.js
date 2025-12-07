@@ -192,16 +192,7 @@ export default function define(runtime, observer) {
 
 
 
-  String s = _addStock()
-
-  // const fileAttachments = new Map([
-
-
-  //wait until user starts simulation
-  gamestart = false;
-  while (!gamestart) {   
-
-  const fileAttachments = new Map([
+   const fileAttachments = new Map([
     ["GOOG.csv", {url: new URL("/static/csv/3ca44f93993f84575ab5461b4097d37b814438266e8cfe8774f70882f49bb289143c190963a158e8dc886989433af1161798ba76f2f4b36d17cc7150cba94477.csv", import.meta.url), mimeType: "text/csv", toString}],
     ["IBM.csv", {url: new URL("/static/csv/c56b9e232d72bf1df96ca3eeca37e29e811adb72f49d943659a0006c015e74d2c429186d9dca251060784f364eb2a16fd39584695d523588bdcb87e4d9eac650.csv", import.meta.url), mimeType: "text/csv", toString}],
     ["AAPL.csv", {url: new URL("/static/csv/3ccff97fd2d93da734e76829b2b066eafdaac6a1fafdec0faf6ebc443271cfc109d29e80dd217468fcb2aff1e6bffdc73f356cc48feb657f35378e6abbbb63b9.csv", import.meta.url), mimeType: "text/csv", toString}],
@@ -219,4 +210,4 @@ export default function define(runtime, observer) {
   main.variable(observer()).define(["Plot","d3","stocks"], _7);
   return main;
   }
-}
+

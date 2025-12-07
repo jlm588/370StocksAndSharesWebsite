@@ -1,11 +1,18 @@
+
+# macOS artifacts
 .DS_Store
+app/static/.DS_Store
+
 .gitignore.swp
 app/app.cpython-313.pyc
 client.cpython-313.pyc
 app/__pycache__/app.cpython-313.pyc
+app/instance/db.sqlite
 
 # Environment variables
 .env
+.env.*
+*.env
 
 # Python
 __pycache__/
@@ -15,21 +22,32 @@ env/
 venv/
 venv3/
 .venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.tox/
+
+# Coverage and test artifacts
+.coverage*
+coverage.xml
+htmlcov/
 
 # Distribution / packaging
 build/
 dist/
 *.egg-info/
 
-# Pytest
-.pytest_cache/
-
 # Flask instance folder
 instance/
+
+# Node / frontend artifacts
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
 
 # Editor directories and files
 .vscode/
 .idea/
 *.swp
-
-
+*.log

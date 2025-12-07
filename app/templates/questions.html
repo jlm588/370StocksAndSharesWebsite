@@ -13,7 +13,16 @@
 </head>
 
 <nav class="flex-nav">
+        <!-- Top bar -->
         <div class="nav-container">
+            <!-- Hamburger -->
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <!-- Logo -->
             <a href="{{ url_for('home') }}" class="logo">
                 <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
             </a>
@@ -38,46 +47,175 @@
         <section class="quiz-question">
             <div class="title card--fixedWidth">
                 <div class="card__description">
-                <div class="card__descriptionText">Placeholder Title</div>
+                <div class="card__descriptionText">{{ quiz.title }}</div>
                 </div>
             </div>
 
             <div class="card card--fixedWidth">
                 <div class="card__description">
-                <div class="card__descriptionText">Placeholder Question</div>
+                <div class="card__descriptionText" id="question-text">{{ questions[0].question }}</div>
                 </div>
             </div>
 
-            <div class="answers">
-                <div class="answer card--fixedWidth" onclick="selectAnswer(this)">
-                    <div class="card__description">
-                    <div class="card__descriptionText">Answer 1</div>
-                    </div>
-                </div>
+            <div class="answers" id="answers-container">
+                <!-- answers rendered by inline JS -->
+            </div>
 
-                <div class="answer card--fixedWidth" onclick="selectAnswer(this)">
-                    <div class="card__description">
-                    <div class="card__descriptionText">Answer 2</div>
-                    </div>
-                </div>
-
-                <div class="answer card--fixedWidth" onclick="selectAnswer(this)">
-                    <div class="card__description">
-                    <div class="card__descriptionText">Answer 3</div>
-                    </div>
-                </div>
-
-                <div class="answer card--fixedWidth" onclick="selectAnswer(this)">
-                    <div class="card__description">
-                    <div class="card__descriptionText">Answer 4</div>
-                    </div>
+            <div class="title card--fixedWidth">
+                <div class="card__description">
+                    <div class="card__descriptionText"><span id="question-counter">Question 1 of {{ questions|length }}</span></div>
                 </div>
             </div>
-        </section>
+
+            <div style="display:none;" id="quiz-json">{{ questions|tojson }}</div>
+
+
+            <script>
+                // Inline quiz logic (uses server-injected questions JSON)
+                const QUESTIONS = JSON.parse(document.getElementById('quiz-json').textContent || '[]');
+                let currentQuestionIndex = 0;
+                const selectedAnswers = new Array(QUESTIONS.length).fill(null);
+
+                function renderAnswersFor(index){
+                    const container = document.getElementById('answers-container');
+                    container.innerHTML = '';
+                    const q = QUESTIONS[index];
+                    if (!q) return;
+                    q.answers.forEach((a, i) => {
+                        const div = document.createElement('div');
+                        div.className = 'answer card--fixedWidth';
+                        div.tabIndex = 0;
+                        div.setAttribute('role', 'button');
+                        div.innerHTML = `<div class="card__description"><div class="card__descriptionText">${a}</div></div>`;
+                        div.addEventListener('click', () => selectAnswer(i));
+                        container.appendChild(div);
+                    });
+
+                    // restore selection highlight
+                    const sel = selectedAnswers[index];
+                    if (sel !== null){
+                        const answers = container.querySelectorAll('.answer');
+                        if (answers[sel]) answers[sel].classList.add('selected');
+                    }
+                }
+
+                function displayQuestion(index){
+                    if (index < 0 || index >= QUESTIONS.length) return;
+                    currentQuestionIndex = index;
+                    const q = QUESTIONS[index];
+                    document.getElementById('question-text').textContent = q.question;
+                    renderAnswersFor(index);
+                    document.getElementById('question-counter').textContent = `Question ${index+1} of ${QUESTIONS.length}`;
+                }
+
+                function nextQuestion(){
+                    if (currentQuestionIndex < QUESTIONS.length - 1) displayQuestion(currentQuestionIndex + 1);
+                    else showResults();
+                }
+
+                function previousQuestion(){
+                    if (currentQuestionIndex > 0) displayQuestion(currentQuestionIndex - 1);
+                }
+
+                function selectAnswer(answerIndex){
+                    // save selection
+                    selectedAnswers[currentQuestionIndex] = answerIndex;
+                    // highlight
+                    const answers = document.querySelectorAll('.answer');
+                    answers.forEach(a => a.classList.remove('selected'));
+                    if (answers[answerIndex]) answers[answerIndex].classList.add('selected');
+
+                    // auto-advance shortly after selection
+                    setTimeout(() => {
+                        if (currentQuestionIndex < QUESTIONS.length - 1) nextQuestion();
+                        else showResults();
+                    }, 220);
+                }
+
+                function showResults(){
+                    let score = 0;
+                    for (let i=0;i<QUESTIONS.length;i++){
+                        const sel = selectedAnswers[i];
+                        if (sel !== null && sel === QUESTIONS[i].correct) score++;
+                    }
+                    // Show modal instead of alert
+                    document.getElementById('score-display').textContent = score;
+                    document.getElementById('total-questions').textContent = QUESTIONS.length;
+                    document.getElementById('results-modal').style.display = 'flex';
+                }
+
+                document.addEventListener('DOMContentLoaded', () => {
+                    displayQuestion(0);
+                });
+            </script>
+            
+            <!-- Results modal (hidden until quiz complete) -->
+            <div id="results-modal" style="display:none;" class="results-overlay">
+                <div class="results-box">
+                    <h2>Quiz Complete!</h2>
+                    <p class="results-score">Score: <span id="score-display">0</span> / <span id="total-questions">0</span></p>
+                    <a href="{{ url_for('quiz') }}" class="back-button">Back to Quiz</a>
+                </div>
+            </div>
+            </section>
         
         <footer>
             <p> 2025 InvestEd. All rights reserved.</p>
         </footer>
+
+    <script>
+    // Navigation menu toggle
+    const hamburger = document.querySelector(".hamburger");
+    const navLinks = document.querySelector(".nav-links");
+    const navLinkAnchors = document.querySelectorAll(".nav-links a");
+
+    // Toggle sidebar
+    if (hamburger) {
+        hamburger.addEventListener("click", () => {
+            navLinks.classList.toggle("open");
+            hamburger.classList.toggle("active");
+            document.body.classList.toggle("sidebar-open");
+        });
+    }
+
+    // Close sidebar and navigate when selecting a link on mobile
+    navLinkAnchors.forEach((link) => {
+        link.addEventListener("click", (event) => {
+            if (window.matchMedia("(max-width: 768px)").matches) {
+                event.preventDefault();
+
+                const destination = link.getAttribute("href");
+                if (navLinks) {
+                    navLinks.classList.remove("open");
+                }
+                if (hamburger) {
+                    hamburger.classList.remove("active");
+                }
+                document.body.classList.remove("sidebar-open");
+
+                // Allow the close animation to begin before navigating
+                setTimeout(() => {
+                    window.location.href = destination;
+                }, 150);
+            }
+        });
+    });
+
+    // Close sidebar when clicking outside
+    document.addEventListener("click", (e) => {
+        const navLinks = document.querySelector(".nav-links");
+        const hamburger = document.querySelector(".hamburger");
+        if (
+            navLinks.classList.contains("open") &&
+            !navLinks.contains(e.target) &&
+            !hamburger.contains(e.target)
+        ) {
+            navLinks.classList.remove("open");
+            hamburger.classList.remove("active");
+            document.body.classList.remove("sidebar-open");
+        }
+    });
+    </script>
             
 </body>
 
