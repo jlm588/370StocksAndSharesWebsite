@@ -46,6 +46,17 @@
         <div id="chart-root" style="margin-top:1rem;"></div>
     </div>
 
+    <div id="chart-container" style="padding: 1rem;">
+        <button id="buy-stock" class="btn">Buy Stock</button>
+        <div id="chart-root" style="margin-top:1rem;"></div>
+    </div>
+
+    <div id="chart-container" style="padding: 1rem;">
+        <button id="sell-stock" class="btn">Sell Stock</button>
+        <div id="chart-root" style="margin-top:1rem;"></div>
+    </div>
+
+
     <script type="module">
 
     import define from "/static/js/indexchart.js";
@@ -53,7 +64,7 @@
 
     const startBtn = document.getElementById('start-sim');
     startBtn.addEventListener('click', async () => {
-        startBtn.disabled = true;
+        // startBtn.disabled = true;
         startBtn.textContent = 'Starting...';
         try {
             const runtime = new Runtime();
@@ -61,8 +72,8 @@
             startBtn.textContent = 'Running';
         } catch (err) {
             console.error('Failed to start simulation module:', err);
-            startBtn.disabled = false;
-            startBtn.textContent = 'Start Simulation';
+            // startBtn.disabled = false;
+            // startBtn.textContent = 'Start Simulation';
             alert('Failed to start simulation (see console)');
         }
     });

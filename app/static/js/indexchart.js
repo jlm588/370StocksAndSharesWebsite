@@ -1,10 +1,6 @@
 //This chart shows the weekly price of several technology stocks from 2013 to 2018 relative to each stock’s price on the highlighted date. Hover over the chart to change the date for comparison. Data: [Yahoo Finance](https://finance.yahoo.com/lookup)
 function _1(md){return(
 md`<div style="color: grey; font: 13px/25.5px var(--sans-serif); text-transform: uppercase;"><h1 style="display: none;">Index chart</h1><a href="https://d3js.org/">D3</a> › <a href="/@d3/gallery">Gallery</a></div>
-
-# Index chart
-
-alrighty gotta go fast
 `
 )}
 
@@ -149,7 +145,7 @@ function _value(d3,stocks)
 
 
 function _4(md){return(
-md`The cell below merges five CSV files, adding the symbol for each stock as the first column for each row.`
+md` `
 )}
 
 async function _stocks(FileAttachment){return(
@@ -163,7 +159,7 @@ async function _stocks(FileAttachment){return(
 )}
 
 function _6(md){return(
-md`This representation can alternatively be produced using [Observable Plot](/plot/)’s concise API and built-in [normalize transform](/plot/transforms/normalize) (see an [interactive example](/@observablehq/plot-index-chart)):`
+md``
 )}
 
 function _7(Plot,d3,stocks){return(
@@ -181,25 +177,18 @@ Plot.plot({
 })
 )}
 
-function _addStock(str){
+//function _addStock(str){
   
   
-  return str}
+//  return str}
 
 export default function define(runtime, observer) {
   const main = runtime.module();
   function toString() { return this.url; }
 
-
-
-  String s = _addStock()
+  // String s = _addStock()
 
   // const fileAttachments = new Map([
-
-
-  //wait until user starts simulation
-  gamestart = false;
-  while (!gamestart) {   
 
   const fileAttachments = new Map([
     ["GOOG.csv", {url: new URL("/static/csv/3ca44f93993f84575ab5461b4097d37b814438266e8cfe8774f70882f49bb289143c190963a158e8dc886989433af1161798ba76f2f4b36d17cc7150cba94477.csv", import.meta.url), mimeType: "text/csv", toString}],
@@ -218,5 +207,4 @@ export default function define(runtime, observer) {
   main.variable(observer()).define(["md"], _6);
   main.variable(observer()).define(["Plot","d3","stocks"], _7);
   return main;
-  }
 }
