@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-const modal = document.getElementById("importModal");
-const btn = document.getElementById("import-button");
-const close = document.querySelector(".close");
-=======
 let allTransactions = [];
 let transactionTables = {
   incomeTable: null,
@@ -72,7 +67,6 @@ document.addEventListener("DOMContentLoaded", function() {
   // Only run this code if the modal exists on this page
   if (modal) {
     const close = modal.querySelector(".close");
->>>>>>> origin/main
 
     if (btn) {
       btn.onclick = function() {
@@ -81,66 +75,21 @@ document.addEventListener("DOMContentLoaded", function() {
       };
     }
 
-close.onclick = function() {
-  modal.style.display = "none";
-}
+    if (close) {
+      close.onclick = function() {
+        modal.style.display = "none";
+      };
+    }
 
-window.onclick = function(event) {
-  if (event.target === modal) {
-    modal.style.display = "none";
+    window.onclick = function(event) {
+      if (event.target === modal) {
+        modal.style.display = "none";
+      }
+    };
   }
-}
+});
 
-<<<<<<< HEAD
-document.addEventListener('DOMContentLoaded', () => {
-    const ctx = document.getElementById('monthComparisonChart').getContext('2d');
 
-    // Placeholder data for Month-to-Month comparison
-    const monthComparisonChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: ['August', 'September'],
-            datasets: [
-                { 
-                    label: 'Income', 
-                    data: [4000, 4200], 
-                    backgroundColor: 'rgba(96, 165, 250, 0.7)',
-                    borderRadius: 5 
-                },
-                { 
-                    label: 'Expenses', 
-                    data: [2500, 2700], 
-                    backgroundColor: 'rgba(255, 99, 132, 0.7)', 
-                    borderRadius: 5 
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: { 
-                    position: 'top',
-                    labels: { color: 'black' }
-                },
-                title: { 
-                    display: true, 
-                    text: 'Month-to-Month Income vs Expenses', 
-                    font: { size: 18, weight: 'bold' },
-                    color: 'black'
-                }
-            },
-            scales: { 
-                y: { 
-                    beginAtZero: true,
-                    ticks: { color: 'black' }
-                }, 
-                x: { 
-                    ticks: { color: 'black' } 
-                }
-            }
-        }
-    });
-=======
 async function initMonthComparisonChart() {
   const chartElement = document.getElementById('monthComparisonChart');
   if (!chartElement) {
@@ -332,10 +281,9 @@ function renderCategorySpendingChart(summary, chartElement) {
 document.addEventListener('DOMContentLoaded', () => {
   initMonthComparisonChart();
   initCategorySpendingChart();
->>>>>>> origin/main
 });
 
-// Handle CSV upload
+// Handle CSV upload - save to database
 document.addEventListener("DOMContentLoaded", () => {
   const uploadButton = document.getElementById("upload-button");
 
@@ -357,32 +305,17 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       Papa.parse(file, {
-    header: true,
-    dynamicTyping: true,
-    skipEmptyLines: true,
-    complete: function (results) {
-        console.log("Parsed CSV results:", results);
+        header: true,
+        dynamicTyping: true,
+        skipEmptyLines: true,
+        complete: function (results) {
+          console.log("Parsed CSV results:", results);
 
-        let existingTransactions =
-            JSON.parse(localStorage.getItem("transactions")) || [];
-
-        // Standardize each transaction
-        const cleaned = results.data.map(tx => ({
+          // Standardize each transaction
+          const transactions = results.data.map(tx => ({
             Name: tx.Name || tx.Description || "Unnamed",
             Date: tx.Date || "",
             Amount: tx.Amount !== undefined ? Number(tx.Amount) : 0,
-<<<<<<< HEAD
-            Type: tx.Type ? tx.Type.toLowerCase() : "expense" // default to expense
-        }));
-
-        existingTransactions = existingTransactions.concat(cleaned);
-
-        localStorage.setItem("transactions", JSON.stringify(existingTransactions));
-
-        document.getElementById("importModal").style.display = "none";
-    },
-});
-=======
             Type: tx.Type ? tx.Type.toLowerCase() : "expense",
             Category: tx.Name || tx.Description || tx.Category || tx.Type || ''
           }));
@@ -486,71 +419,10 @@ document.addEventListener("DOMContentLoaded", () => {
           });
         },
       });
->>>>>>> origin/main
     });
   }
 });
 
-<<<<<<< HEAD
-document.addEventListener("DOMContentLoaded", function() {
-    // Retrieve transactions from localStorage
-    const transactions = JSON.parse(localStorage.getItem("transactions")) || [];
-
-    // References to tables
-    const incomeTable = document.querySelector(".income-table");
-    const expensesTable = document.querySelector(".expenses-table");
-
-// loop through each transaction and add to appropriate table
-    transactions.forEach(tx => {
-//check if income, expense or undefined
-        const targetTable = tx.Type?.toLowerCase() === "income" ? incomeTable : expensesTable;
-
-        const row = document.createElement("div");
-        row.classList.add("table-row");
-
-        const nameDiv = document.createElement("div");
-        nameDiv.textContent = tx.Name || tx.Description || "";
-        const dateDiv = document.createElement("div");
-        dateDiv.textContent = tx.Date || "";
-        const amountDiv = document.createElement("div");
-        
-        if (tx.Amount !== undefined) {
-            amountDiv.textContent = "$" + tx.Amount;
-        } else {
-            amountDiv.textContent = "";
-        }
-
-
-        row.appendChild(nameDiv);
-        row.appendChild(dateDiv);
-        row.appendChild(amountDiv);
-
-        targetTable.appendChild(row);
-        
-        /* ex:
-        Income Table:
-        [Salary] [2023-10-15] [$2500]
-        [Freelance] [2023-10-20] [$500]
-
-        Expenses Table:
-        [Groceries] [2023-10-16] [$150]
-        [Rent] [2023-10-01] [$1200]*/
-    });
-});
-
-// Attach clear transactions handler only if the button exists on the page
-const clearTransactionsButton = document.getElementById("clear-transactions");
-if (clearTransactionsButton) {
-  clearTransactionsButton.addEventListener("click", () => {
-    localStorage.removeItem("transactions");
-    const incomeTable = document.querySelector(".income-table");
-    const expensesTable = document.querySelector(".expenses-table");
-    if (incomeTable) incomeTable.querySelectorAll(".table-row").forEach(row => row.remove());
-    if (expensesTable) expensesTable.querySelectorAll(".table-row").forEach(row => row.remove());
-  });
-}
-
-=======
 // Load accounts from database
 function loadAccounts() {
   const accountsContainer = document.querySelector('.accounts-container');
@@ -1414,20 +1286,13 @@ document.addEventListener("DOMContentLoaded", function() {
       }
     });
 
-    // Save goal
+    // Save goal - persist to database
     saveGoalButton.addEventListener("click", () => {
       const name = goalNameInput.value.trim();
       const amount = goalAmountInput.value.trim();
       const accountID = goalAccountSelect ? (goalAccountSelect.value ? parseInt(goalAccountSelect.value) : null) : null;
 
       if (name && amount) {
-<<<<<<< HEAD
-        const goalDiv = document.createElement("div");
-        goalDiv.className = "goal-item";
-        goalDiv.innerHTML = `<h3>${name}</h3><p>Target: $${amount}</p><p>Progress: $0 (0%)</p>`;
-        goalsContainer.appendChild(goalDiv);
-        goalModal.style.display = "none";
-=======
         if (currentEditingGoalId) {
           // Update existing goal
           const updateData = {
@@ -1485,7 +1350,6 @@ document.addEventListener("DOMContentLoaded", function() {
             alert('Failed to create goal. Please make sure you are logged in.');
           });
         }
->>>>>>> origin/main
       }
     });
 
@@ -1500,9 +1364,6 @@ document.addEventListener("DOMContentLoaded", function() {
       }
     });
   }
-<<<<<<< HEAD
-});
-=======
 });
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1736,4 +1597,3 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 });
->>>>>>> origin/main
