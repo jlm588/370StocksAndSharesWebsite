@@ -193,7 +193,7 @@ nav.flex-nav .nav-links {
     display: none;
 }
 nav.flex-nav .nav-links li a {
-    color: wheat;
+    color: #f5deb3;
     text-decoration: none;
     padding: 6px 16px;
     display: flex;
@@ -219,6 +219,42 @@ nav.flex-nav .nav-links li a:hover {
 }
 nav.flex-nav .nav-links li a:active {
     transform: translateY(0);
+}
+
+/* User login indicator */
+.user-indicator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+}
+
+.user-badge {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #1d2141;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    cursor: default;
+    box-shadow: 0 2px 8px rgba(251, 191, 36, 0.4);
+    border: 2px solid #fff;
+}
+
+nav.flex-nav .nav-links li a.logout-link {
+    background: transparent;
+    border: 2px solid #f87171;
+    color: #f87171;
+}
+
+nav.flex-nav .nav-links li a.logout-link:hover {
+    background: #f87171;
+    color: #1d2141;
 }
 
 @media (max-width: 768px) {
@@ -1050,8 +1086,9 @@ body.budget {
 }
 
 .white-box {
-   
-    padding: 15px;
+    color : white;
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 15px;  
     margin-bottom: 15px;
     min-height: 100px;
     display: flex;
@@ -1115,64 +1152,6 @@ body.budget {
     border: 1px solid #e74c3c;
 }
 
-/*portfolio styles*/
-.portfolio-logo  {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 300px;           /* adjust height of the box */
-    margin: 40px auto;
-    background-color: #f8f8f8;
-    border-radius: 12px;
-    width: 60%;              /* adjust width */
-    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-}
-
-.portfolio-logo img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-}
-
-#watchlist-container {
-  display: flex;
-  flex-direction: column;
-  gap: 8px; /* space between items */
-  margin-top: 10px;
-}
-
-.watchlist-item {
-  display: flex;
-  justify-content: space-between; /* symbol left, button right */
-  align-items: center;
-  padding: 8px 12px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  background-color: #f9f9f9;
-  transition: background 0.2s;
-}
-
-.watchlist-item:hover {
-  background-color: #f1f1f1;
-}
-
-.watchlist-item span {
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.watchlist-item button {
-  background-color: #e74c3c;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 4px 8px;
-  cursor: pointer;
-}
-
-.watchlist-item button:hover {
-  background-color: #c0392b;
-}
 
 /* this is for spending limits testing */
 

@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Polygon Stock Chart</title>
-  <script src="https://cdn.canvasjs.com/canvasjs.stock.min.js"></script>
-</head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>InvestEd - Learn, Simulate, Invest</title>
@@ -14,34 +11,16 @@
 </head>
 
 <body>
-    <!-- Navigation Bar -->
-    <nav class="flex-nav">
-        <div class="nav-container">
-            <a href="{{ url_for('home') }}" class="logo">
-                <img src="{{ url_for('static', filename='assets/logo.png') }}" alt="InvestEd Logo">
-            </a>
-
-            <!-- Navigation menu -->
-            <ul class="nav-links">
-                <li><a href="{{ url_for('home') }}">Home</a></li>
-                <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
-                <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
-                <li><a href="{{ url_for('freestylesimulation') }}">FreeStyleSimulation</a></li>
-                <li><a href="{{ url_for ('portfolio') }}">Portfolio</a></li>
-                <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
-                <li><a href="{{ url_for('budget') }}">Budget</a></li>
-                <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
-                <li><a href="{{ url_for('login') }}">Login</a></li>
-            </ul>
-        </div>
-    </nav>
+    {% include '_nav.html' %}
 
 <body>
   <div id="chartContainer" style="height: 600px; width: 100%;"></div>
 
-  <script type="text/javascript">
+    <script src="https://cdn.canvasjs.com/canvasjs.stock.min.js"></script>
+
+  <script>
   window.onload = function () {
-    var dataPoints1 = [], dataPoints2 = [], dataPoints3 = [];
+    var dataPoints1 = [1], dataPoints2 = [2], dataPoints3 = [3];
 
     var stockChart = new CanvasJS.StockChart("chartContainer", {
       exportEnabled: true,
@@ -122,7 +101,7 @@
   </script>
 </body>
 </html>
-        **/
+        
 
 
     <section class="#">

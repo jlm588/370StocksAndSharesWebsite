@@ -186,9 +186,7 @@ export default function define(runtime, observer) {
   const main = runtime.module();
   function toString() { return this.url; }
 
-  // String s = _addStock()
 
-  // const fileAttachments = new Map([
 
   const fileAttachments = new Map([
     ["GOOG.csv", {url: new URL("/static/csv/3ca44f93993f84575ab5461b4097d37b814438266e8cfe8774f70882f49bb289143c190963a158e8dc886989433af1161798ba76f2f4b36d17cc7150cba94477.csv", import.meta.url), mimeType: "text/csv", toString}],
@@ -208,3 +206,4 @@ export default function define(runtime, observer) {
   main.variable(observer()).define(["Plot","d3","stocks"], _7);
   return main;
 }
+

@@ -6,6 +6,8 @@
   <title>InvestEd - Portfolio</title>
 
   <link rel="stylesheet" href="../static/css/styles.css" />
+  <link rel="stylesheet" href="../static/css/portfolio.css" />
+
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,50 +20,33 @@
 </head>
 
 <body>
-  <nav class="flex-nav">
-    <div class="nav-container">
-      <a href="index.html" class="logo">
-        <img src="../static/assets/logo.png" alt="InvestEd Logo" />
-      </a>
-
-      <!-- Navigation menu -->
-      <ul class="nav-links">
-        <li><a href="{{ url_for('home') }}">Home</a></li>
-        <li><a href="{{ url_for('quiz') }}">Quiz</a></li>
-        <li><a href="{{ url_for('simulation') }}">Simulation</a></li>
-        <li><a href="{{ url_for('portfolio') }}">Portfolio</a></li>
-        <li><a href="{{ url_for('achievements') }}">Achievements</a></li>
-        <li><a href="{{ url_for('budget') }}">Budget</a></li>
-        <li><a href="{{ url_for('transaction_history') }}">Transaction History</a></li>
-        <li><a href="{{ url_for('login') }}">Login</a></li>
-        <li><a href="#">Contact</a></li>
-      </ul>
-    </div>
-  </nav>
+  {% include '_nav.html' %}
 
   <main>
-    <h1>My Watchlist</h1>
+<h1 class="watchlist-title">My Watchlist</h1>
+
+
 
     <form id="add-form">
-      <input type="text" id="symbol" placeholder="Stock Symbol (e.g. AAPL)" required />
-      <button type="submit">Add</button>
+        <input type="text" class="input-box" id="symbol" placeholder="Stock Symbol (e.g. AAPL)" required />
+        <button type="submit" class="submit-button">Add</button>
     </form>
 
     <div id="watchlist-container"></div>
 
     <!-- Chart container -->
-    <div id="chart" style="width:100%; max-width:1000px; height:500px; margin:30px auto;"></div>
+    <div id="chart" style="width:100%; max-width:1000; height:500px; margin:30px auto;"></div>
 
     <!-- Tips section -->
     <div class="summary-box">
-      <h4>Tips</h4>
-      <div class="input-box white-box">
+      <h4><i>Graph Analysis</i></h4>
+      <div class="submit-box white-box">
         <span id="tipCategory" style="padding:2px 6px;border-radius:4px;color:white;"></span>
         <p id="tipDisplay"></p>
       </div>
 
-      <button id="newTipBtn">New Tip</button>
-      <button id="copyTipBtn">Copy Tip</button>
+      <button id="newTipBtn">New Analysis</button>
+      <button id="copyTipBtn">Copy Analysis</button>
 
       <div id="loadingIndicator" style="display:none;">Loading...</div>
       <div id="apiError" style="display:none;color:red;"></div>
@@ -74,46 +59,6 @@
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
   <script src="{{ url_for('static', filename='js/spending_limits.js') }}"></script>
   <script src="{{ url_for('static', filename='js/portfolio.js') }}"></script>
-
-  <!-- Inline script for watchlist behavior -->
-  <script>
-    const container = document.getElementById("watchlist-container");
-    const form = document.getElementById("add-form");
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const symbol = document.getElementById("symbol").value.trim().toUpperCase();
-      if (!symbol) return;
-
-      if ([...container.querySelectorAll(".watchlist-item span")].some(el => el.textContent === symbol)) {
-        alert(`${symbol} already in your watchlist`);
-        form.reset();
-        return;
-      }
-
-      const newItem = document.createElement("div");
-      newItem.classList.add("watchlist-item");
-
-      const text = document.createElement("span");
-      text.textContent = symbol;
-
-      text.addEventListener("click", async () => {
-        const start = "2025-01-01";
-        const end = new Date().toISOString().split("T")[0];
-        await graphPlotData(symbol, start, end);
-        window.currentSymbol = symbol;
-      });
-
-      const removeBtn = document.createElement("button");
-      removeBtn.textContent = "Remove";
-      removeBtn.addEventListener("click", () => newItem.remove());
-
-      newItem.appendChild(text);
-      newItem.appendChild(removeBtn);
-      container.appendChild(newItem);
-      form.reset();
-    });
-  </script>
 
   <footer>
     <p>2025 InvestEd. All rights reserved.</p>
