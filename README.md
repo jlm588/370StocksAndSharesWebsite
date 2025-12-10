@@ -89,15 +89,17 @@ uv run pytest
 | Variable | Purpose | Value |
 | -------- | ------- | ----- |
 | `SECRET_KEY` | Flask session signing | `supersecretkey` |
-| `DATABASE_URL` | SQLAlchemy connection string | `sqlite:////app/app/instance/db.sqlite` (absolute path for Docker) |
+| `DATABASE_URL` | SQLAlchemy connection string | `sqlite:////app/app/instance/db.sqlite` |
 | `GEMINI_API_KEY` | Auth key for Gemini tips | Team shared key in `.env` |
 
-The `.env` file is committed to the repository and shared across the team. Flask automatically loads it on startup via `python-dotenv`. The SQLite database lives under `instance/db.sqlite` locally or `/app/app/instance/db.sqlite` in the container—delete to reset state.
+- The `.env` file is committed to the repository and shared across the team. 
+- Flask automatically loads it on startup.
+- The SQLite database lives under `instance/db.sqlite` locally or `/app/app/instance/db.sqlite` in docker
 
 
 ## Docker Workflow
 
-The repository includes a production-ready `Dockerfile` that installs dependencies straight from `pyproject.toml` and launches the Flask app via `flask run` on port 5001.
+The repository includes a `Dockerfile` that installs the `pyproject.toml` dependencies and launches the Flask app via `flask run` on port 5001.
 
 ### Build
 ```bash
@@ -137,7 +139,7 @@ docker run --rm -p 5001:5001 \
 
 > **Windows (PowerShell):** Replace `$(pwd)` with `${PWD}` and use backticks for line continuation.
 
-> Volume mounting (`-v`) persists SQLite data between container runs. Omit for stateless containers.
+> Volume mounting (`-v`) persists SQLite data between container runs. Omit for blank tables
 
 
 ## Project Structure
