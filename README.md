@@ -30,19 +30,18 @@ InvestEd is a Flask-based learning website that combines quizzes, budgeting, tra
 
 ### Installing `uv`
 
-| OS | Command |
-| --- | --- |
-| **macOS** | `brew install uv` *or* `curl -LsSf https://astral.sh/uv/install.sh \| sh`
-| **Linux** | `curl -LsSf https://astral.sh/uv/install.sh \| sh`
-| **Windows (PowerShell)** | `powershell -ExecutionPolicy Bypass -c "irm https://astral.sh/uv/install.ps1 \| iex"`
-Verify with `uv --version`. If `uv` installed a Python runtime, confirm via `uv python list`.
+- **macOS** : `brew install uv` *or* `curl -LsSf https://astral.sh/uv/install.sh \| sh` 
+- **Linux** : `curl -LsSf https://astral.sh/uv/install.sh \| sh`
+- **Windows (PowerShell)** : `powershell -ExecutionPolicy Bypass -c "irm https://astral.sh/uv/install.ps1 \| iex`
+
+> Verify with `uv --version`
 
 ## Local Development with uv
 
-**Clone & enter the repo**
+**Clone Repo**
 
 ```bash
-git clone <repo-url>
+git clone https://git.cs.usask.ca/wjm625/cmpt370-team-5.git
 cd cmpt370-team-5
 ```
 
@@ -52,7 +51,7 @@ cd cmpt370-team-5
 uv python install 3.13
 ```
 
-**Create / reuse the virtual env and sync deps**
+**Create / reuse virtual env, sync deps**
 
 ```bash
 uv sync
@@ -60,7 +59,7 @@ uv sync
 
 This reads `pyproject.toml`, creates `.venv/`, and installs all python dependencies
 
-**Activate the environment**
+**Activate the environment** (optional)
 
 	- macOS/Linux: `source .venv/bin/activate`
 	- Windows PowerShell: `.\.venv\Scripts\Activate.ps1`
@@ -74,7 +73,7 @@ uv run flask --app app.app run --host 0.0.0.0 --port 5001
 
 The app listens on <http://127.0.0.1:5001> by default.
 
-**Stop the server** with `Ctrl+C` (all OSs).
+**Stop the server** with `Ctrl+C`
 
 > **Note:** `uv run` automatically uses the project’s `.venv`
 
