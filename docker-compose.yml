@@ -10,5 +10,4 @@ services:
       - .env
     volumes:
       - ./instance:/app/app/instance:Z
-    userns_mode: "keep-id" # Podman only
     restart: unless-stopped
