@@ -1,94 +1,156 @@
 
 
-# InvestEd — Financial Literacy & Education Tool (CMPT370 Team 5)
+## InvestEd — Financial Literacy & Education Tool (CMPT370 Team 5)
 
-This repository contains a Flask-based web application that provides financial education features: quizzes, a market simulator, a portfolio/watchlist, budgeting and transaction tracking, and AI-generated financial tips. This is a webpage tool for new learners of financial concepts and tools. 
+InvestEd is a Flask-based learning website that combines quizzes, budgeting, transaction tracking, a stock simulator, and financial tips. 
 
-This README explains how to run the app locally, where to find the main pieces of code, and a few development notes specific to this project.
+## Table of Contents
+1. [Tech Stack](#tech-stack)
+2. [Prerequisites](#prerequisites)
+3. [Local Development with uv](#local-development-with-uv)
+4. [Running Tests](#running-tests)
+5. [Environment Variables & Data](#environment-variables--data)
+6. [Docker Workflow](#docker-workflow)
+7. [Platform Quick Reference](#platform-quick-reference)
+8. [Project Structure](#project-structure)
+9. [Development Notes](#development-notes)
 
-## Requirements - The big ones
-- Python 3.13+ 
-- Flask 3.1.2+
-- sqlite3
-Further requirements outlined in requirements.txt
+## Tech Stack
+- **Backend:** Flask 3.1+, SQLAlchemy, Flask-Login, Flask-CORS
+- **Frontend:** Vanilla JS, Jinja2, Plotly charts
+- **Database:** SQLite (under `instance/`)
 
+## Prerequisites
 
-Recommended: create and use a virtual environment for editor tooling and non-vendored utilities.
+| What | Notes |
+| ---- | ----- |
+| Python 3.13+ | Required; `uv` can install/manage it per user |
+| [uv](https://github.com/astral-sh/uv) | Handles dependency syncs from `pyproject.toml` |
+| Docker 24+ | Only for containerized deploy |
 
-## Quick start 
-    macOS, zsh
-1. Open a terminal in the project root.
-2. (Optional) Create and activate a venv:
+### Installing `uv`
+
+| OS | Command |
+| --- | --- |
+| **macOS** | `brew install uv` *or* `curl -LsSf https://astral.sh/uv/install.sh \| sh`
+| **Linux** | `curl -LsSf https://astral.sh/uv/install.sh \| sh`
+| **Windows (PowerShell)** | `powershell -ExecutionPolicy Bypass -c "irm https://astral.sh/uv/install.ps1 \| iex"`
+Verify with `uv --version`. If `uv` installed a Python runtime, confirm via `uv python list`.
+
+## Local Development with uv
+
+**Clone & enter the repo**
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-    Windows
-
-python -m venv .venv
-.\.venv\Scripts\activate
-
-```cmd 
-set FLASK_APP=app/app.py
-python app/app.py
+git clone <repo-url>
+cd cmpt370-team-5
 ```
 
-3. Run the Flask app:
+**Pin Python 3.13 in `uv`**
 
 ```bash
-# set env variable (zsh)
-export FLASK_APP=app/app.py
-python app/app.py
+uv python install 3.13
 ```
 
-```cmd
-set FLASK_APP=app/app.py
-python app/app.py
+**Create / reuse the virtual env and sync deps**
+
+```bash
+uv sync
 ```
 
-Flask will start on http://127.0.0.1:5001 unless changed in app/app.py.
+This reads `pyproject.toml`, creates `.venv/`, and installs all python dependencies
 
-The app runs by default on port `5001` (see `if __name__ == "__main__"` block in `app/app.py`).
+**Activate the environment**
 
+	- macOS/Linux: `source .venv/bin/activate`
+	- Windows PowerShell: `.\.venv\Scripts\Activate.ps1`
+	- Windows CMD: `.\.venv\Scripts\activate.bat`
 
+**Run the dev server with uv**
 
-## Environment variables
-- `GEMINI_API_KEY` — optional; used by endpoints that generate AI tips (`/api/financial_tip`, `/portfolio_tip`). The code contains a fallback key used during development; set your own key in the shell or via a `.env` file if you have one.
+```bash
+uv run flask --app app.app run --host 0.0.0.0 --port 5001
+```
 
+The app listens on <http://127.0.0.1:5001> by default.
 
-## Technologies used
-- Backend: Flask (Python 3.13+), SQLAlchemy ORM
-- Frontend: Vanilla JS, Jinja2 templates, Plotly (market charts)
-- Database: SQLite (auto-created)
-- Additional: Gemini API for AI-generated financial tips
+**Stop the server** with `Ctrl+C` (all OSs).
 
-## Project structure
-- `app/` — Flask application and templates
-	- `app.py` — main Flask app, routes, models (SQLAlchemy), API blueprints
-	- `templates/` — Jinja2 templates (login, portfolio, quiz, simulation, etc.)
-	- `static/` — css, js, images
+> **Note:** `uv run` automatically uses the project’s `.venv`
 
+## Running Tests
 
-## Database
-- Uses SQLite (`sqlite:///db.sqlite`) configured in `app/app.py` via SQLAlchemy. The database and tables are created automatically on app start (see `db.create_all()` in `app.py`).
+```bash
+uv run pytest
+```
 
-## Key implementation notes and conventions
-- Routes and API endpoints are split between standard app routes (render templates) and a Blueprint registered under `/api` (see `api = Blueprint('api', __name__)` and `app.register_blueprint(api, url_prefix='/api')`).
-- Models are defined in `app/app.py` (Users, Account, Expenses, Goals, SpendingLimit, etc.) and persisted in SQLite.
-- Frontend JS in `app/static/js/` calls backend API endpoints under `/api/*` (e.g., `fetch('/api/expenses')`, `fetch('/api/accounts')`).
+## Environment Variables & Data
 
-## Development tips
-- To debug quickly, run `python app/app.py` with `debug=True` (already set in the file for development). Use print logging or an interactive debugger.
-- If you add new database columns or models, the simple approach here is to update models then remove `db.sqlite` to allow `db.create_all()` to recreate schema during development.
+| Variable | Purpose | Value |
+| -------- | ------- | ----- |
+| `SECRET_KEY` | Flask session signing | `supersecretkey` |
+| `DATABASE_URL` | SQLAlchemy connection string | `sqlite:////app/app/instance/db.sqlite` (absolute path for Docker) |
+| `GEMINI_API_KEY` | Auth key for Gemini tips | Team shared key in `.env` |
 
-## Where to change behavior
-- Templates/UI: `app/templates/*.html` and `app/static/css/*.css`
-- Backend logic:  `app/static/js/*.js`, `app/app.py` (routes, models, API).
+The `.env` file is committed to the repository and shared across the team. Flask automatically loads it on startup via `python-dotenv`. The SQLite database lives under `instance/db.sqlite` locally or `/app/app/instance/db.sqlite` in the container—delete to reset state.
 
 
-## Contributing
-- Keep changes scoped and consistent. When you modify models, test the app locally and verify the SQLite DB schema.
+## Docker Workflow
+
+The repository includes a production-ready `Dockerfile` that installs dependencies straight from `pyproject.toml` and launches the Flask app via `flask run` on port 5001.
+
+### Build
+```bash
+docker build -t invested-app .
+```
+
+### Run with environment file
+
+**Docker users:**
+
+```bash
+docker run --rm -p 5001:5001 \
+  --env-file .env \
+  -v "$(pwd)/instance:/app/app/instance" \
+  invested-app
+```
+
+**Podman users:** Add `--userns=keep-id` and append `:Z` 
+
+```bash
+podman run --rm -p 5001:5001 \
+  --env-file .env \
+  --userns=keep-id \
+  -v "$(pwd)/instance:/app/app/instance:Z" \
+  invested-app
+```
+
+### Run with explicit environment variables
+
+```bash
+docker run --rm -p 5001:5001 \
+  -e SECRET_KEY=change-me \
+  -e GEMINI_API_KEY=your-key \
+  -v "$(pwd)/instance:/app/app/instance" \
+  invested-app
+```
+
+> **Windows (PowerShell):** Replace `$(pwd)` with `${PWD}` and use backticks for line continuation.
+
+> Volume mounting (`-v`) persists SQLite data between container runs. Omit for stateless containers.
 
 
+## Project Structure
+
+```
+app/
+	app.py              # Routes, models, Flask app
+	templates/          # Jinja2 templates
+	static/             # CSS, JS, images
+Simulation-WM/        # Simulation helpers + vendored libs
+tests/                # Pytest suite
+Dockerfile            # Production container definition
+pyproject.toml        # Single source of dependency truth
+
+```
 
