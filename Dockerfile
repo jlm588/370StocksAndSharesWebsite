@@ -32,6 +32,7 @@ EXPOSE 5001
 ENV FLASK_APP=app.app \
     FLASK_RUN_HOST=0.0.0.0 \
     FLASK_RUN_PORT=5001 \
-    FLASK_ENV=production
+    FLASK_ENV=production \
+    DATABASE_URL=sqlite:////app/app/instance/db.sqlite
 
 CMD ["flask", "run"]
