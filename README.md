@@ -105,7 +105,23 @@ The repository includes a `Dockerfile` that installs the `pyproject.toml` depend
 docker build -t invested-app .
 ```
 
-### Run with environment file
+### Run with Docker Compose
+
+**Docker users:**
+
+```bash
+docker compose up
+```
+
+**Podman users:**
+
+```bash
+podman-compose up
+```
+
+> Stop with `docker compose down` or `podman-compose down`.
+
+### Run manually
 
 **Docker users:**
 
@@ -126,19 +142,9 @@ podman run --rm -p 5001:5001 \
   invested-app
 ```
 
-### Run with explicit environment variables
-
-```bash
-docker run --rm -p 5001:5001 \
-  -e SECRET_KEY=change-me \
-  -e GEMINI_API_KEY=your-key \
-  -v "$(pwd)/instance:/app/app/instance" \
-  invested-app
-```
-
 > **Windows (PowerShell):** Replace `$(pwd)` with `${PWD}` and use backticks for line continuation.
 
-> Volume mounting (`-v`) persists SQLite data between container runs. Omit for blank tables
+> Volume mounting persists SQLite data between container runs. Omit for blank tables
 
 
 ## Project Structure
@@ -148,10 +154,10 @@ app/
 	app.py              # Routes, models, Flask app
 	templates/          # Jinja2 templates
 	static/             # CSS, JS, images
-Simulation-WM/        # Simulation helpers + vendored libs
-tests/                # Pytest suite
-Dockerfile            # Production container definition
-pyproject.toml        # Single source of dependency truth
+Simulation-WM/        # simulation helpers + vendored libs
+tests/                # pytest suite
+Dockerfile            # container definition
+pyproject.toml        # project config 
 
 ```
 

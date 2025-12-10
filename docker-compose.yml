@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    image: invested-app
+    ports:
+      - "5001:5001"
+    env_file:
+      - .env
+    volumes:
+      - ./instance:/app/app/instance:Z
+    userns_mode: "keep-id" # Podman only
+    restart: unless-stopped
