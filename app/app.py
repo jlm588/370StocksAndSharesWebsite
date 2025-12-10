@@ -1313,7 +1313,7 @@ def get_stock():
             "stock_data": stock_data
         })
 
-    print(f"Loading stocks for user_id={user_id}: {stock_list}")
+    # print(f"Loading stocks for user_id={user_id}: {stock_list}")
     return jsonify({"success": True, "stocks": stock_list}), 200
 
 @api.route("/delete_stock", methods=["POST"])
