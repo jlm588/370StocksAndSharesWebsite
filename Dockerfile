@@ -7,10 +7,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Copy dependency metadata first to leverage Docker layer caching
 COPY pyproject.toml README.md ./
 
-# Materialize the dependency list directly from pyproject.toml
+# Get dependency list directly from pyproject.toml
 RUN python - <<'PY'
 import pathlib
 import tomllib
@@ -20,11 +19,11 @@ deps = data.get('project', {}).get('dependencies', [])
 pathlib.Path('requirements-pyproject.txt').write_text('\n'.join(deps))
 PY
 
-# Install Python dependencies declared in pyproject.toml
+# Install dependencies declared in pyproject.toml
 RUN pip install --upgrade pip \
     && pip install --no-cache-dir -r requirements-pyproject.txt
 
-# Copy the rest of the application source, including vendored libs
+# Copy application source
 COPY . .
 RUN mkdir -p /app/app/instance
 
