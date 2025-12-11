@@ -135,6 +135,19 @@ class QuizResult(db.Model):
 
     user = db.relationship('Users', backref='quiz_results')
 
+# Achievement Model for tracking achievements being unlocked
+class Achievement(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    userID = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    achievementKey = db.Column(db.String(100), nullable=False)
+    unlockedAt = db.Column(db.DateTime, default=db.func.current_timestamp())
+
+    user = db.relationship('Users', backref='achievements')
+
+    __table_args__ = (
+        db.UniqueConstraint('userID', 'achievementKey', name='uq_user_achievement'),
+    )
+
 # Create database and ensure legacy tables have new columns
 def ensure_expense_category_column():
     inspector = inspect(db.engine)
@@ -240,6 +253,91 @@ def load_user(user_id):
 
 
 api = Blueprint('api', __name__)
+
+# Achievement helper functions
+def unlock_achievement(user_id, achievement_key):
+    """Unlock an achievement for a user if not already unlocked."""
+    existing = Achievement.query.filter_by(userID=user_id, achievementKey=achievement_key).first()
+    if not existing:
+        new_achievement = Achievement(userID=user_id, achievementKey=achievement_key)
+        db.session.add(new_achievement)
+        db.session.commit()
+        return True
+    return False
+
+def check_quiz_achievements(user_id):
+    """Check and unlock quiz-related achievements after a quiz submission."""
+    from collections import Counter
+    results = QuizResult.query.filter_by(userID=user_id).all()
+    
+    if not results:
+        return
+    
+    # First Try - at least 1 quiz attempt
+    if len(results) >= 1:
+        unlock_achievement(user_id, 'first_try')
+    
+    # Perfect Score - 10/10 on any quiz
+    for result in results:
+        if result.score == result.totalQuestions == 10:
+            unlock_achievement(user_id, 'perfect_score')
+            break
+    
+    # Weirdly Impressive - 0/10 on any quiz
+    for result in results:
+        if result.score == 0 and result.totalQuestions == 10:
+            unlock_achievement(user_id, 'weirdly_impressive')
+            break
+    
+    # The Score Rainbow - all scores 0-10
+    scores_achieved = set(r.score for r in results if r.totalQuestions == 10)
+    if scores_achieved >= set(range(11)):  # 0 through 10
+        unlock_achievement(user_id, 'the_score_rainbow')
+    
+    # Date-based achievements
+    dates = [r.completedAt.date() for r in results if r.completedAt]
+    date_counts = Counter(dates)
+    
+    # The Quiz Taker - 10 attempts in 1 day
+    if any(count >= 10 for count in date_counts.values()):
+        unlock_achievement(user_id, 'the_quiz_taker')
+    
+    # InvestEd Fan - 30 different days
+    if len(set(dates)) >= 30:
+        unlock_achievement(user_id, 'invested_fan')
+    
+    # Streak achievements
+    sorted_dates = sorted(set(dates))
+    if len(sorted_dates) >= 2:
+        max_streak = 1
+        current_streak = 1
+        for i in range(1, len(sorted_dates)):
+            if (sorted_dates[i] - sorted_dates[i-1]).days == 1:
+                current_streak += 1
+                max_streak = max(max_streak, current_streak)
+            else:
+                current_streak = 1
+        
+        if max_streak >= 5:
+            unlock_achievement(user_id, 'starting_a_streak')
+        if max_streak >= 15:
+            unlock_achievement(user_id, 'the_streak_continues')
+    
+    # Mastery - 10/10 on all 6 quizzes
+    perfect_quiz_ids = set(r.quizID for r in results if r.score == r.totalQuestions == 10)
+    if perfect_quiz_ids >= {1, 2, 3, 4, 5, 6}:
+        unlock_achievement(user_id, 'mastery')
+    
+    # Completion - all achievements except itself
+    unlocked = Achievement.query.filter_by(userID=user_id).all()
+    unlocked_keys = set(a.achievementKey for a in unlocked)
+    all_achievement_keys = {
+        'the_beginning', 'another_level', 'first_try', 'perfect_score',
+        'weirdly_impressive', 'the_score_rainbow', 'starting_a_streak',
+        'the_streak_continues', 'the_quiz_taker', 'invested_fan', 'mastery'
+    }
+    if unlocked_keys >= all_achievement_keys:
+        unlock_achievement(user_id, 'completion')
 
 # Budget API Endpoints
 
@@ -1260,6 +1358,9 @@ def submit_quiz_result():
     db.session.add(result)
     db.session.commit()
 
+    # Check and unlock quiz achievements
+    check_quiz_achievements(current_user.id)
+
     return jsonify({
         'message': 'Quiz result saved',
         'quizID': quiz_id_int,
@@ -1290,6 +1391,14 @@ def get_best_quiz_result(quiz_id):
         'completedAt': best.completedAt.isoformat() if best.completedAt else None
     }), 200
 
+@api.route('/achievements', methods=['GET'])
+@login_required
+def get_user_achievements():
+    """Get all unlocked achievements for the current user."""
+    achievements = Achievement.query.filter_by(userID=current_user.id).all()
+    return jsonify({
+        'achievements': [a.achievementKey for a in achievements]
+    }), 200
 
 
 app.register_blueprint(api, url_prefix='/api')
@@ -1306,6 +1415,7 @@ def budget():
 @app.route('/quiz')
 @login_required
 def quiz():
+    unlock_achievement(current_user.id, 'the_beginning')
     return render_template('quiz.html')
 
 @app.route('/questions/<int:quiz_id>')
@@ -1324,7 +1434,9 @@ def portfolio():
 
 
 @app.route('/achievements')
+@login_required
 def achievements():
+    unlock_achievement(current_user.id, 'another_level')
     return render_template('achievements.html')
 
 @app.route('/logout', methods=['GET', 'POST'])
@@ -1497,8 +1609,8 @@ QUIZZES = {
             {
                 "id": 5,
                 "question": "What is financial literacy?",
-                "answers": ["Having a large income", "The ability to understand and manage personal finances effectively", "Working in the finance industry", "Reading financial newspapers daily"],
-                "correct": 1
+                "answers": ["Having a large income", "Working in the finance industry", "Reading financial newspapers daily", "The ability to understand and manage personal finances effectively"],
+                "correct": 3
             },
             {
                 "id": 6,
@@ -1509,14 +1621,14 @@ QUIZZES = {
             {
                 "id": 7,
                 "question": "What is debt?",
-                "answers": ["Money you've invested", "Money you owe to lenders or creditors", "Money in your savings account", "Your monthly income"],
-                "correct": 1
+                "answers": ["Money you've invested", "Money in your savings account", "Money you owe to lenders or creditors", "Your monthly income"],
+                "correct": 2
             },
             {
                 "id": 8,
                 "question": "The primary purpose of a savings account is to:",
-                "answers": ["Make frequent purchases", "Store money safely while earning interest", "Build your credit score", "Pay monthly bills"],
-                "correct": 1
+                "answers": ["Store money safely while earning interest", "Make frequent purchases", "Build your credit score", "Pay monthly bills"],
+                "correct": 0
             },
             {
                 "id": 9,
@@ -1540,8 +1652,8 @@ QUIZZES = {
             {
                 "id": 1,
                 "question": "What is interest?",
-                "answers": ["A one-time bank fee", "Money earned on deposits or paid on loans", "Your account balance", "A type of investment"],
-                "correct": 1
+                "answers": ["A one-time bank fee", "Your account balance", "A type of investment", "Money earned on deposits or paid on loans"],
+                "correct": 3
             },
             {
                 "id": 2,
@@ -1552,8 +1664,8 @@ QUIZZES = {
             {
                 "id": 3,
                 "question": "What is the main purpose of a checking account?",
-                "answers": ["Long-term savings", "Everyday transactions like deposits, withdrawals, and bill payments", "Building credit", "Earning high interest"],
-                "correct": 1
+                "answers": ["Long-term savings", "Building credit", "Earning high interest", "Everyday transactions like deposits, withdrawals, and bill payments"],
+                "correct": 3
             },
             {
                 "id": 4,
@@ -1564,14 +1676,14 @@ QUIZZES = {
             {
                 "id": 5,
                 "question": "What does APR stand for?",
-                "answers": ["Annual Percentage Rate", "Average Payment Return", "Automatic Payment Request", "Annual Profit Ratio"],
-                "correct": 0
+                "answers": ["Average Payment Return", "Automatic Payment Request", "Annual Percentage Rate", "Annual Profit Ratio"],
+                "correct": 2
             },
             {
                 "id": 6,
                 "question": "What is the primary function of a bank?",
-                "answers": ["To provide free money", "To accept deposits and make loans", "To sell stocks and bonds", "To print currency"],
-                "correct": 1
+                "answers": ["To provide free money", "To sell stocks and bonds", "To print currency", "To accept deposits and make loans"],
+                "correct": 3
             },
             {
                 "id": 7,
@@ -1588,8 +1700,8 @@ QUIZZES = {
             {
                 "id": 9,
                 "question": "How does a debit card work?",
-                "answers": ["It borrows money from the bank", "It withdraws money directly from your linked bank account", "It builds your credit score", "It provides cash back rewards"],
-                "correct": 1
+                "answers": ["It withdraws money directly from your linked bank account", "It borrows money from the bank", "It builds your credit score", "It provides cash back rewards"],
+                "correct": 0
             },
             {
                 "id": 10,
@@ -1607,8 +1719,8 @@ QUIZZES = {
             {
                 "id": 1,
                 "question": "What is the primary benefit of diversification?",
-                "answers": ["Maximizing returns in a single sector", "Reducing overall portfolio risk by spreading investments", "Guaranteeing profits", "Avoiding all losses"],
-                "correct": 1
+                "answers": ["Maximizing returns in a single sector", "Guaranteeing profits", "Reducing overall portfolio risk by spreading investments", "Avoiding all losses"],
+                "correct": 2
             },
             {
                 "id": 2,
@@ -1637,20 +1749,20 @@ QUIZZES = {
             {
                 "id": 6,
                 "question": "What is the fundamental difference between stocks and bonds?",
-                "answers": ["There is no difference", "Stocks represent ownership; bonds represent debt", "Bonds are riskier than stocks", "Stocks pay guaranteed returns"],
-                "correct": 1
+                "answers": ["Stocks represent ownership; bonds represent debt", "There is no difference", "Bonds are riskier than stocks", "Stocks pay guaranteed returns"],
+                "correct": 0
             },
             {
                 "id": 7,
                 "question": "Market capitalization is calculated by:",
-                "answers": ["Adding up all company assets", "Multiplying share price by total outstanding shares", "Dividing revenue by number of employees", "Subtracting liabilities from assets"],
-                "correct": 1
+                "answers": ["Adding up all company assets", "Dividing revenue by number of employees", "Multiplying share price by total outstanding shares", "Subtracting liabilities from assets"],
+                "correct": 2
             },
             {
                 "id": 8,
                 "question": "Why is portfolio rebalancing important?",
-                "answers": ["It guarantees higher returns", "It maintains your desired asset allocation as markets fluctuate", "It eliminates all investment risk", "It avoids paying taxes"],
-                "correct": 1
+                "answers": ["It guarantees higher returns", "It eliminates all investment risk", "It avoids paying taxes", "It maintains your desired asset allocation as markets fluctuate"],
+                "correct": 3
             },
             {
                 "id": 9,
@@ -1674,14 +1786,14 @@ QUIZZES = {
             {
                 "id": 1,
                 "question": "What defines a derivative?",
-                "answers": ["A type of savings account", "A financial contract whose value depends on an underlying asset", "A government bond", "A high-yield checking account"],
-                "correct": 1
+                "answers": ["A financial contract whose value depends on an underlying asset", "A type of savings account", "A government bond", "A high-yield checking account"],
+                "correct": 0
             },
             {
                 "id": 2,
                 "question": "Technical analysis primarily focuses on:",
-                "answers": ["Company financial statements", "Historical price patterns and trading volume", "Economic indicators", "CEO interviews"],
-                "correct": 1
+                "answers": ["Company financial statements", "Economic indicators", "CEO interviews", "Historical price patterns and trading volume"],
+                "correct": 3
             },
             {
                 "id": 3,
@@ -1692,20 +1804,20 @@ QUIZZES = {
             {
                 "id": 4,
                 "question": "What is an ETF (Exchange-Traded Fund)?",
-                "answers": ["A single company stock", "A fund that trades on exchanges and typically tracks an index", "A government savings bond", "A type of cryptocurrency"],
-                "correct": 1
+                "answers": ["A single company stock", "A government savings bond", "A fund that trades on exchanges and typically tracks an index", "A type of cryptocurrency"],
+                "correct": 2
             },
             {
                 "id": 5,
                 "question": "The yield curve shows:",
-                "answers": ["Stock market returns over time", "Interest rates across different bond maturities", "Company profit margins", "Currency exchange rates"],
-                "correct": 1
+                "answers": ["Stock market returns over time", "Company profit margins", "Currency exchange rates",  "Interest rates across different bond maturities"],
+                "correct": 3
             },
             {
                 "id": 6,
                 "question": "In investing, beta measures:",
-                "answers": ["Company size", "A stock's volatility relative to the overall market", "Dividend payments", "Management quality"],
-                "correct": 1
+                "answers": ["Company size", "Dividend payments", "Management quality", "A stock's volatility relative to the overall market"],
+                "correct": 3
             },
             {
                 "id": 7,
@@ -1722,14 +1834,14 @@ QUIZZES = {
             {
                 "id": 9,
                 "question": "What does it mean to 'hedge' an investment?",
-                "answers": ["To double your position", "To take an offsetting position to reduce risk", "To sell everything immediately", "To ignore market conditions"],
-                "correct": 1
+                "answers": ["To take an offsetting position to reduce risk", "To double your position", "To sell everything immediately", "To ignore market conditions"],
+                "correct": 0
             },
             {
                 "id": 10,
                 "question": "A callable bond gives the issuer the right to:",
-                "answers": ["Increase the interest rate", "Redeem the bond before its maturity date", "Convert it to stock", "Extend the maturity indefinitely"],
-                "correct": 1
+                "answers": ["Increase the interest rate", "Convert it to stock", "Redeem the bond before its maturity date",  "Extend the maturity indefinitely"],
+                "correct": 2
             }
         ]
     },
@@ -1753,26 +1865,26 @@ QUIZZES = {
             {
                 "id": 3,
                 "question": "What is a key benefit of a 401(k) plan?",
-                "answers": ["Unlimited withdrawals without penalty", "Tax-advantaged retirement savings, often with employer matching", "Guaranteed investment returns", "No contribution limits"],
-                "correct": 1
+                "answers": ["Unlimited withdrawals without penalty", "Guaranteed investment returns", "No contribution limits", "Tax-advantaged retirement savings, often with employer matching"],
+                "correct": 3
             },
             {
                 "id": 4,
                 "question": "How does an IRA differ from a regular investment account?",
-                "answers": ["It has no investment options", "It offers tax advantages for retirement savings", "It requires a minimum $100,000 investment", "It can only hold cash"],
-                "correct": 1
+                "answers": ["It offers tax advantages for retirement savings", "It has no investment options", "It requires a minimum $100,000 investment", "It can only hold cash"],
+                "correct": 0
             },
             {
                 "id": 5,
                 "question": "Tax-loss harvesting involves:",
-                "answers": ["Avoiding all taxes illegally", "Selling losing investments to offset capital gains taxes", "Only harvesting gains", "Planting tax-free crops"],
-                "correct": 1
+                "answers": ["Avoiding all taxes illegally", "Only harvesting gains", "Selling losing investments to offset capital gains taxes",  "Planting tax-free crops"],
+                "correct": 2
             },
             {
                 "id": 6,
                 "question": "What makes a Roth IRA unique?",
-                "answers": ["Contributions are tax-deductible", "Qualified withdrawals in retirement are tax-free", "It has no contribution limits", "It requires employer sponsorship"],
-                "correct": 1
+                "answers": ["Qualified withdrawals in retirement are tax-free", "Contributions are tax-deductible", "It has no contribution limits", "It requires employer sponsorship"],
+                "correct": 0
             },
             {
                 "id": 7,
@@ -1789,14 +1901,14 @@ QUIZZES = {
             {
                 "id": 9,
                 "question": "Gross income is different from net income because:",
-                "answers": ["They're actually the same", "Gross is before taxes and deductions; net is after", "Net includes bonuses", "Gross is always smaller"],
-                "correct": 1
+                "answers": ["They're actually the same", "Net includes bonuses", "Gross is always smaller", "Gross is before taxes and deductions; net is after"],
+                "correct": 3
             },
             {
                 "id": 10,
                 "question": "What best defines a side hustle?",
-                "answers": ["Your primary job", "Additional income earned outside your main employment", "A retirement account", "A type of investment strategy"],
-                "correct": 1
+                "answers": ["Additional income earned outside your main employment", "Your primary job",  "A retirement account", "A type of investment strategy"],
+                "correct": 0
             }
         ]
     }

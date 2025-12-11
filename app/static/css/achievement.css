@@ -23,7 +23,7 @@ body {
 
 .achievement-card {
   background-color: #ffffff;
-  border: 5px solid lab(49.67% -38.94 15.79);
+  border: 5px solid #1d2141;
   border-radius: 50%;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   width: 150px;
@@ -46,10 +46,10 @@ body {
 }
 
 .achievement-card img {
-  width: 70%;         /* shrink slightly within the circle */
-  height: 70%;
-  object-fit: cover;  /* crop if necessary to fill the space */
-  border-radius: 50%; /* ensures no image corners stick out */
+  width: 100%;        /* fill the circle */
+  height: 100%;
+  object-fit: contain;  /* scale down to fit without cropping */
+  padding: 20%;       /* add space around the image inside the circle */
 }
 
 .hidden-achievement__description {
@@ -72,6 +72,10 @@ body {
     opacity: 0;
 }
 
+.hidden-achievement__description b {
+    font-size: 2.2rem;
+}
+
 /* Show achievement popup when the circle (or its wrapping anchor) is hovered */
 .achievement-card:hover + .hidden-achievement__description,
 .achievement-card:focus + .hidden-achievement__description,
@@ -88,10 +92,10 @@ body {
 
   width: 150px;
   height: 150px;
-  background-color: #0014ad;  /* circle color */
-  border: 7px solid #000000;
+  background-color: #1d2141;  /* circle color */
+  border: 7px solid wheat;
   border-radius: 50%;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.7);
   cursor: pointer;
   z-index: 1000;
 
@@ -100,7 +104,7 @@ body {
   justify-content: center;   /* horizontal center */
   align-items: center;       /* vertical center */
   
-  color: #ffffff;            /* text color */
+  color: wheat;            /* text color */
   font-weight: bold;
   font-size: 1.2rem;
   text-align: center;
@@ -113,11 +117,11 @@ body {
 }
 
 .achievements-header {
-  border: 7px solid #000000;
-  background-color: rgb(134, 255, 128); /* gold-like color */
-  border-radius: 40px;
+  border: 3px solid wheat;
+  background-color: transparent;
+  border-radius: 20px;
   box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-  margin: 1rem auto;
+  margin: 2rem auto;
   width: 800px;
   height: 120px;
 
@@ -139,5 +143,5 @@ body {
 
 .header__descriptionText {
   font-size: 1.8rem;
-  color: #000; /* dark text */
+  color: wheat; 
 }
