@@ -124,6 +124,30 @@ class UploadedFile(db.Model):
 
     user = db.relationship('Users', backref='uploaded_files')
 
+#Quiz Results Model for keeping user scores
+class QuizResult(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    userID = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    quizID = db.Column(db.Integer, nullable=False)
+    score = db.Column(db.Integer, nullable=False)
+    totalQuestions = db.Column(db.Integer, nullable=False)
+    completedAt = db.Column(db.DateTime, default=db.func.current_timestamp())
+
+    user = db.relationship('Users', backref='quiz_results')
+
+# Achievement Model for tracking achievements being unlocked
+class Achievement(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    userID = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    achievementKey = db.Column(db.String(100), nullable=False)
+    unlockedAt = db.Column(db.DateTime, default=db.func.current_timestamp())
+
+    user = db.relationship('Users', backref='achievements')
+
+    __table_args__ = (
+        db.UniqueConstraint('userID', 'achievementKey', name='uq_user_achievement'),
+    )
+
 # Create database and ensure legacy tables have new columns
 def ensure_expense_category_column():
     inspector = inspect(db.engine)
@@ -225,132 +249,95 @@ def load_user(user_id):
     return Users.query.get(int(user_id))
 
 
-# Quiz Data
-QUIZZES = {
-    1: {
-        "id": 1,
-        "title": "Stock Market Basics",
-        "difficulty": "1/5",
-        "questions": [
-            {
-                "id": 1,
-                "question": "What is a stock?",
-                "answers": ["A bond", "Ownership in a company", "A loan", "A savings account"],
-                "correct": 1
-            },
-            {
-                "id": 2,
-                "question": "What is a dividend?",
-                "answers": ["A tax on stocks", "A payment to shareholders", "A stock split", "A broker fee"],
-                "correct": 1
-            },
-            {
-                "id": 3,
-                "question": "What does IPO stand for?",
-                "answers": ["Initial Public Offering", "Internet Protocol Organization", "Investment Portfolio Option", "Internal Price Output"],
-                "correct": 0
-            }
-        ]
-    },
-    2: {
-        "id": 2,
-        "title": "Personal Finance Basics",
-        "difficulty": "1/5",
-        "questions": [
-            {
-                "id": 1,
-                "question": "What should you do first with your money?",
-                "answers": ["Invest it all", "Budget it", "Spend it", "Hide it"],
-                "correct": 1
-            },
-            {
-                "id": 2,
-                "question": "What is an emergency fund?",
-                "answers": ["Money for vacations", "Money for urgent expenses", "Money for shopping", "Money for loans"],
-                "correct": 1
-            }
-        ]
-    },
-    3: {
-        "id": 3,
-        "title": "Basic Banking Concepts",
-        "difficulty": "1/5",
-        "questions": [
-            {
-                "id": 1,
-                "question": "What is interest?",
-                "answers": ["A loan fee", "Money earned on savings", "A bank penalty", "A type of stock"],
-                "correct": 1
-            },
-            {
-                "id": 2,
-                "question": "What is a credit score?",
-                "answers": ["Your bank account balance", "A measure of creditworthiness", "Your investment portfolio", "Your savings rate"],
-                "correct": 1
-            }
-        ]
-    },
-    4: {
-        "id": 4,
-        "title": "Intermediate Investing Strategies",
-        "difficulty": "3/5",
-        "questions": [
-            {
-                "id": 1,
-                "question": "What is diversification?",
-                "answers": ["Putting all money in one stock", "Spreading investments across different assets", "Trading frequently", "Following market trends"],
-                "correct": 1
-            },
-            {
-                "id": 2,
-                "question": "What is a bear market?",
-                "answers": ["A rising market", "A falling market", "A stable market", "A volatile market"],
-                "correct": 1
-            }
-        ]
-    },
-    5: {
-        "id": 5,
-        "title": "Middle Tier Financial Concepts",
-        "difficulty": "3/5",
-        "questions": [
-            {
-                "id": 1,
-                "question": "What is a derivative?",
-                "answers": ["A type of stock", "A financial contract based on underlying asset", "A savings account", "A loan product"],
-                "correct": 1
-            },
-            {
-                "id": 2,
-                "question": "What is technical analysis?",
-                "answers": ["Analyzing company fundamentals", "Analyzing price charts and patterns", "Reading news articles", "Following CEO advice"],
-                "correct": 1
-            }
-        ]
-    },
-    6: {
-        "id": 6,
-        "title": "Personal Finance Continued",
-        "difficulty": "3/5",
-        "questions": [
-            {
-                "id": 1,
-                "question": "What is compound interest?",
-                "answers": ["Simple addition of interest", "Interest earning interest over time", "A type of loan", "A bank fee"],
-                "correct": 1
-            },
-            {
-                "id": 2,
-                "question": "What is asset allocation?",
-                "answers": ["Selling assets", "Dividing investments among asset classes", "Buying stocks", "Trading currencies"],
-                "correct": 1
-            }
-        ]
-    }
-}
+
 
 
 api = Blueprint('api', __name__)
+
+# Achievement helper functions
+def unlock_achievement(user_id, achievement_key):
+    """Unlock an achievement for a user if not already unlocked."""
+    existing = Achievement.query.filter_by(userID=user_id, achievementKey=achievement_key).first()
+    if not existing:
+        new_achievement = Achievement(userID=user_id, achievementKey=achievement_key)
+        db.session.add(new_achievement)
+        db.session.commit()
+        return True
+    return False
+
+def check_quiz_achievements(user_id):
+    """Check and unlock quiz-related achievements after a quiz submission."""
+    from collections import Counter
+    results = QuizResult.query.filter_by(userID=user_id).all()
+    
+    if not results:
+        return
+    
+    # First Try - at least 1 quiz attempt
+    if len(results) >= 1:
+        unlock_achievement(user_id, 'first_try')
+    
+    # Perfect Score - 10/10 on any quiz
+    for result in results:
+        if result.score == result.totalQuestions == 10:
+            unlock_achievement(user_id, 'perfect_score')
+            break
+    
+    # Weirdly Impressive - 0/10 on any quiz
+    for result in results:
+        if result.score == 0 and result.totalQuestions == 10:
+            unlock_achievement(user_id, 'weirdly_impressive')
+            break
+    
+    # The Score Rainbow - all scores 0-10
+    scores_achieved = set(r.score for r in results if r.totalQuestions == 10)
+    if scores_achieved >= set(range(11)):  # 0 through 10
+        unlock_achievement(user_id, 'the_score_rainbow')
+    
+    # Date-based achievements
+    dates = [r.completedAt.date() for r in results if r.completedAt]
+    date_counts = Counter(dates)
+    
+    # The Quiz Taker - 10 attempts in 1 day
+    if any(count >= 10 for count in date_counts.values()):
+        unlock_achievement(user_id, 'the_quiz_taker')
+    
+    # InvestEd Fan - 30 different days
+    if len(set(dates)) >= 30:
+        unlock_achievement(user_id, 'invested_fan')
+    
+    # Streak achievements
+    sorted_dates = sorted(set(dates))
+    if len(sorted_dates) >= 2:
+        max_streak = 1
+        current_streak = 1
+        for i in range(1, len(sorted_dates)):
+            if (sorted_dates[i] - sorted_dates[i-1]).days == 1:
+                current_streak += 1
+                max_streak = max(max_streak, current_streak)
+            else:
+                current_streak = 1
+        
+        if max_streak >= 5:
+            unlock_achievement(user_id, 'starting_a_streak')
+        if max_streak >= 15:
+            unlock_achievement(user_id, 'the_streak_continues')
+    
+    # Mastery - 10/10 on all 6 quizzes
+    perfect_quiz_ids = set(r.quizID for r in results if r.score == r.totalQuestions == 10)
+    if perfect_quiz_ids >= {1, 2, 3, 4, 5, 6}:
+        unlock_achievement(user_id, 'mastery')
+    
+    # Completion - all achievements except itself
+    unlocked = Achievement.query.filter_by(userID=user_id).all()
+    unlocked_keys = set(a.achievementKey for a in unlocked)
+    all_achievement_keys = {
+        'the_beginning', 'another_level', 'first_try', 'perfect_score',
+        'weirdly_impressive', 'the_score_rainbow', 'starting_a_streak',
+        'the_streak_continues', 'the_quiz_taker', 'invested_fan', 'mastery'
+    }
+    if unlocked_keys >= all_achievement_keys:
+        unlock_achievement(user_id, 'completion')
 
 # Budget API Endpoints
 
@@ -1329,6 +1316,102 @@ def delete_stock():
 
     return jsonify({"success": True, "message": f"{stock_name} removed"}), 200
 
+@api.route('/quiz-results', methods=['POST'])
+@login_required
+def submit_quiz_result():
+    data = request.get_json() or {}
+    quiz_id = data.get('quizID')
+    answers = data.get('answers')
+
+    if quiz_id is None:
+        return jsonify({'error': 'quizID is required'}), 400
+
+    try:
+        quiz_id_int = int(quiz_id)
+    except (TypeError, ValueError):
+        return jsonify({'error': 'quizID must be an integer'}), 400
+
+    quiz = QUIZZES.get(quiz_id_int)
+    if not quiz:
+        return jsonify({'error': 'Quiz not found'}), 404
+
+    questions = quiz.get('questions', [])
+    total_questions = len(questions)
+    score = 0
+
+    # Accept answers as a list (by index) or dict keyed by question id
+    if isinstance(answers, list):
+        for idx, question in enumerate(questions):
+            if idx >= len(answers):
+                continue
+            selected = answers[idx]
+            if isinstance(selected, int) and selected == question.get('correct'):
+                score += 1
+    elif isinstance(answers, dict):
+        normalized = {}
+        for key, value in answers.items():
+            try:
+                normalized[int(key)] = value
+            except (TypeError, ValueError):
+                continue
+        for question in questions:
+            selected = normalized.get(question.get('id'))
+            if isinstance(selected, int) and selected == question.get('correct'):
+                score += 1
+    else:
+        return jsonify({'error': 'answers must be a list or object'}), 400
+
+    result = QuizResult(
+        userID=current_user.id,
+        quizID=quiz_id_int,
+        score=score,
+        totalQuestions=total_questions
+    )
+    db.session.add(result)
+    db.session.commit()
+
+    # Check and unlock quiz achievements
+    check_quiz_achievements(current_user.id)
+
+    return jsonify({
+        'message': 'Quiz result saved',
+        'quizID': quiz_id_int,
+        'score': score,
+        'totalQuestions': total_questions
+    }), 201
+
+
+@api.route('/quiz-results/best/<int:quiz_id>', methods=['GET'])
+@login_required
+def get_best_quiz_result(quiz_id):
+    best = QuizResult.query.filter_by(userID=current_user.id, quizID=quiz_id) \
+        .order_by(QuizResult.score.desc(), QuizResult.completedAt.desc()) \
+        .first()
+
+    if not best:
+        return jsonify({
+            'quizID': quiz_id,
+            'bestScore': None,
+            'totalQuestions': None,
+            'completedAt': None
+        }), 200
+
+    return jsonify({
+        'quizID': quiz_id,
+        'bestScore': best.score,
+        'totalQuestions': best.totalQuestions,
+        'completedAt': best.completedAt.isoformat() if best.completedAt else None
+    }), 200
+
+@api.route('/achievements', methods=['GET'])
+@login_required
+def get_user_achievements():
+    """Get all unlocked achievements for the current user."""
+    achievements = Achievement.query.filter_by(userID=current_user.id).all()
+    return jsonify({
+        'achievements': [a.achievementKey for a in achievements]
+    }), 200
+
 
 app.register_blueprint(api, url_prefix='/api')
 
@@ -1342,10 +1425,13 @@ def budget():
     return render_template('budget.html')
 
 @app.route('/quiz')
+@login_required
 def quiz():
+    unlock_achievement(current_user.id, 'the_beginning')
     return render_template('quiz.html')
 
 @app.route('/questions/<int:quiz_id>')
+@login_required
 def questions(quiz_id):
     quiz = QUIZZES.get(quiz_id)
     if quiz:
@@ -1360,7 +1446,9 @@ def portfolio():
 
 
 @app.route('/achievements')
+@login_required
 def achievements():
+    unlock_achievement(current_user.id, 'another_level')
     return render_template('achievements.html')
 
 @app.route('/logout', methods=['GET', 'POST'])
@@ -1430,3 +1518,410 @@ def transaction_history():
 
 if __name__ == "__main__":
     app.run(debug=True, port=5001)
+
+
+# Quiz Data
+QUIZZES = {
+    1: {
+        "id": 1,
+        "title": "Stock Market Basics",
+        "difficulty": "1/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is a stock?",
+                "answers": ["A loan to a company", "A type of savings bond", "A share of ownership in a company", "A government security"],
+                "correct": 2
+            },
+            {
+                "id": 2,
+                "question": "What is a dividend?",
+                "answers": ["A portion of company profits paid to shareholders", "The price you pay to buy a stock", "A fee charged by your broker", "The difference between buying and selling price"],
+                "correct": 0
+            },
+            {
+                "id": 3,
+                "question": "What does IPO stand for?",
+                "answers": ["Investment Portfolio Option", "Initial Public Offering", "International Price Order", "Income Profit Outline"],
+                "correct": 1
+            },
+            {
+                "id": 4,
+                "question": "Which of these best describes the stock market?",
+                "answers": ["A physical store where you buy company products", "A government agency that regulates businesses", "A marketplace where shares of publicly traded companies are bought and sold", "A bank where companies store their money"],
+                "correct": 2
+            },
+            {
+                "id": 5,
+                "question": "What characterizes a 'bull market'?",
+                "answers": ["High volatility with no clear direction", "Declining stock prices over an extended period", "Sideways movement with little change", "Rising stock prices and investor optimism"],
+                "correct": 3
+            },
+            {
+                "id": 6,
+                "question": "What is a stock exchange?",
+                "answers": ["A type of mutual fund", "A regulated marketplace where securities are traded", "A government tax office", "A company that manufactures stocks"],
+                "correct": 1
+            },
+            {
+                "id": 7,
+                "question": "The P/E ratio compares a stock's price to what?",
+                "answers": ["Its dividends per share", "Its earnings per share", "Its total revenue", "Its book value"],
+                "correct": 1
+            },
+            {
+                "id": 8,
+                "question": "What does a stock broker do?",
+                "answers": ["Manufactures stock certificates", "Provides loans to investors", "Facilitates the buying and selling of securities for clients", "Manages company finances"],
+                "correct": 2
+            },
+            {
+                "id": 9,
+                "question": "A 'bear market' is characterized by:",
+                "answers": ["Rapidly increasing prices", "Stable, unchanging prices", "Prolonged decline in stock prices", "High trading volume only"],
+                "correct": 2
+            },
+            {
+                "id": 10,
+                "question": "When you own a share of stock, you own:",
+                "answers": ["A small piece of the company", "The company's debt", "The company's products", "The company's employees"],
+                "correct": 0
+            }
+        ]
+    },
+    2: {
+        "id": 2,
+        "title": "Personal Finance Basics",
+        "difficulty": "1/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is the most important first step in managing your money?",
+                "answers": ["Investing in stocks", "Creating a budget to track income and expenses", "Opening multiple credit cards", "Buying insurance"],
+                "correct": 1
+            },
+            {
+                "id": 2,
+                "question": "An emergency fund should ideally cover how many months of expenses?",
+                "answers": ["1 week", "1 month", "3-6 months", "10 years"],
+                "correct": 2
+            },
+            {
+                "id": 3,
+                "question": "What is the purpose of budgeting?",
+                "answers": ["To restrict all spending", "To plan and track where your money goes", "To avoid paying taxes", "To impress your friends"],
+                "correct": 1
+            },
+            {
+                "id": 4,
+                "question": "How does a credit card work?",
+                "answers": ["You borrow money that must be repaid, usually with interest", "It deducts money directly from your checking account", "It's free money from the bank", "It automatically pays off your debts"],
+                "correct": 0
+            },
+            {
+                "id": 5,
+                "question": "What is financial literacy?",
+                "answers": ["Having a large income", "Working in the finance industry", "Reading financial newspapers daily", "The ability to understand and manage personal finances effectively"],
+                "correct": 3
+            },
+            {
+                "id": 6,
+                "question": "'Living within your means' means:",
+                "answers": ["Spending exactly what you earn", "Borrowing money for luxuries", "Spending less than you earn", "Living in a small house"],
+                "correct": 2
+            },
+            {
+                "id": 7,
+                "question": "What is debt?",
+                "answers": ["Money you've invested", "Money in your savings account", "Money you owe to lenders or creditors", "Your monthly income"],
+                "correct": 2
+            },
+            {
+                "id": 8,
+                "question": "The primary purpose of a savings account is to:",
+                "answers": ["Store money safely while earning interest", "Make frequent purchases", "Build your credit score", "Pay monthly bills"],
+                "correct": 0
+            },
+            {
+                "id": 9,
+                "question": "In the 50/30/20 budget rule, what does the 20% represent?",
+                "answers": ["Entertainment", "Housing costs", "Savings and debt repayment", "Transportation"],
+                "correct": 2
+            },
+            {
+                "id": 10,
+                "question": "Why is an emergency fund important?",
+                "answers": ["To buy luxury items", "To invest in high-risk stocks", "To cover unexpected expenses without going into debt", "To pay for vacations"],
+                "correct": 2
+            }
+        ]
+    },
+    3: {
+        "id": 3,
+        "title": "Basic Banking Concepts",
+        "difficulty": "1/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is interest?",
+                "answers": ["A one-time bank fee", "Your account balance", "A type of investment", "Money earned on deposits or paid on loans"],
+                "correct": 3
+            },
+            {
+                "id": 2,
+                "question": "What does your credit score measure?",
+                "answers": ["How much money you have", "Your creditworthiness and likelihood of repaying debts", "Your income level", "Your investment returns"],
+                "correct": 1
+            },
+            {
+                "id": 3,
+                "question": "What is the main purpose of a checking account?",
+                "answers": ["Long-term savings", "Building credit", "Earning high interest", "Everyday transactions like deposits, withdrawals, and bill payments"],
+                "correct": 3
+            },
+            {
+                "id": 4,
+                "question": "How does a savings account differ from a checking account?",
+                "answers": ["It's designed for saving money and typically earns interest", "It has unlimited free transactions", "It cannot hold money", "It requires a minimum balance of $10,000"],
+                "correct": 0
+            },
+            {
+                "id": 5,
+                "question": "What does APR stand for?",
+                "answers": ["Average Payment Return", "Automatic Payment Request", "Annual Percentage Rate", "Annual Profit Ratio"],
+                "correct": 2
+            },
+            {
+                "id": 6,
+                "question": "What is the primary function of a bank?",
+                "answers": ["To provide free money", "To sell stocks and bonds", "To print currency", "To accept deposits and make loans"],
+                "correct": 3
+            },
+            {
+                "id": 7,
+                "question": "What is a mortgage used for?",
+                "answers": ["Buying a car", "Paying for college", "Purchasing a home", "Starting a business"],
+                "correct": 2
+            },
+            {
+                "id": 8,
+                "question": "What does FDIC insurance protect?",
+                "answers": ["Your investments in the stock market", "Bank deposits up to $250,000 per depositor", "Your credit card purchases", "Your home from fire"],
+                "correct": 1
+            },
+            {
+                "id": 9,
+                "question": "How does a debit card work?",
+                "answers": ["It withdraws money directly from your linked bank account", "It borrows money from the bank", "It builds your credit score", "It provides cash back rewards"],
+                "correct": 0
+            },
+            {
+                "id": 10,
+                "question": "What does it mean to overdraft your account?",
+                "answers": ["To deposit too much money", "To close your account", "To withdraw more money than you have available", "To transfer money between accounts"],
+                "correct": 2
+            }
+        ]
+    },
+    4: {
+        "id": 4,
+        "title": "Intermediate Investing Strategies",
+        "difficulty": "3/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What is the primary benefit of diversification?",
+                "answers": ["Maximizing returns in a single sector", "Guaranteeing profits", "Reducing overall portfolio risk by spreading investments", "Avoiding all losses"],
+                "correct": 2
+            },
+            {
+                "id": 2,
+                "question": "A bear market is typically defined as a decline of at least:",
+                "answers": ["5% from recent highs", "10% from recent highs", "20% from recent highs", "50% from recent highs"],
+                "correct": 2
+            },
+            {
+                "id": 3,
+                "question": "Dollar-cost averaging involves:",
+                "answers": ["Investing a fixed amount at regular intervals regardless of price", "Buying only when prices are at their lowest", "Selling everything during market downturns", "Investing all your money at once"],
+                "correct": 0
+            },
+            {
+                "id": 4,
+                "question": "What distinguishes a mutual fund from individual stocks?",
+                "answers": ["Mutual funds are government bonds", "Mutual funds pool money from many investors to buy a diversified portfolio", "Mutual funds only invest in real estate", "Mutual funds have no fees"],
+                "correct": 1
+            },
+            {
+                "id": 5,
+                "question": "Which scenario best describes a bull market?",
+                "answers": ["Widespread pessimism and declining prices", "Sustained period of rising prices and investor confidence", "Flat, unchanging market conditions", "High volatility with no clear trend"],
+                "correct": 1
+            },
+            {
+                "id": 6,
+                "question": "What is the fundamental difference between stocks and bonds?",
+                "answers": ["Stocks represent ownership; bonds represent debt", "There is no difference", "Bonds are riskier than stocks", "Stocks pay guaranteed returns"],
+                "correct": 0
+            },
+            {
+                "id": 7,
+                "question": "Market capitalization is calculated by:",
+                "answers": ["Adding up all company assets", "Dividing revenue by number of employees", "Multiplying share price by total outstanding shares", "Subtracting liabilities from assets"],
+                "correct": 2
+            },
+            {
+                "id": 8,
+                "question": "Why is portfolio rebalancing important?",
+                "answers": ["It guarantees higher returns", "It eliminates all investment risk", "It avoids paying taxes", "It maintains your desired asset allocation as markets fluctuate"],
+                "correct": 3
+            },
+            {
+                "id": 9,
+                "question": "How is dividend yield calculated?",
+                "answers": ["Total dividends divided by number of shares", "Annual dividend per share divided by current stock price", "Stock price divided by annual dividends", "Dividend growth rate over time"],
+                "correct": 1
+            },
+            {
+                "id": 10,
+                "question": "Your risk tolerance should be based on:",
+                "answers": ["Your ability and willingness to withstand investment losses", "Only your age", "What your friends are doing", "Current market conditions alone"],
+                "correct": 0
+            }
+        ]
+    },
+    5: {
+        "id": 5,
+        "title": "Middle Tier Financial Concepts",
+        "difficulty": "3/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "What defines a derivative?",
+                "answers": ["A financial contract whose value depends on an underlying asset", "A type of savings account", "A government bond", "A high-yield checking account"],
+                "correct": 0
+            },
+            {
+                "id": 2,
+                "question": "Technical analysis primarily focuses on:",
+                "answers": ["Company financial statements", "Economic indicators", "CEO interviews", "Historical price patterns and trading volume"],
+                "correct": 3
+            },
+            {
+                "id": 3,
+                "question": "Fundamental analysis evaluates investments by examining:",
+                "answers": ["Only stock price charts", "Company financials, management, competitive advantages, and industry conditions", "Social media sentiment", "Short-term price movements"],
+                "correct": 1
+            },
+            {
+                "id": 4,
+                "question": "What is an ETF (Exchange-Traded Fund)?",
+                "answers": ["A single company stock", "A government savings bond", "A fund that trades on exchanges and typically tracks an index", "A type of cryptocurrency"],
+                "correct": 2
+            },
+            {
+                "id": 5,
+                "question": "The yield curve shows:",
+                "answers": ["Stock market returns over time", "Company profit margins", "Currency exchange rates",  "Interest rates across different bond maturities"],
+                "correct": 3
+            },
+            {
+                "id": 6,
+                "question": "In investing, beta measures:",
+                "answers": ["Company size", "Dividend payments", "Management quality", "A stock's volatility relative to the overall market"],
+                "correct": 3
+            },
+            {
+                "id": 7,
+                "question": "What is an asset class?",
+                "answers": ["A category of investments with similar characteristics and behaviors", "A rating system for companies", "A type of insurance policy", "A government classification"],
+                "correct": 0
+            },
+            {
+                "id": 8,
+                "question": "Inflation represents:",
+                "answers": ["The growth of your investments", "The general increase in prices and decrease in purchasing power", "Your salary increases", "Stock market returns"],
+                "correct": 1
+            },
+            {
+                "id": 9,
+                "question": "What does it mean to 'hedge' an investment?",
+                "answers": ["To take an offsetting position to reduce risk", "To double your position", "To sell everything immediately", "To ignore market conditions"],
+                "correct": 0
+            },
+            {
+                "id": 10,
+                "question": "A callable bond gives the issuer the right to:",
+                "answers": ["Increase the interest rate", "Convert it to stock", "Redeem the bond before its maturity date",  "Extend the maturity indefinitely"],
+                "correct": 2
+            }
+        ]
+    },
+    6: {
+        "id": 6,
+        "title": "Personal Finance Continued",
+        "difficulty": "3/5",
+        "questions": [
+            {
+                "id": 1,
+                "question": "Compound interest differs from simple interest because it:",
+                "answers": ["Earns interest on both principal and accumulated interest", "Only applies to savings accounts", "Is charged on credit cards", "Decreases over time"],
+                "correct": 0
+            },
+            {
+                "id": 2,
+                "question": "Asset allocation refers to:",
+                "answers": ["Buying only stocks", "Distributing investments among different asset classes based on goals and risk tolerance", "Selling all your investments", "Timing the market perfectly"],
+                "correct": 1
+            },
+            {
+                "id": 3,
+                "question": "What is a key benefit of a 401(k) plan?",
+                "answers": ["Unlimited withdrawals without penalty", "Guaranteed investment returns", "No contribution limits", "Tax-advantaged retirement savings, often with employer matching"],
+                "correct": 3
+            },
+            {
+                "id": 4,
+                "question": "How does an IRA differ from a regular investment account?",
+                "answers": ["It offers tax advantages for retirement savings", "It has no investment options", "It requires a minimum $100,000 investment", "It can only hold cash"],
+                "correct": 0
+            },
+            {
+                "id": 5,
+                "question": "Tax-loss harvesting involves:",
+                "answers": ["Avoiding all taxes illegally", "Only harvesting gains", "Selling losing investments to offset capital gains taxes",  "Planting tax-free crops"],
+                "correct": 2
+            },
+            {
+                "id": 6,
+                "question": "What makes a Roth IRA unique?",
+                "answers": ["Qualified withdrawals in retirement are tax-free", "Contributions are tax-deductible", "It has no contribution limits", "It requires employer sponsorship"],
+                "correct": 0
+            },
+            {
+                "id": 7,
+                "question": "Your net worth is calculated by:",
+                "answers": ["Adding up only your income", "Subtracting total liabilities from total assets", "Multiplying your salary by years worked", "Counting only your investments"],
+                "correct": 1
+            },
+            {
+                "id": 8,
+                "question": "A high-yield savings account typically offers:",
+                "answers": ["Stock market exposure", "Higher interest rates than traditional savings accounts", "No FDIC insurance", "Unlimited free withdrawals"],
+                "correct": 1
+            },
+            {
+                "id": 9,
+                "question": "Gross income is different from net income because:",
+                "answers": ["They're actually the same", "Net includes bonuses", "Gross is always smaller", "Gross is before taxes and deductions; net is after"],
+                "correct": 3
+            },
+            {
+                "id": 10,
+                "question": "What best defines a side hustle?",
+                "answers": ["Additional income earned outside your main employment", "Your primary job",  "A retirement account", "A type of investment strategy"],
+                "correct": 0
+            }
+        ]
+    }
+}
