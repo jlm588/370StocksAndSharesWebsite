@@ -9,7 +9,7 @@ WORKDIR /app
 
 COPY pyproject.toml README.md ./
 
-# Get dependency list directly from pyproject.toml
+# Install dependencies declared in pyproject.toml (using uv-like behavior via pip)
 RUN python - <<'PY'
 import pathlib
 import tomllib
@@ -19,7 +19,6 @@ deps = data.get('project', {}).get('dependencies', [])
 pathlib.Path('requirements-pyproject.txt').write_text('\n'.join(deps))
 PY
 
-# Install dependencies declared in pyproject.toml
 RUN pip install --upgrade pip \
     && pip install --no-cache-dir -r requirements-pyproject.txt
 
@@ -29,10 +28,8 @@ RUN mkdir -p /app/app/instance
 
 EXPOSE 5001
 
-ENV FLASK_APP=app.app \
-    FLASK_RUN_HOST=0.0.0.0 \
-    FLASK_RUN_PORT=5001 \
-    FLASK_ENV=production \
-    DATABASE_URL=sqlite:////app/app/instance/db.sqlite
+ENV DATABASE_URL=sqlite:////app/app/instance/db.sqlite
 
-CMD ["flask", "run"]
+# Run the app with gunicorn (production WSGI server)
+# Module path: app.app, Flask application object: app
+CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:5001", "app.app:app"]
