@@ -89,7 +89,6 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 });
 
-
 async function initMonthComparisonChart() {
   const chartElement = document.getElementById('monthComparisonChart');
   if (!chartElement) {
@@ -1596,4 +1595,4 @@ document.addEventListener("DOMContentLoaded", function() {
       }
     });
   }
-});
+})
