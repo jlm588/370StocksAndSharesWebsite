@@ -262,9 +262,7 @@ async function graphPlotData(symbol, aggs) {
   
 }
 
-/**
- * Optional: fetch the latest closing price (used if you expand watchlist logic)
- */
+
 async function getPrice(symbol) {
   const today = new Date();
   const end = today.toISOString().split("T")[0];
@@ -366,7 +364,7 @@ async function fetchTipFromAPI(symbol) {
         console.log("calling stock tip");
         
         const data = await response.json();
-        console.log(data);
+        // console.log(data);
             
         if (response.ok) {
             return {

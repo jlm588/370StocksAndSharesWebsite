@@ -37,6 +37,7 @@
             <div class="sto-selection card--fixedWidth" id="finance-card">
                 <div class="selection__description">
                     <div class="selection__descriptionText"><b>Quiz 1:</b> <br>Stock Market Basics <br> 1/5 Difficulty <br> Learn the basics of the stock market, including key terms and concepts.</div>
+                    <div class="selection__score" data-quiz-id="1">Best Score: --</div>
                 </div>
             </div>
         </a>
@@ -56,6 +57,7 @@
                         1/5 Difficulty <br>
                         Understand the fundamentals of personal finance, including budgeting and saving.
                     </div>
+                    <div class="selection__score" data-quiz-id="2">Best Score: --</div>
                 </div>
             </div>
             </a>
@@ -70,6 +72,7 @@
                 <div class="ban-selection card--fixedWidth" id="finance-card">
                     <div class="selection__description">
                         <div class="selection__descriptionText"> <b>Quiz 3</b> <br> Basic Banking Concepts <br> 1/5 Difficulty <br> Learn about basic banking concepts, including accounts, loans, and interest.</div>
+                        <div class="selection__score" data-quiz-id="3">Best Score: --</div>
                     </div>
                 </div>
             </a>
@@ -84,6 +87,7 @@
                 <div class="sto-selection card--fixedWidth" id="finance-card">
                     <div class="selection__description">
                         <div class="selection__descriptionText"><b>Quiz 4:</b> <br>Intermediate Investing Strategies <br> 3/5 Difficulty <br> Learn about various investment strategies, including diversification and risk management.</div>
+                        <div class="selection__score" data-quiz-id="4">Best Score: --</div>
                     </div>
                 </div>
             </a>
@@ -103,6 +107,7 @@
                             3/5 Difficulty <br>
                             Explore middle tier financial concepts, including derivatives and market analysis.
                         </div>
+                        <div class="selection__score" data-quiz-id="5">Best Score: --</div>
                     </div>
                 </div>
             </a>
@@ -117,6 +122,7 @@
                 <div class="ban-selection card--fixedWidth" id="finance-card">
                     <div class="selection__description">
                         <div class="selection__descriptionText"> <b>Quiz 6</b> <br> Personal Finance Continued <br> 3/5 Difficulty <br> Further explore personal finance topics, including advanced budgeting and investment strategies.</div>
+                        <div class="selection__score" data-quiz-id="6">Best Score: --</div>
                     </div>
                 </div>
             </a>
@@ -128,6 +134,27 @@
             </div> 
 
         </section>
+
+        <script>
+            // Load best scores for all quizzes on page load
+            document.addEventListener('DOMContentLoaded', async () => {
+                const scoreElements = document.querySelectorAll('.selection__score');
+                for (const el of scoreElements) {
+                    const quizId = el.dataset.quizId;
+                    try {
+                        const resp = await fetch(`/api/quiz-results/best/${quizId}`);
+                        if (resp.ok) {
+                            const data = await resp.json();
+                            if (data.bestScore !== null) {
+                                el.textContent = `Best Score: ${data.bestScore}/${data.totalQuestions}`;
+                            }
+                        }
+                    } catch (e) {
+                        // Silently fail; score stays as "--"
+                    }
+                }
+            });
+        </script>
 
         <!--
         <section class="quiz-question">

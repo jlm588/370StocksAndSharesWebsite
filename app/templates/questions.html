@@ -73,6 +73,7 @@
             <script>
                 // Inline quiz logic (uses server-injected questions JSON)
                 const QUESTIONS = JSON.parse(document.getElementById('quiz-json').textContent || '[]');
+                const QUIZ_ID = {{ quiz.id|tojson }};
                 let currentQuestionIndex = 0;
                 const selectedAnswers = new Array(QUESTIONS.length).fill(null);
 
@@ -138,10 +139,45 @@
                         const sel = selectedAnswers[i];
                         if (sel !== null && sel === QUESTIONS[i].correct) score++;
                     }
-                    // Show modal instead of alert
+                    // Show modal immediately
                     document.getElementById('score-display').textContent = score;
                     document.getElementById('total-questions').textContent = QUESTIONS.length;
                     document.getElementById('results-modal').style.display = 'flex';
+
+                    // Persist result in background (best-effort)
+                    persistResult(score).catch(() => {
+                        // Silent fail; optional toast could go here
+                    });
+                }
+
+                async function persistResult(localScore){
+                    // Sends answers so backend can recompute and store securely
+                    const resp = await fetch('/api/quiz-results', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            quizID: QUIZ_ID,
+                            answers: selectedAnswers
+                        })
+                    });
+
+                    if (resp.status === 401) {
+                        // Not logged in; keep local view, no redirect
+                        return;
+                    }
+
+                    if (!resp.ok) {
+                        // Server rejected; keep local view
+                        return;
+                    }
+
+                    const data = await resp.json();
+                    // If server recomputed a different score, update display to match canonical result
+                    if (typeof data.score === 'number' && data.score !== localScore) {
+                        document.getElementById('score-display').textContent = data.score;
+                    }
                 }
 
                 document.addEventListener('DOMContentLoaded', () => {

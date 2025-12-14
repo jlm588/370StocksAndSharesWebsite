@@ -28,81 +28,142 @@
             </div>
         </section>
         <div class="achievement-grid">
+            <div class="achievement-card">
+                <img src="{{ url_for('static', filename='assets/book.png') }}" alt="book">
+            </div>
+            <div class="hidden-achievement__description">
+                <b>The Beginning</b><br>
+                Open the Quiz Page
+            </div>
+
+            <div class="achievement-card">
+                <img src="{{ url_for('static', filename='assets/book.png') }}" alt="book">
+            </div>
+            <div class="hidden-achievement__description">
+                <b>Another Challenge</b><br>
+                Open Achievements Page
+            </div>
+
             <div class="achievement-card"> 
                 <img src="{{ url_for('static', filename='assets/lightbulb.png') }}" alt="Lightbulb">
             </div>
             <div class="hidden-achievement__description">
-                <b>Achievement 1</b><br>
-                Description for achievement 1
+                <b>First Try</b><br>
+                Try a quiz
             </div>
 
-            <div class="achievement-card">Achievement 2</div>
+            <div class="achievement-card"> 
+                <img src="{{ url_for('static', filename='assets/lightbulb.png') }}" alt="Lightbulb">
+            </div>
             <div class="hidden-achievement__description">
-                <b>Achievement 2</b><br>
-                Description for achievement 2
+                <b>Perfect Score</b><br>
+                Get a perfect score on a quiz
             </div>
 
-            <div class="achievement-card">Achievement 3</div>
+            <div class="achievement-card">
+                <img src="{{ url_for('static', filename='assets/star.png') }}" alt="star">
+            </div>
             <div class="hidden-achievement__description">
-                <b>Achievement 3</b><br>
-                Description for achievement 3
+                <b>Weirdly Impressive</b><br>
+                Get 0/10 on a Quiz
             </div>
 
-            <div class="achievement-card">Achievement 4</div>
+            <div class="achievement-card">
+                <img src="{{ url_for('static', filename='assets/star.png') }}" alt="star">
+            </div>
             <div class="hidden-achievement__description">
-                <b>Achievement 4</b><br>
-                Description for achievement 4
+                <b>The Score Rainbow</b><br>
+                Get All Possible Scores (0/10, 1/10, 2/10, etc.)
             </div>
 
-            <div class="achievement-card">Achievement 5</div>
+            <div class="achievement-card">
+                <img src="{{ url_for('static', filename='assets/fire.png') }}" alt="fire">
+            </div>
             <div class="hidden-achievement__description">
-                <b>Achievement 5</b><br>
-                Description for achievement 5
+                <b>Starting a Streak</b><br>
+                Do a Quiz 5 Days in a row
             </div>
 
-            <div class="achievement-card">Achievement 6</div>
+            <div class="achievement-card">
+                <img src="{{ url_for('static', filename='assets/fire.png') }}" alt="fire">
+            </div>
             <div class="hidden-achievement__description">
-                <b>Achievement 6</b><br>
-                Description for achievement 6
+                <b>The Streak Continues</b><br>
+                Do a Quiz 15 Days in a row
             </div>
 
-            <div class="achievement-card">Achievement 7</div>
+            <div class="achievement-card">
+                <img src="{{ url_for('static', filename='assets/time.png') }}" alt="time">
+            </div>
             <div class="hidden-achievement__description">
-                <b>Achievement 7</b><br>
-                Description for achievement 7
+                <b>The Quiz Taker</b><br>
+                Do 10 Quiz Attempts in 1 Day
             </div>
 
-            <div class="achievement-card">Achievement 8</div>
+            <div class="achievement-card">
+                <img src="{{ url_for('static', filename='assets/time.png') }}" alt="time">
+            </div>
             <div class="hidden-achievement__description">
-                <b>Achievement 8</b><br>
-                Description for achievement 8
+                <b>InvestEd Superfan</b><br>
+                Try Quizzes on 30 Different Days
             </div>
 
-            <div class="achievement-card">Achievement 9</div>
+            <div class="achievement-card">
+                <img src="{{ url_for('static', filename='assets/medal.png') }}" alt="medal">
+            </div>
             <div class="hidden-achievement__description">
-                <b>Achievement 9</b><br>
-                Description for achievement 9
+                <b>Mastery</b><br>
+                Get 10/10 on all Quizzes
             </div>
 
-            <div class="achievement-card">Achievement 10</div>
-            <div class="hidden-achievement__description">
-                <b>Achievement 10</b><br>
-                Description for achievement 10
+            <div class="achievement-card">
+                <img src="{{ url_for('static', filename='assets/medal.png') }}" alt="medal">
             </div>
-
-            <div class="achievement-card">Achievement 11</div>
             <div class="hidden-achievement__description">
-                <b>Achievement 11</b><br>
-                Description for achievement 11
-            </div>
-
-            <div class="achievement-card">Achievement 12</div>
-            <div class="hidden-achievement__description">
-                <b>Achievement 12</b><br>
-                Description for achievement 12
+                <b>Completion</b><br>
+                Get all achievements
             </div>
 
         </div>
+
+        <script>
+            // Load unlocked achievements and update opacity
+            document.addEventListener('DOMContentLoaded', async () => {
+                try {
+                    const resp = await fetch('/api/achievements');
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        const unlocked = data.achievements || [];
+                        
+                        // Map achievement keys to card indices (0-based)
+                        const achievementMap = {
+                            'the_beginning': 0,
+                            'another_level': 1,
+                            'first_try': 2,
+                            'perfect_score': 3,
+                            'weirdly_impressive': 4,
+                            'the_score_rainbow': 5,
+                            'starting_a_streak': 6,
+                            'the_streak_continues': 7,
+                            'the_quiz_taker': 8,
+                            'invested_fan': 9,
+                            'mastery': 10,
+                            'completion': 11
+                        };
+                        
+                        const cards = document.querySelectorAll('.achievement-card');
+                        unlocked.forEach(key => {
+                            const index = achievementMap[key];
+                            if (index !== undefined && cards[index]) {
+                                cards[index].style.opacity = '1';
+                            }
+                        });
+                    }
+                } catch (e) {
+                    // Silently fail if not logged in or error occurs
+                }
+            });
+        </script>
 </body>
 
 <footer>
